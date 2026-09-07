@@ -1,0 +1,72 @@
+name: BlockForge CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.compiler }} on Ubuntu 24.04)
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q \
+            build-essential \
+            ${{ matrix.compiler }} \
+            valgrind \
+            cppcheck \
+            clang-format \
+            liburing-dev
+
+      - name: Check Static Analysis (cppcheck)
+        run: |
+          make check
+
+      - name: Verify Code Formatting
+        run: |
+          make format
+          git diff --exit-code || (echo "Code is not formatted according to clang-format" && exit 1)
+
+      - name: Build & Run Tests (Debug Mode)
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          make clean
+          make test
+
+      - name: Build & Run Tests (AddressSanitizer + UndefinedBehaviorSanitizer)
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          make clean
+          make asan
+          ./bin/test_core
+
+      - name: Build & Run Tests (ThreadSanitizer)
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          make clean
+          make tsan
+          ./bin/test_core
+
+      - name: Build & Run Tests (Release Mode)
+        env:
+          CC: ${{ matrix.compiler }}
+        run: |
+          make clean
+          make release
+          ./bin/test_core

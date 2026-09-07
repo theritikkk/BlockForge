@@ -1,0 +1,34 @@
+# Build and binary artifacts
+build/
+bin/
+*.o
+*.d
+*.a
+*.so
+*.dylib
+
+# Test disks and runtime logs
+*.img
+*.log
+*.dat
+*.tmp
+
+# Sanitizer and profiling outputs
+perf.data
+perf.data.old
+gmon.out
+*.gcda
+*.gcno
+*.gcov
+
+# Core dumps
+/core
+/core.*
+*.core
+
+# Editor and OS artifacts
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
