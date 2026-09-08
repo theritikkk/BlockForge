@@ -313,3 +313,19 @@ bf_status_t bf_file_device_open(const char *path,
     *out_dev = dev;
     return BF_STATUS_OK;
 }
+
+bf_status_t bf_file_device_get_fd(const bf_block_device_t *dev, int *out_fd)
+{
+    if (dev == NULL || out_fd == NULL) {
+        return BF_ERR_INVALID_ARG;
+    }
+    if (!dev->is_open || dev->backend_priv == NULL) {
+        return BF_ERR_DEVICE_CLOSED;
+    }
+    const bf_file_backend_t *backend = (const bf_file_backend_t *)dev->backend_priv;
+    if (backend->fd < 0) {
+        return BF_ERR_DEVICE_CLOSED;
+    }
+    *out_fd = backend->fd;
+    return BF_STATUS_OK;
+}

@@ -193,7 +193,7 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 7 — Write-Ahead Log (WAL)**: Append-only journal, log records, LSN, checkpoints, replay.
 - [x] **Phase 8 — Crash Consistency**: Fault-injection framework, consistency checker, crash recovery.
 - [x] **Phase 9 — Checksums & Integrity**: CRC32C implementation, bit-rot detection, torn-write verification.
-- [ ] **Phase 10 — Asynchronous I/O**: `io_uring` backend vs. synchronous `pread`/`pwrite`.
+- [x] **Phase 10 — Asynchronous I/O**: `io_uring` backend vs. synchronous `pread`/`pwrite`.
 - [ ] **Phase 11 — Observability**: Latency percentiles (p50/p95/p99), IOPS, Prometheus exporter.
 - [ ] **Phase 12 — Performance Lab**: Benchmark scripts, `perf stat` hardware counter analysis.
 - [ ] **Phase 13 — Linux Internals Study**: Dissection of VFS, page cache, `struct bio`, `blk-mq`, NVMe.

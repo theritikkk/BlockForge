@@ -40,6 +40,8 @@ const char *bf_status_str(bf_status_t status)
         return "Device is closed (BF_ERR_DEVICE_CLOSED)";
     case BF_ERR_INTERNAL:
         return "Internal engine error (BF_ERR_INTERNAL)";
+    case BF_ERR_TIMEOUT:
+        return "Operation timed out (BF_ERR_TIMEOUT)";
     default:
         return "Unknown error status";
     }

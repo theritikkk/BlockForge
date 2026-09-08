@@ -100,7 +100,8 @@ typedef enum bf_status {
     BF_ERR_BUSY              = -8,  /**< Resource busy or queue depth exceeded. */
     BF_ERR_UNSUPPORTED       = -9,  /**< Feature or operation unsupported on this backend. */
     BF_ERR_DEVICE_CLOSED     = -10, /**< Block device is closed or uninitialized. */
-    BF_ERR_INTERNAL          = -11  /**< Internal unexpected engine failure. */
+    BF_ERR_INTERNAL          = -11, /**< Internal unexpected engine failure. */
+    BF_ERR_TIMEOUT           = -12  /**< Operation timed out. */
 } bf_status_t;
 
 /* ========================================================================== */

@@ -146,6 +146,15 @@ bf_status_t bf_file_device_open(const char *path,
                                 uint32_t flags,
                                 bf_block_device_t **out_dev);
 
+/**
+ * @brief Retrieves the underlying OS file descriptor for a file-backed device.
+ * @param dev Pointer to block device.
+ * @param out_fd Output pointer receiving file descriptor.
+ * @return BF_STATUS_OK on success, or error status code.
+ */
+BF_WARN_UNUSED
+bf_status_t bf_file_device_get_fd(const bf_block_device_t *dev, int *out_fd);
+
 #ifdef __cplusplus
 }
 #endif
