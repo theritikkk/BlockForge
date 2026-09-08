@@ -7,11 +7,13 @@
 #include <time.h>
 
 #include "blockforge/engine.h"
+#include "blockforge/scheduler.h"
 
 struct bf_engine {
     bf_block_device_t  *dev;
     bf_request_queue_t *sub_q;
     bf_request_queue_t *comp_q;
+    bf_scheduler_t     *sched;
     uint64_t            next_req_id;
 };
 
@@ -51,10 +53,23 @@ bf_status_t bf_engine_create(bf_block_device_t *dev, uint32_t queue_depth, bf_en
     }
 
     engine->dev         = dev;
+    engine->sched       = NULL;
     engine->next_req_id = 1ULL;
 
     *out_engine = engine;
     return BF_STATUS_OK;
+}
+
+void bf_engine_set_scheduler(bf_engine_t *engine, bf_scheduler_t *sched)
+{
+    if (engine != NULL) {
+        engine->sched = sched;
+    }
+}
+
+bf_scheduler_t *bf_engine_get_scheduler(const bf_engine_t *engine)
+{
+    return (engine != NULL) ? engine->sched : NULL;
 }
 
 bf_status_t bf_engine_submit(bf_engine_t *engine, bf_request_t *req)
@@ -73,7 +88,13 @@ bf_status_t bf_engine_submit(bf_engine_t *engine, bf_request_t *req)
     req->submit_time_ns = now_ns;
     req->state          = BF_REQ_STATE_QUEUED;
 
-    bf_status_t st = bf_request_queue_enqueue(engine->sub_q, req);
+    bf_status_t st = BF_STATUS_OK;
+    if (engine->sched != NULL) {
+        st = bf_sched_insert(engine->sched, req);
+    } else {
+        st = bf_request_queue_enqueue(engine->sub_q, req);
+    }
+
     if (st != BF_STATUS_OK) {
         /* Backpressure or error: restore init state */
         req->state          = BF_REQ_STATE_INIT;
@@ -82,6 +103,22 @@ bf_status_t bf_engine_submit(bf_engine_t *engine, bf_request_t *req)
     }
 
     return BF_STATUS_OK;
+}
+
+static inline bool engine_has_work(const bf_engine_t *engine)
+{
+    if (engine->sched != NULL) {
+        return bf_sched_has_work(engine->sched);
+    }
+    return !bf_request_queue_is_empty(engine->sub_q);
+}
+
+static inline bf_status_t engine_fetch_next(bf_engine_t *engine, bf_request_t **out_req)
+{
+    if (engine->sched != NULL) {
+        return bf_sched_next(engine->sched, out_req);
+    }
+    return bf_request_queue_dequeue(engine->sub_q, out_req);
 }
 
 bf_status_t bf_engine_process(bf_engine_t *engine, uint32_t max_batch, uint32_t *out_processed)
@@ -93,9 +130,9 @@ bf_status_t bf_engine_process(bf_engine_t *engine, uint32_t max_batch, uint32_t 
     uint32_t processed = 0U;
     uint32_t limit = (max_batch == 0U) ? UINT32_MAX : max_batch;
 
-    while (processed < limit && !bf_request_queue_is_empty(engine->sub_q)) {
+    while (processed < limit && engine_has_work(engine)) {
         bf_request_t *req = NULL;
-        bf_status_t st = bf_request_queue_dequeue(engine->sub_q, &req);
+        bf_status_t st = engine_fetch_next(engine, &req);
         if (st != BF_STATUS_OK || req == NULL) {
             break;
         }
@@ -153,9 +190,9 @@ bf_status_t bf_engine_cancel_all(bf_engine_t *engine, uint32_t *out_canceled)
     }
 
     uint32_t count = 0U;
-    while (!bf_request_queue_is_empty(engine->sub_q)) {
+    while (engine_has_work(engine)) {
         bf_request_t *req = NULL;
-        bf_status_t st = bf_request_queue_dequeue(engine->sub_q, &req);
+        bf_status_t st = engine_fetch_next(engine, &req);
         if (st != BF_STATUS_OK || req == NULL) {
             break;
         }
@@ -181,7 +218,13 @@ bf_status_t bf_engine_cancel_all(bf_engine_t *engine, uint32_t *out_canceled)
 
 uint32_t bf_engine_get_pending_count(const bf_engine_t *engine)
 {
-    return (engine != NULL) ? bf_request_queue_size(engine->sub_q) : 0U;
+    if (engine == NULL) {
+        return 0U;
+    }
+    if (engine->sched != NULL) {
+        return bf_sched_size(engine->sched);
+    }
+    return bf_request_queue_size(engine->sub_q);
 }
 
 uint32_t bf_engine_get_completed_count(const bf_engine_t *engine)

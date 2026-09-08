@@ -77,11 +77,15 @@ LIB_TARGET := $(BIN_DIR)/libblockforge.a
 TEST_SRCS := $(wildcard $(TEST_DIR)/unit/*.c)
 TEST_BINS := $(patsubst $(TEST_DIR)/unit/%.c,$(BIN_DIR)/%,$(TEST_SRCS))
 
+# Benchmark Discovery
+BENCH_SRCS := $(wildcard $(BENCH_DIR)/*.c)
+BENCH_BINS := $(patsubst $(BENCH_DIR)/%.c,$(BIN_DIR)/%,$(BENCH_SRCS))
+
 # ==============================================================================
 # Targets
 # ==============================================================================
 
-.PHONY: all debug release asan tsan ubsan test clean format check help
+.PHONY: all debug release asan tsan ubsan test bench clean format check help
 
 all: debug
 
@@ -117,6 +121,11 @@ $(BIN_DIR)/test_%: $(TEST_DIR)/unit/test_%.c $(LIB_TARGET)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $< $(LIB_TARGET) $(LDFLAGS) -o $@
 
+# Build benchmarks
+$(BIN_DIR)/bench_%: $(BENCH_DIR)/bench_%.c $(LIB_TARGET)
+	@mkdir -p $(BIN_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) $< $(LIB_TARGET) $(LDFLAGS) -o $@
+
 # Run all unit tests
 test: debug
 	@echo "\n>>> Running BlockForge Test Suites ($(BUILD_TYPE)) <<<\n"
@@ -125,6 +134,14 @@ test: debug
 		$$t || exit 1; \
 	done
 	@echo "\n>>> All tests passed successfully! <<<\n"
+
+# Run all benchmarks
+bench: release $(BENCH_BINS)
+	@echo "\n>>> Running BlockForge Benchmarks <<<\n"
+	@for b in $(BENCH_BINS); do \
+		echo "Executing $$b..."; \
+		$$b || exit 1; \
+	done
 
 # Clean build artifacts
 clean:

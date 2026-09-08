@@ -15,6 +15,7 @@ extern "C" {
 #endif
 
 typedef struct bf_engine bf_engine_t;
+typedef struct bf_scheduler bf_scheduler_t;
 
 /**
  * @brief Creates an I/O execution engine bound to a block device.
@@ -61,6 +62,18 @@ bf_status_t bf_engine_reap(bf_engine_t *engine, bf_request_t **out_req);
  * @return BF_STATUS_OK on success, or error code.
  */
 bf_status_t bf_engine_cancel_all(bf_engine_t *engine, uint32_t *out_canceled);
+
+/**
+ * @brief Attaches a pluggable I/O scheduler to the engine.
+ * @param engine Pointer to engine.
+ * @param sched Pointer to scheduler (or NULL to revert to default FIFO queue).
+ */
+void bf_engine_set_scheduler(bf_engine_t *engine, bf_scheduler_t *sched);
+
+/**
+ * @brief Returns currently attached scheduler, or NULL if using default FIFO.
+ */
+bf_scheduler_t *bf_engine_get_scheduler(const bf_engine_t *engine);
 
 /**
  * @brief Returns the number of requests currently pending in submission queue.
