@@ -196,7 +196,7 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 10 — Asynchronous I/O**: `io_uring` backend vs. synchronous `pread`/`pwrite`.
 - [x] **Phase 11 — Observability**: Latency percentiles (p50/p95/p99), IOPS, Prometheus exporter.
 - [x] **Phase 12 — Performance Lab**: Benchmark scripts, `perf stat` hardware counter analysis, performance profiler, regression detector.
-- [ ] **Phase 13 — Linux Internals Study**: Dissection of VFS, page cache, `struct bio`, `blk-mq`, NVMe.
+- [x] **Phase 13 — Linux Internals Study**: Dissection of VFS, page cache, `struct bio`, `blk-mq`, NVMe, layout introspection, and end-to-end simulation.
 - [ ] **Phase 14 — Linux Kernel Module**: Out-of-tree char device/sysfs module, safe user/kernel communication.
 - [ ] **Phase 15 — Virtual Block Device**: Real `/dev/blockforge0` kernel block driver using `blk-mq`.
 - [ ] **Phase 16 — NVMe Research Track**: Linux NVMe driver source audit, MMIO doorbells, DMA mappings.

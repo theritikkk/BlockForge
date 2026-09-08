@@ -12,6 +12,7 @@ SRC_DIR        := src
 INC_DIR        := include
 TEST_DIR       := tests
 BENCH_DIR      := benchmarks
+TOOL_DIR       := tools
 BUILD_ROOT     := build
 BIN_DIR        := bin
 
@@ -81,6 +82,10 @@ TEST_BINS := $(patsubst $(TEST_DIR)/unit/%.c,$(BIN_DIR)/%,$(TEST_SRCS))
 BENCH_SRCS := $(wildcard $(BENCH_DIR)/*.c)
 BENCH_BINS := $(patsubst $(BENCH_DIR)/%.c,$(BIN_DIR)/%,$(BENCH_SRCS))
 
+# Tool Discovery
+TOOL_SRCS  := $(wildcard $(TOOL_DIR)/*.c)
+TOOL_BINS  := $(patsubst $(TOOL_DIR)/%.c,$(BIN_DIR)/%,$(TOOL_SRCS))
+
 # ==============================================================================
 # Targets
 # ==============================================================================
@@ -104,7 +109,7 @@ tsan:
 ubsan:
 	@$(MAKE) BUILD_TYPE=ubsan build_all
 
-build_all: $(LIB_TARGET) $(TEST_BINS)
+build_all: $(LIB_TARGET) $(TEST_BINS) $(TOOL_BINS)
 
 # Compile C source files to objects with dependency generation (-MMD -MP)
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
@@ -123,6 +128,11 @@ $(BIN_DIR)/test_%: $(TEST_DIR)/unit/test_%.c $(LIB_TARGET)
 
 # Build benchmarks
 $(BIN_DIR)/bench_%: $(BENCH_DIR)/bench_%.c $(LIB_TARGET)
+	@mkdir -p $(BIN_DIR)
+	$(CC) $(CFLAGS) $(INCLUDES) $< $(LIB_TARGET) $(LDFLAGS) -o $@
+
+# Build tools
+$(BIN_DIR)/bf_%: $(TOOL_DIR)/bf_%.c $(LIB_TARGET)
 	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $< $(LIB_TARGET) $(LDFLAGS) -o $@
 
