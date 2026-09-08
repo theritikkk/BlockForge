@@ -184,11 +184,11 @@ All builds compile with `-Werror` and strict flags:
 ## Development Roadmap
 
 - [x] **Phase 0 — Engineering Foundation**: Strict Makefile, C17 POSIX standard, sanitizers, zero-dependency test framework, initial commit.
-- [ ] **Phase 1 — Block Device Simulator**: Virtual block device backed by file, `O_DIRECT`, 4096-byte alignment, boundary checks, error codes.
-- [ ] **Phase 2 — Request Engine**: `struct bf_request`, lifecycle states, submission/completion queues, backpressure.
-- [ ] **Phase 3 — I/O Scheduler**: Pluggable scheduling: FIFO, Deadline (starvation prevention), SCAN/Elevator (LBA sorting).
-- [ ] **Phase 4 — Page Cache**: 4 KB userspace cache, hash lookup table, LRU and Clock eviction algorithms, dirty writeback.
-- [ ] **Phase 5 — Memory Management**: Buffer pools, aligned allocation (`posix_memalign`), cache-line padding.
+- [x] **Phase 1 — Block Device Simulator**: Virtual block device backed by file, `O_DIRECT`, 4096-byte alignment, boundary checks, error codes.
+- [x] **Phase 2 — Request Engine**: `struct bf_request`, lifecycle states, submission/completion queues, backpressure.
+- [x] **Phase 3 — I/O Scheduler**: Pluggable scheduling: FIFO, Deadline (starvation prevention), SCAN/Elevator (LBA sorting).
+- [x] **Phase 4 — Page Cache**: 4 KB userspace cache, hash lookup table, LRU and Clock eviction algorithms, dirty writeback.
+- [x] **Phase 5 — Memory Management**: Buffer pools, aligned allocation (`posix_memalign`), cache-line padding.
 - [ ] **Phase 6 — Concurrency**: Multithreaded pipeline, C11 atomics, memory barriers (acquire/release), lock-free ring buffers.
 - [ ] **Phase 7 — Write-Ahead Log (WAL)**: Append-only journal, log records, LSN, checkpoints, replay.
 - [ ] **Phase 8 — Crash Consistency**: Fault-injection framework, consistency checker, crash recovery.

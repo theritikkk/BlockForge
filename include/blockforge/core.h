@@ -78,6 +78,12 @@ extern "C" {
 #define BF_IS_ALIGNED(val, align) \
     ((((uintptr_t)(val)) & ((uintptr_t)(align) - 1ULL)) == 0ULL)
 
+/**
+ * @brief Rounds up a size in bytes to the nearest CPU cache-line boundary (64 bytes).
+ */
+#define BF_PAD_TO_CACHE_LINE(size) \
+    BF_ALIGN_UP((size), BF_CACHE_LINE_SIZE)
+
 /* ========================================================================== */
 /* Core Status & Error Codes                                                  */
 /* ========================================================================== */

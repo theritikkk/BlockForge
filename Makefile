@@ -31,7 +31,7 @@ BUILD_TYPE     ?= debug
 # -Wpointer-arith:      Flag pointer arithmetic on void* or function pointers
 # -Wwrite-strings:      Treat string literals as const char*
 # -Werror:              Treat all warnings as fatal errors
-BASE_CFLAGS    := -std=c17 -D_GNU_SOURCE \
+BASE_CFLAGS    := -std=c17 -D_GNU_SOURCE -pthread \
                   -Wall -Wextra -Wpedantic \
                   -Wconversion -Wsign-conversion \
                   -Wshadow -Wstrict-prototypes -Wmissing-prototypes \
@@ -61,7 +61,7 @@ else
 endif
 
 CFLAGS   := $(BASE_CFLAGS) $(CONFIG_CFLAGS) $(CFLAGS)
-LDFLAGS  := $(CONFIG_LDFLAGS) $(LDFLAGS)
+LDFLAGS  := $(CONFIG_LDFLAGS) -pthread $(LDFLAGS)
 
 BUILD_DIR := $(BUILD_ROOT)/$(BUILD_TYPE)
 
