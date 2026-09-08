@@ -85,7 +85,7 @@ BENCH_BINS := $(patsubst $(BENCH_DIR)/%.c,$(BIN_DIR)/%,$(BENCH_SRCS))
 # Targets
 # ==============================================================================
 
-.PHONY: all debug release asan tsan ubsan test bench clean format check help
+.PHONY: all debug release asan tsan ubsan test bench lab clean format check help
 
 all: debug
 
@@ -127,7 +127,7 @@ $(BIN_DIR)/bench_%: $(BENCH_DIR)/bench_%.c $(LIB_TARGET)
 	$(CC) $(CFLAGS) $(INCLUDES) $< $(LIB_TARGET) $(LDFLAGS) -o $@
 
 # Run all unit tests
-test: debug
+test: build_all
 	@echo "\n>>> Running BlockForge Test Suites ($(BUILD_TYPE)) <<<\n"
 	@for t in $(TEST_BINS); do \
 		echo "Running $$t..."; \
@@ -142,6 +142,11 @@ bench: release $(BENCH_BINS)
 		echo "Executing $$b..."; \
 		$$b || exit 1; \
 	done
+
+# Run Performance Lab
+lab: release $(BIN_DIR)/bench_perf_lab
+	@echo "\n>>> Running BlockForge Performance Lab <<<\n"
+	@$(BIN_DIR)/bench_perf_lab --quick
 
 # Clean build artifacts
 clean:
