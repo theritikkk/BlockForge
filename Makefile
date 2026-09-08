@@ -66,8 +66,7 @@ LDFLAGS  := $(CONFIG_LDFLAGS) $(LDFLAGS)
 BUILD_DIR := $(BUILD_ROOT)/$(BUILD_TYPE)
 
 # Source and Object Discovery
-CORE_SRCS := $(wildcard $(SRC_DIR)/core/*.c)
-ALL_SRCS  := $(CORE_SRCS)
+ALL_SRCS  := $(wildcard $(SRC_DIR)/*/*.c)
 ALL_OBJS  := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(ALL_SRCS))
 DEPS      := $(ALL_OBJS:.o=.d)
 
