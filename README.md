@@ -194,7 +194,7 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 8 — Crash Consistency**: Fault-injection framework, consistency checker, crash recovery.
 - [x] **Phase 9 — Checksums & Integrity**: CRC32C implementation, bit-rot detection, torn-write verification.
 - [x] **Phase 10 — Asynchronous I/O**: `io_uring` backend vs. synchronous `pread`/`pwrite`.
-- [ ] **Phase 11 — Observability**: Latency percentiles (p50/p95/p99), IOPS, Prometheus exporter.
+- [x] **Phase 11 — Observability**: Latency percentiles (p50/p95/p99), IOPS, Prometheus exporter.
 - [ ] **Phase 12 — Performance Lab**: Benchmark scripts, `perf stat` hardware counter analysis.
 - [ ] **Phase 13 — Linux Internals Study**: Dissection of VFS, page cache, `struct bio`, `blk-mq`, NVMe.
 - [ ] **Phase 14 — Linux Kernel Module**: Out-of-tree char device/sysfs module, safe user/kernel communication.
