@@ -190,7 +190,7 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 4 — Page Cache**: 4 KB userspace cache, hash lookup table, LRU and Clock eviction algorithms, dirty writeback.
 - [x] **Phase 5 — Memory Management**: Buffer pools, aligned allocation (`posix_memalign`), cache-line padding.
 - [x] **Phase 6 — Concurrency**: Multithreaded pipeline, C11 atomics, memory barriers (acquire/release), lock-free ring buffers.
-- [ ] **Phase 7 — Write-Ahead Log (WAL)**: Append-only journal, log records, LSN, checkpoints, replay.
+- [x] **Phase 7 — Write-Ahead Log (WAL)**: Append-only journal, log records, LSN, checkpoints, replay.
 - [ ] **Phase 8 — Crash Consistency**: Fault-injection framework, consistency checker, crash recovery.
 - [ ] **Phase 9 — Checksums & Integrity**: CRC32C implementation, bit-rot detection, torn-write verification.
 - [ ] **Phase 10 — Asynchronous I/O**: `io_uring` backend vs. synchronous `pread`/`pwrite`.
