@@ -205,15 +205,16 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 19 — Hardened Testing**: Stress suites, fuzzing, concurrency race tests under ASan/TSan.
 - [x] **Phase 20 — Documentation**: Comprehensive whitepapers documenting implementation and measurements.
 - [x] **Phase 21 — Final Resume Project**: Defensible, measurement-backed resume bullets and interview defense guide.
+- [x] **Phase 22 — NVMe-over-Fabrics (NVMe-oF / TCP)**: Wire-level PDU framing (NVMe 2.0 TP 8000), storage target daemon exporting multi-namespace virtual NVMe drives (Conventional & ZNS), client initiator library, zero-RTT in-capsule writes, and in-memory mock transport for deterministic testing.
 
-> **Status**: All 21 phases are **100% complete, verified, and committed**!  
+> **Status**: All 22 phases are **100% complete, verified, and committed**!  
 > For career portfolios and hiring managers, review the [Executive Portfolio & Project Showcase](RESUME_PROJECT_SHOWCASE.md) and the [Defensible Resume Bullets & Systems Interview Defense Guide](docs/15_defensible_resume_bullets_and_interview_guide.md).
 
 ---
 
 ## Architectural Whitepapers & Systems Documentation
 
-BlockForge includes an extensive suite of 16 technical whitepapers and systems engineering guides located in [`docs/`](docs/):
+BlockForge includes an extensive suite of 17 technical whitepapers and systems engineering guides located in [`docs/`](docs/):
 
 1. [`00_master_architecture_and_design.md`](docs/00_master_architecture_and_design.md) — End-to-end system architecture, component topology, lock hierarchy, and storage layout.
 2. [`01_vfs_and_pagecache.md`](docs/01_vfs_and_pagecache.md) — Linux VFS, inode/dentry caches, address spaces, and kernel page cache.
@@ -231,6 +232,7 @@ BlockForge includes an extensive suite of 16 technical whitepapers and systems e
 14. [`13_asynchronous_io_and_io_uring_deep_dive.md`](docs/13_asynchronous_io_and_io_uring_deep_dive.md) — Linux `io_uring` direct kernel ABI, lock-free ring coordination, memory barriers, and queue depth scaling.
 15. [`14_empirical_measurements_and_performance_compendium.md`](docs/14_empirical_measurements_and_performance_compendium.md) — Consolidated benchmark compendium synthesizing performance across all subsystems.
 16. [`15_defensible_resume_bullets_and_interview_guide.md`](docs/15_defensible_resume_bullets_and_interview_guide.md) — Defensible resume bullets, 7 architectural defense scenarios, and systems interview Q&A.
+17. [`16_nvme_over_fabrics_tcp_architecture.md`](docs/16_nvme_over_fabrics_tcp_architecture.md) — NVMe-over-Fabrics (NVMe-oF / TCP) TP 8000 specification, PDU framing, zero-roundtrip in-capsule writes, and ZNS over TCP fabric.
 
 ---
 
