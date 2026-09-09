@@ -200,8 +200,8 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 14 — Linux Kernel Module**: Out-of-tree char device/sysfs module, safe user/kernel communication.
 - [x] **Phase 15 — Virtual Block Device**: Real `/dev/blockforge0` kernel block driver using `blk-mq`.
 - [x] **Phase 16 — NVMe Research Track**: Linux NVMe driver source audit, MMIO doorbells, DMA mappings.
-- [ ] **Phase 17 — NVMe Emulation**: QEMU virtual NVMe setup and experimentation.
-- [ ] **Phase 18 — Production Engineering**: Signals, structured logging, CLI argument parsing, graceful shutdown.
+- [x] **Phase 17 — NVMe Emulation**: QEMU virtual NVMe setup and experimentation.
+- [x] **Phase 18 — Production Engineering**: Signals, structured logging, CLI argument parsing, graceful shutdown.
 - [ ] **Phase 19 — Hardened Testing**: Stress suites, fuzzing, concurrency race tests under ASan/TSan.
 - [ ] **Phase 20 — Documentation**: Comprehensive whitepapers documenting implementation and measurements.
 - [ ] **Phase 21 — Final Resume Project**: Defensible, measurement-backed resume bullets.
