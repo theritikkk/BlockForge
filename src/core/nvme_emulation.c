@@ -212,12 +212,16 @@ bf_status_t bf_nvme_emu_get_ns_info(const bf_nvme_emu_ctrl_t *ctrl,
         return BF_ERR_INVALID_ARG;
     }
 
+    pthread_mutex_lock((pthread_mutex_t *)&ctrl->lock);
+
     const bf_nvme_ns_t *ns = find_ns_const(ctrl, nsid);
     if (ns == NULL) {
+        pthread_mutex_unlock((pthread_mutex_t *)&ctrl->lock);
         return BF_ERR_NOT_FOUND;
     }
 
     *out_info = ns->info;
+    pthread_mutex_unlock((pthread_mutex_t *)&ctrl->lock);
     return BF_STATUS_OK;
 }
 
@@ -231,6 +235,8 @@ bf_status_t bf_nvme_emu_get_smart_log(const bf_nvme_emu_ctrl_t *ctrl,
     if (ctrl == NULL || out_log == NULL) {
         return BF_ERR_INVALID_ARG;
     }
+
+    pthread_mutex_lock((pthread_mutex_t *)&ctrl->lock);
 
     /* Zero destination buffer (512 bytes) */
     memset(out_log, 0, sizeof(*out_log));
@@ -254,6 +260,8 @@ bf_status_t bf_nvme_emu_get_smart_log(const bf_nvme_emu_ctrl_t *ctrl,
 
     /* Sensor 1 mirror */
     out_log->temp_sensor[0] = ctrl->temperature_kelvin;
+
+    pthread_mutex_unlock((pthread_mutex_t *)&ctrl->lock);
 
     return BF_STATUS_OK;
 }
