@@ -203,8 +203,30 @@ All builds compile with `-Werror` and strict flags:
 - [x] **Phase 17 — NVMe Emulation**: QEMU virtual NVMe setup and experimentation.
 - [x] **Phase 18 — Production Engineering**: Signals, structured logging, CLI argument parsing, graceful shutdown.
 - [x] **Phase 19 — Hardened Testing**: Stress suites, fuzzing, concurrency race tests under ASan/TSan.
-- [ ] **Phase 20 — Documentation**: Comprehensive whitepapers documenting implementation and measurements.
+- [x] **Phase 20 — Documentation**: Comprehensive whitepapers documenting implementation and measurements.
 - [ ] **Phase 21 — Final Resume Project**: Defensible, measurement-backed resume bullets.
+
+---
+
+## Architectural Whitepapers & Systems Documentation
+
+BlockForge includes an extensive suite of 15 technical whitepapers and systems engineering guides located in [`docs/`](docs/):
+
+1. [`00_master_architecture_and_design.md`](docs/00_master_architecture_and_design.md) — End-to-end system architecture, component topology, lock hierarchy, and storage layout.
+2. [`01_vfs_and_pagecache.md`](docs/01_vfs_and_pagecache.md) — Linux VFS, inode/dentry caches, address spaces, and kernel page cache.
+3. [`02_block_layer_and_bio.md`](docs/02_block_layer_and_bio.md) — Linux block layer, `struct bio`, bio vectors, and block request queues.
+4. [`03_blk_mq_architecture.md`](docs/03_blk_mq_architecture.md) — Linux Multi-Queue Block Layer (`blk-mq`), software staging queues, and hardware dispatch queues.
+5. [`04_nvme_driver_internals.md`](docs/04_nvme_driver_internals.md) — Linux NVMe driver architecture, PCIe initialization, MSI-X interrupt routing, and SQ/CQ queues.
+6. [`05_kernel_module_architecture.md`](docs/05_kernel_module_architecture.md) — BlockForge Linux Kernel Module (`/dev/blockforge_ctl`), IOCTL protocol, and sysfs tree.
+7. [`06_virtual_block_device_and_blk_mq.md`](docs/06_virtual_block_device_and_blk_mq.md) — Virtual block device driver (`/dev/blockforge0`), `blk-mq` queue tags, and discard/flush barriers.
+8. [`07_nvme_driver_source_audit_and_dma.md`](docs/07_nvme_driver_source_audit_and_dma.md) — Linux NVMe driver source audit, MMIO doorbells, PRP/SGL DMA mappings, and phase-tag completions.
+9. [`08_qemu_nvme_emulation_guide.md`](docs/08_qemu_nvme_emulation_guide.md) — QEMU NVMe multi-namespace emulation, Zoned Namespaces (ZNS - NVMe TP 4048), and SMART logs.
+10. [`09_production_engineering_and_operations.md`](docs/09_production_engineering_and_operations.md) — POSIX async-signal safety, self-pipe trick, prioritized graceful shutdown, and structured logging.
+11. [`10_hardened_testing_fuzzing_and_concurrency.md`](docs/10_hardened_testing_fuzzing_and_concurrency.md) — Mutation fuzzing, TSan data race detection, and multi-threaded stress testing.
+12. [`11_storage_engine_and_cache_architecture.md`](docs/11_storage_engine_and_cache_architecture.md) — Userspace 4 KB page cache, Fibonacci multiplicative hashing, LRU vs. Clock eviction, and I/O schedulers.
+13. [`12_crash_consistency_wal_and_aries_recovery.md`](docs/12_crash_consistency_wal_and_aries_recovery.md) — Write-Ahead Logging, 3-phase ARIES crash recovery, torn write handling, and sub-100μs self-healing.
+14. [`13_asynchronous_io_and_io_uring_deep_dive.md`](docs/13_asynchronous_io_and_io_uring_deep_dive.md) — Linux `io_uring` direct kernel ABI, lock-free ring coordination, memory barriers, and queue depth scaling.
+15. [`14_empirical_measurements_and_performance_compendium.md`](docs/14_empirical_measurements_and_performance_compendium.md) — Consolidated benchmark compendium synthesizing performance across all subsystems.
 
 ---
 
