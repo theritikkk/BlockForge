@@ -19,6 +19,7 @@
 #include <linux/version.h>
 
 #include "blockforge_mod.h"
+#include "blockforge_bdev.c"
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("BlockForge Contributors");
@@ -361,6 +362,13 @@ static int __init bf_mod_init(void)
 
     pr_info(BF_MOD_NAME ": driver initialized (major=%d, minor=%d, node=/dev/%s)\n",
             MAJOR(g_bf_dev.dev_num), MINOR(g_bf_dev.dev_num), BF_CHRDEV_NAME);
+
+    /* 6. Initialize blk-mq virtual block device (/dev/blockforge0) */
+    ret = bf_bdev_module_init();
+    if (ret < 0) {
+        pr_warn(BF_MOD_NAME ": failed to initialize block device (ret=%d), continuing in ctrl-only mode\n", ret);
+    }
+
     return 0;
 
 err_class_destroy:
@@ -376,6 +384,8 @@ err_out:
 
 static void __exit bf_mod_exit(void)
 {
+    bf_bdev_module_exit();
+
     if (g_bf_dev.device) {
         sysfs_remove_group(&g_bf_dev.device->kobj, &bf_attr_group);
         device_destroy(g_bf_dev.class, g_bf_dev.dev_num);

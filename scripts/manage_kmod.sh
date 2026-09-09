@@ -135,7 +135,25 @@ cmd_status() {
     if [[ -e "${DEV_NODE}" ]]; then
         ls -l "${DEV_NODE}"
     else
-        echo "Status: Device node not present"
+        echo "Status: Character device node not present"
+    fi
+    echo ""
+
+    echo "--- Virtual Block Device Node (/dev/blockforge0) ---"
+    if [[ -e "/dev/blockforge0" ]]; then
+        ls -l /dev/blockforge0*
+        lsblk /dev/blockforge0 2>/dev/null || true
+    else
+        echo "Status: Block device node not present"
+    fi
+    echo ""
+
+    echo "--- Block Device Sysfs (/sys/block/blockforge0/) ---"
+    if [[ -d "/sys/block/blockforge0" ]]; then
+        echo "  size (sectors)     : $(cat /sys/block/blockforge0/size 2>/dev/null || echo 'N/A')"
+        echo "  logical block size : $(cat /sys/block/blockforge0/queue/logical_block_size 2>/dev/null || echo 'N/A')"
+        echo "  hw queues          : $(cat /sys/block/blockforge0/queue/n_hw_queues 2>/dev/null || echo 'N/A')"
+        echo "  scheduler          : $(cat /sys/block/blockforge0/queue/scheduler 2>/dev/null || echo 'N/A')"
     fi
     echo ""
 

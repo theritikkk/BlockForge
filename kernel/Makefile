@@ -28,7 +28,9 @@ clean:
 
 load:
 	@if [ -f blockforge_mod.ko ]; then \
-		sudo insmod blockforge_mod.ko && sudo chmod 0666 /dev/blockforge_ctrl; \
+		sudo insmod blockforge_mod.ko && \
+		sudo chmod 0666 /dev/blockforge_ctrl 2>/dev/null || true && \
+		sudo chmod 0666 /dev/blockforge0 2>/dev/null || true; \
 		echo "BlockForge module loaded successfully."; \
 	else \
 		echo "blockforge_mod.ko not built. Run 'make' first."; \
@@ -41,3 +43,4 @@ unload:
 status:
 	@lsmod | grep blockforge_mod || echo "Module not loaded."
 	@ls -la /dev/blockforge_ctrl 2>/dev/null || true
+	@ls -la /dev/blockforge0* 2>/dev/null || true
