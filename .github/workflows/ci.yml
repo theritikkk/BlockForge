@@ -7,6 +7,27 @@ on:
     branches: [ "main" ]
 
 jobs:
+  lint:
+    name: Format & Static Analysis
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v5
+
+      - name: Install Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q cppcheck clang-format
+
+      - name: Verify Code Formatting (clang-format 18, see .clang-format)
+        run: |
+          make format
+          git diff --exit-code || (echo "Code is not formatted: run 'make format'" && exit 1)
+
+      - name: Static Analysis (cppcheck)
+        run: make check
+
   build-and-test:
     name: Build & Test (${{ matrix.compiler }} on Ubuntu 24.04)
     runs-on: ubuntu-24.04
@@ -18,55 +39,48 @@ jobs:
 
     steps:
       - name: Checkout Source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install System Dependencies
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q \
-            build-essential \
-            ${{ matrix.compiler }} \
-            valgrind \
-            cppcheck \
-            clang-format \
-            liburing-dev
+          sudo apt-get install -y -q build-essential ${{ matrix.compiler }} liburing-dev
 
-      - name: Check Static Analysis (cppcheck)
-        run: |
-          make check
+      # ThreadSanitizer cannot map its shadow memory with the runner's default
+      # 32-bit mmap ASLR entropy ("unexpected memory mapping").
+      - name: Lower mmap ASLR entropy for TSan
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
 
-      - name: Verify Code Formatting
-        run: |
-          make format
-          git diff --exit-code || (echo "Code is not formatted according to clang-format" && exit 1)
-
-      - name: Build & Run Tests (Debug Mode)
+      - name: Build & Run Tests (Debug)
         env:
           CC: ${{ matrix.compiler }}
         run: |
           make clean
-          make test
+          make -j"$(nproc)" BUILD_TYPE=debug build_all
+          make BUILD_TYPE=debug test
 
       - name: Build & Run Tests (AddressSanitizer + UndefinedBehaviorSanitizer)
         env:
           CC: ${{ matrix.compiler }}
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
           make clean
-          make asan
-          ./bin/test_core
+          make -j"$(nproc)" BUILD_TYPE=asan build_all
+          make BUILD_TYPE=asan test
 
       - name: Build & Run Tests (ThreadSanitizer)
         env:
           CC: ${{ matrix.compiler }}
+          TSAN_OPTIONS: halt_on_error=1
         run: |
           make clean
-          make tsan
-          ./bin/test_core
+          make -j"$(nproc)" BUILD_TYPE=tsan build_all
+          make BUILD_TYPE=tsan test
 
-      - name: Build & Run Tests (Release Mode)
+      - name: Build & Run Tests (Release)
         env:
           CC: ${{ matrix.compiler }}
         run: |
           make clean
-          make release
-          ./bin/test_core
+          make -j"$(nproc)" BUILD_TYPE=release build_all
+          make BUILD_TYPE=release test

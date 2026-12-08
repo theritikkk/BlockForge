@@ -166,12 +166,17 @@ clean:
 # Format code using clang-format
 format:
 	@echo "Formatting source files with clang-format..."
-	@find $(SRC_DIR) $(INC_DIR) $(TEST_DIR) -name "*.c" -o -name "*.h" | xargs clang-format -i
+	@find $(SRC_DIR) $(INC_DIR) $(TEST_DIR) \( -name "*.c" -o -name "*.h" \) -print0 | xargs -0 clang-format -i
 
 # Static analysis with cppcheck
 check:
 	@echo "Running cppcheck static analysis..."
-	@which cppcheck > /dev/null 2>&1 && cppcheck --enable=all --suppress=missingIncludeSystem --error-exitcode=1 $(INC_DIR) $(SRC_DIR) || echo "cppcheck not installed, skipping."
+	@if command -v cppcheck > /dev/null 2>&1; then \
+		cppcheck --enable=warning,performance,portability --suppress=missingIncludeSystem \
+			--error-exitcode=1 --quiet -I$(INC_DIR) $(INC_DIR) $(SRC_DIR); \
+	else \
+		echo "cppcheck not installed, skipping."; \
+	fi
 
 help:
 	@echo "BlockForge Build System"
