@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 230" width="860" height="230" role="img" aria-label="WAL commit throughput: group commit gives about 9.3 times the durable commits per second of one fdatasync per transaction" font-family="Figtree, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14181f"/></marker></defs>
+<rect width="860" height="230" rx="14" fill="#ffffff"/>
+<text x="24" y="32" font-size="14" font-weight="700" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">WAL commits per second (4 KiB payload, log scale)</text>
+<text x="24" y="80" font-size="13" font-weight="400" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Durable commit, fdatasync each tx</text>
+<rect x="300" y="64" width="87.3" height="24" fill="#e6261f" rx="3"/>
+<text x="395.3018066589191" y="81" font-size="13" font-weight="700" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">452</text>
+<text x="24" y="132" font-size="13" font-weight="400" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Group commit, 1 fdatasync per 16 tx</text>
+<rect x="300" y="116" width="216.3" height="24" fill="#0a5cff" rx="3"/>
+<text x="524.3138570993908" y="133" font-size="13" font-weight="700" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4,191</text>
+<text x="24" y="184" font-size="13" font-weight="400" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">Async append, no fdatasync</text>
+<rect x="300" y="168" width="384.3" height="24" fill="#8a94a3" rx="3"/>
+<text x="692.3195115606952" y="185" font-size="13" font-weight="700" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">76,277</text>
+<line x1="300.0" y1="56" x2="300.0" y2="204" stroke="#e3e6eb"/>
+<text x="300.0" y="220" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">100</text>
+<line x1="433.3" y1="56" x2="433.3" y2="204" stroke="#e3e6eb"/>
+<text x="433.3333333333333" y="220" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1,000</text>
+<line x1="566.7" y1="56" x2="566.7" y2="204" stroke="#e3e6eb"/>
+<text x="566.6666666666666" y="220" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">10,000</text>
+<line x1="700.0" y1="56" x2="700.0" y2="204" stroke="#e3e6eb"/>
+<text x="700.0" y="220" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">100,000</text>
+</svg>

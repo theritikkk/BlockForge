@@ -4,6 +4,8 @@
 
 BlockForge is a production-grade Linux systems project designed to explore and implement modern storage architecture, block layer mechanisms, concurrency primitives, crash consistency, and kernel/userspace interfaces in C17.
 
+> **Documentation:** start at [`docs/README.md`](docs/README.md) for the architecture with diagrams, a getting-started guide, measured test and benchmark results with screenshots, and the project's current status and known limitations.
+
 ---
 
 ## High-Level Architecture

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-label="4 KiB random read IOPS by queue depth with O_DIRECT on EBS gp3; io_uring levels off near the 3000 IOPS volume limit" font-family="Figtree, 'Segoe UI', Helvetica, Arial, sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#14181f"/></marker></defs>
+<rect width="860" height="420" rx="14" fill="#ffffff"/>
+<text x="70" y="30" font-size="14" font-weight="700" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4 KiB random reads, O_DIRECT, EBS gp3 (IOPS)</text>
+<line x1="70" y1="350.0" x2="830" y2="350.0" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="354.0" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">0</text>
+<line x1="70" y1="307.1" x2="830" y2="307.1" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="311.14285714285717" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1,000</text>
+<line x1="70" y1="264.3" x2="830" y2="264.3" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="268.2857142857143" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">2,000</text>
+<line x1="70" y1="221.4" x2="830" y2="221.4" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="225.42857142857144" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3,000</text>
+<line x1="70" y1="178.6" x2="830" y2="178.6" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="182.57142857142858" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">4,000</text>
+<line x1="70" y1="135.7" x2="830" y2="135.7" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="139.71428571428572" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">5,000</text>
+<line x1="70" y1="92.9" x2="830" y2="92.9" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="96.85714285714289" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">6,000</text>
+<line x1="70" y1="50.0" x2="830" y2="50.0" stroke="#e3e6eb" stroke-width="1"/>
+<text x="62" y="54.0" font-size="11.5" font-weight="400" fill="#5b6472" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">7,000</text>
+<line x1="70" y1="221.4" x2="830" y2="221.4" stroke="#e6261f" stroke-width="1.6" stroke-dasharray="6 4"/>
+<line x1="770" y1="154.6" x2="770" y2="221.4" stroke="#e6261f" stroke-width="1.2"/>
+<text x="826" y="148.57142857142858" font-size="12" font-weight="700" fill="#e6261f" text-anchor="end" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">EBS gp3 baseline: 3,000 IOPS</text>
+<rect x="90.0" y="280.2" width="46" height="69.8" fill="#8a94a3" rx="2"/>
+<text x="113.0" y="274.2242857142857" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.6k</text>
+<rect x="142.0" y="282.2" width="46" height="67.8" fill="#ffb400" rx="2"/>
+<text x="165.0" y="276.2257142857143" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.6k</text>
+<rect x="194.0" y="230.0" width="46" height="120.0" fill="#0a5cff" rx="2"/>
+<text x="217.0" y="224.0" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">2.8k</text>
+<text x="165.0" y="370" font-size="12.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">QD 1</text>
+<rect x="280.0" y="280.8" width="46" height="69.2" fill="#8a94a3" rx="2"/>
+<text x="303.0" y="274.7814285714286" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.6k</text>
+<rect x="332.0" y="73.4" width="46" height="276.6" fill="#ffb400" rx="2"/>
+<text x="355.0" y="67.35714285714283" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">6.5k</text>
+<rect x="384.0" y="211.4" width="46" height="138.6" fill="#0a5cff" rx="2"/>
+<text x="407.0" y="205.37428571428572" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.2k</text>
+<text x="355.0" y="370" font-size="12.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">QD 4</text>
+<rect x="470.0" y="281.3" width="46" height="68.7" fill="#8a94a3" rx="2"/>
+<text x="493.0" y="275.2914285714286" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.6k</text>
+<rect x="522.0" y="189.8" width="46" height="160.2" fill="#ffb400" rx="2"/>
+<text x="545.0" y="183.83857142857144" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.7k</text>
+<rect x="574.0" y="221.4" width="46" height="128.6" fill="#0a5cff" rx="2"/>
+<text x="597.0" y="215.40714285714284" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.0k</text>
+<text x="545.0" y="370" font-size="12.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">QD 16</text>
+<rect x="660.0" y="280.1" width="46" height="69.9" fill="#8a94a3" rx="2"/>
+<text x="683.0" y="274.1" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">1.6k</text>
+<rect x="712.0" y="222.4" width="46" height="127.6" fill="#ffb400" rx="2"/>
+<text x="735.0" y="216.35857142857142" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.0k</text>
+<rect x="764.0" y="221.4" width="46" height="128.6" fill="#0a5cff" rx="2"/>
+<text x="787.0" y="215.39" font-size="11.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">3.0k</text>
+<text x="735.0" y="370" font-size="12.5" font-weight="600" fill="#14181f" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">QD 64</text>
+<rect x="70" y="394" width="12" height="12" fill="#8a94a3" rx="2"/>
+<text x="88" y="404" font-size="12.5" font-weight="400" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">sync</text>
+<rect x="190" y="394" width="12" height="12" fill="#ffb400" rx="2"/>
+<text x="208" y="404" font-size="12.5" font-weight="400" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">thread pool</text>
+<rect x="310" y="394" width="12" height="12" fill="#0a5cff" rx="2"/>
+<text x="328" y="404" font-size="12.5" font-weight="400" fill="#14181f" text-anchor="start" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">io_uring</text>
+</svg>
