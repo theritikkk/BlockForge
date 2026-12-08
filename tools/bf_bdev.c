@@ -140,7 +140,7 @@ static int cmd_discard(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t count)
 static int cmd_format(bf_virtual_bdev_t *dev)
 {
     bf_bdev_geometry_t geo;
-    (void)bf_virtual_bdev_get_geometry(dev, &geo);
+    BF_IGNORE_STATUS(bf_virtual_bdev_get_geometry(dev, &geo));
 
     uint32_t start_sector = 2048U; /* 1 MiB standard partition alignment */
     if (geo.total_sectors <= (uint64_t)start_sector) {
@@ -167,7 +167,7 @@ static int cmd_format(bf_virtual_bdev_t *dev)
 static int cmd_bench(bf_virtual_bdev_t *dev, uint32_t ops, const char *rw_type)
 {
     bf_bdev_geometry_t geo;
-    (void)bf_virtual_bdev_get_geometry(dev, &geo);
+    BF_IGNORE_STATUS(bf_virtual_bdev_get_geometry(dev, &geo));
 
     uint8_t buf[BF_VDEV_PHYS_BLOCK_SIZE];
     memset(buf, 0x5A, sizeof(buf));
@@ -190,9 +190,9 @@ static int cmd_bench(bf_virtual_bdev_t *dev, uint32_t ops, const char *rw_type)
     for (uint32_t i = 0; i < ops; i++) {
         uint64_t lba;
         if (is_rand) {
-            lba = ((uint64_t)rand() * 8ULL) % (max_lba > 0 ? max_lba : 1ULL);
+            lba = ((uint64_t)(unsigned int)rand() * 8U) % (max_lba > 0U ? max_lba : 1U);
         } else {
-            lba = ((uint64_t)i * 8ULL) % (max_lba > 0 ? max_lba : 1ULL);
+            lba = ((uint64_t)i * 8U) % (max_lba > 0U ? max_lba : 1U);
         }
 
         bf_status_t s;

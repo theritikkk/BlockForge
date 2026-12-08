@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include "blockforge/async_io.h"
+#include "bench_common.h"
 #include "blockforge/stats.h"
 
 #define BENCH_FILE_PATH   "bench_async_storage.img"
@@ -28,31 +29,15 @@ static inline uint64_t get_monotonic_ns(void)
     return ((uint64_t)ts.tv_sec * 1000000000ULL) + (uint64_t)ts.tv_nsec;
 }
 
+/* The I/O mode actually in effect, reported in the header */
+static const char *g_io_mode = "unknown";
+
 static int create_benchmark_file(void)
 {
-    (void)unlink(BENCH_FILE_PATH);
-    int fd = open(BENCH_FILE_PATH, O_RDWR | O_CREAT | O_TRUNC, 0644);
-    if (fd < 0) {
-        perror("open bench file");
+    if (bench_prepare_file(BENCH_FILE_PATH, BENCH_FILE_BLOCKS * (uint64_t)BENCH_BLOCK_SIZE, 0x5A) != 0) {
         return -1;
     }
-    off_t size = (off_t)(BENCH_FILE_BLOCKS * (uint64_t)BENCH_BLOCK_SIZE);
-    if (ftruncate(fd, size) != 0) {
-        perror("ftruncate bench file");
-        (void)close(fd);
-        return -1;
-    }
-
-    /* Initialize file with data so reads are valid */
-    uint8_t *zero_buf = (uint8_t *)calloc(1U, BENCH_BLOCK_SIZE * 16U);
-    if (zero_buf != NULL) {
-        for (uint64_t b = 0ULL; b < BENCH_FILE_BLOCKS; b += 16ULL) {
-            (void)pwrite(fd, zero_buf, BENCH_BLOCK_SIZE * 16U, (off_t)(b * (uint64_t)BENCH_BLOCK_SIZE));
-        }
-        free(zero_buf);
-    }
-
-    return fd;
+    return bench_open_uncached(BENCH_FILE_PATH, &g_io_mode);
 }
 
 static void run_async_qd_benchmark(int fd,
@@ -76,7 +61,7 @@ static void run_async_qd_benchmark(int fd,
     }
 
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_TOTAL_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_TOTAL_OPS, &collector));
 
     uint64_t *submit_times = (uint64_t *)calloc(cfg.entries, sizeof(uint64_t));
     if (submit_times == NULL) {
@@ -110,7 +95,7 @@ static void run_async_qd_benchmark(int fd,
         submitted++;
     }
 
-    (void)bf_async_submit(async, NULL);
+    BF_IGNORE_STATUS(bf_async_submit(async, NULL));
 
     /* Event loop: keep queue filled to queue depth until all ops complete */
     while (completed < BENCH_TOTAL_OPS) {
@@ -144,7 +129,7 @@ static void run_async_qd_benchmark(int fd,
                     bf_async_prep_read(sqe, fd, io_buf, BENCH_BLOCK_SIZE, offset, next_slot);
                 }
                 submitted++;
-                (void)bf_async_submit(async, NULL);
+                BF_IGNORE_STATUS(bf_async_submit(async, NULL));
             }
         }
     }
@@ -162,7 +147,7 @@ static void run_async_qd_benchmark(int fd,
            stats.throughput_mb_s,
            stats.mean_ns / 1000.0,
            (double)stats.p95_ns / 1000.0,
-           stats.max_ns / 1000ULL);
+           stats.max_ns / 1000U);
 
     free(submit_times);
     bf_stats_collector_destroy(collector);
@@ -174,12 +159,13 @@ int main(void)
     printf("\n========================================================================================\n");
     printf("BlockForge Phase 10 Benchmark: Synchronous vs. Asynchronous I/O Performance Lab\n");
     printf("Storage: 32 MiB File | Block Size: 4 KiB | Total Ops per Test: %u\n", BENCH_TOTAL_OPS);
-    printf("========================================================================================\n\n");
 
     int fd = create_benchmark_file();
     if (fd < 0) {
         return 1;
     }
+    printf("I/O mode: %s\n", g_io_mode);
+    printf("========================================================================================\n\n");
 
     uint8_t *io_buf = NULL;
     if (posix_memalign((void **)&io_buf, BENCH_BLOCK_SIZE, BENCH_BLOCK_SIZE) != 0) {

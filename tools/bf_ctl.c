@@ -88,9 +88,9 @@ static int cmd_status(bf_kernel_client_t *client)
            (double)st.total_bytes / (1024.0 * 1024.0));
     printf("Driver Uptime     : %" PRIu64 " seconds (%02" PRIu64 "h %02" PRIu64 "m %02" PRIu64 "s)\n",
            st.uptime_seconds,
-           st.uptime_seconds / 3600ULL,
-           (st.uptime_seconds % 3600ULL) / 60ULL,
-           st.uptime_seconds % 60ULL);
+           st.uptime_seconds / 3600U,
+           (st.uptime_seconds % 3600U) / 60U,
+           st.uptime_seconds % 60U);
     printf("Kernel Memory     : %" PRIu64 " bytes\n", st.kernel_mem_bytes);
     printf("Debug Verbosity   : %u\n\n", st.debug_level);
 

@@ -130,7 +130,11 @@ bf_status_t bf_engine_process(bf_engine_t *engine, uint32_t max_batch, uint32_t 
     uint32_t processed = 0U;
     uint32_t limit = (max_batch == 0U) ? UINT32_MAX : max_batch;
 
-    while (processed < limit && engine_has_work(engine)) {
+    /*
+     * Backpressure: only dispatch while the completion queue has room, so every
+     * finished request stays reapable. The caller reaps and calls again.
+     */
+    while (processed < limit && engine_has_work(engine) && !bf_request_queue_is_full(engine->comp_q)) {
         bf_request_t *req = NULL;
         bf_status_t st = engine_fetch_next(engine, &req);
         if (st != BF_STATUS_OK || req == NULL) {
@@ -163,7 +167,10 @@ bf_status_t bf_engine_process(bf_engine_t *engine, uint32_t max_batch, uint32_t 
             req->callback(req, req->user_data);
         }
 
-        (void)bf_request_queue_enqueue(engine->comp_q, req);
+        st = bf_request_queue_enqueue(engine->comp_q, req);
+        if (st != BF_STATUS_OK) {
+            return st; /* unreachable: capacity was checked before dispatch */
+        }
         processed++;
     }
 
@@ -190,7 +197,7 @@ bf_status_t bf_engine_cancel_all(bf_engine_t *engine, uint32_t *out_canceled)
     }
 
     uint32_t count = 0U;
-    while (engine_has_work(engine)) {
+    while (engine_has_work(engine) && !bf_request_queue_is_full(engine->comp_q)) {
         bf_request_t *req = NULL;
         bf_status_t st = engine_fetch_next(engine, &req);
         if (st != BF_STATUS_OK || req == NULL) {
@@ -205,7 +212,10 @@ bf_status_t bf_engine_cancel_all(bf_engine_t *engine, uint32_t *out_canceled)
             req->callback(req, req->user_data);
         }
 
-        (void)bf_request_queue_enqueue(engine->comp_q, req);
+        st = bf_request_queue_enqueue(engine->comp_q, req);
+        if (st != BF_STATUS_OK) {
+            return st; /* unreachable: capacity was checked above */
+        }
         count++;
     }
 

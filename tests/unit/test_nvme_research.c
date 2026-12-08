@@ -51,8 +51,9 @@ static void test_nvme_admin_identify(void)
     bf_nvme_id_ctrl_t id_c;
     ASSERT_EQ(bf_nvme_ctrl_exec_identify_ctrl(ctrl, &id_c), BF_STATUS_OK);
     ASSERT_EQ(id_c.vid, 0x1B36U);
-    ASSERT_TRUE(strlen(id_c.mn) > 0U);
-    ASSERT_TRUE(strlen(id_c.sn) > 0U);
+    /* Identify ASCII fields are space-padded and not NUL-terminated */
+    ASSERT_TRUE(strnlen(id_c.mn, sizeof(id_c.mn)) > 0U);
+    ASSERT_TRUE(strnlen(id_c.sn, sizeof(id_c.sn)) > 0U);
     ASSERT_EQ(id_c.mdts, 5U);
     ASSERT_EQ(id_c.nn, 1U);
     ASSERT_EQ((id_c.sqes & 0xFU), 6U);   /* 2^6 = 64 bytes */

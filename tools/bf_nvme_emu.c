@@ -186,7 +186,7 @@ static void cmd_bench(bf_nvme_emu_ctrl_t *ctrl)
 
     /* 2. Benchmark ZNS Sequential Append Writes */
     /* Reset zone 0 first */
-    (void)bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_ACTION_RESET);
+    BF_IGNORE_STATUS(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_ACTION_RESET));
 
     clock_gettime(CLOCK_MONOTONIC, &ts_start);
 
@@ -200,7 +200,7 @@ static void cmd_bench(bf_nvme_emu_ctrl_t *ctrl)
             /* Switch to next zone if current is full */
             cur_zslba += 2048;
             cur_wp = cur_zslba;
-            (void)bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, cur_zslba, BF_NVME_ZONE_ACTION_RESET);
+            BF_IGNORE_STATUS(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, cur_zslba, BF_NVME_ZONE_ACTION_RESET));
             st = bf_nvme_emu_write(ctrl, BF_NVME_NSID_ZNS, cur_wp, block_cnt, buffer);
             if (st != BF_STATUS_OK) {
                 break;

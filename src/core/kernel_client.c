@@ -378,15 +378,31 @@ bf_status_t bf_kernel_client_write_sysfs(bf_kernel_client_t *client, const char 
 
         sfd = open(path, O_WRONLY);
         if (sfd < 0) {
-            return (errno == ENOENT) ? BF_ERR_NOT_FOUND : BF_ERR_IO;
+            if (errno == ENOENT) {
+                return BF_ERR_NOT_FOUND;
+            }
+            if (errno == EACCES || errno == EPERM) {
+                /*
+                 * Read-only attributes (no store handler) are exported 0444 and
+                 * refuse write opens even for root; match the emulation and
+                 * report them as unsupported rather than as an I/O failure.
+                 */
+                struct stat st;
+                if (stat(path, &st) == 0 && (st.st_mode & (S_IWUSR | S_IWGRP | S_IWOTH)) == 0) {
+                    return BF_ERR_UNSUPPORTED;
+                }
+            }
+            return BF_ERR_IO;
         }
 
         len = strlen(val);
         bytes_written = write(sfd, val, len);
+        int write_errno = errno; /* close() may clobber errno */
         (void)close(sfd);
 
         if (bytes_written < 0) {
-            return BF_ERR_IO;
+            /* The driver's store handlers reject unparsable values with -EINVAL */
+            return (write_errno == EINVAL) ? BF_ERR_INVALID_ARG : BF_ERR_IO;
         }
         return BF_STATUS_OK;
     }

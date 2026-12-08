@@ -9,8 +9,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+/*
+ * Positions and sequences are exactly 32 bits wide: the algorithm does 32-bit
+ * wrap-around arithmetic and CASes them through uint32_t locals. Do not use
+ * atomic_uint_fast32_t here: it is 64 bits on x86_64 glibc, which made the CAS
+ * below compare mismatched widths and livelock the thread pool on Linux.
+ */
+typedef _Atomic uint32_t bf_mpmc_pos_t;
+
 typedef struct bf_mpmc_cell {
-    atomic_uint_fast32_t sequence;
+    bf_mpmc_pos_t        sequence;
     void                *data;
 } bf_mpmc_cell_t;
 
@@ -21,11 +29,11 @@ struct bf_mpmc_ring {
 
     /* Producer index - isolated on a 64-byte cache line */
     BF_CACHE_ALIGNED
-    atomic_uint_fast32_t  enqueue_pos;
+    bf_mpmc_pos_t         enqueue_pos;
 
     /* Consumer index - isolated on a 64-byte cache line */
     BF_CACHE_ALIGNED
-    atomic_uint_fast32_t  dequeue_pos;
+    bf_mpmc_pos_t         dequeue_pos;
 };
 
 bf_status_t bf_mpmc_create(uint32_t capacity, bf_mpmc_ring_t **out_ring)
@@ -146,8 +154,8 @@ uint32_t bf_mpmc_size(const bf_mpmc_ring_t *ring)
         return 0U;
     }
 
-    uint32_t enq = (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&ring->enqueue_pos, memory_order_relaxed);
-    uint32_t deq = (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&ring->dequeue_pos, memory_order_relaxed);
+    uint32_t enq = (uint32_t)atomic_load_explicit((bf_mpmc_pos_t *)&ring->enqueue_pos, memory_order_relaxed);
+    uint32_t deq = (uint32_t)atomic_load_explicit((bf_mpmc_pos_t *)&ring->dequeue_pos, memory_order_relaxed);
 
     return (enq >= deq) ? (enq - deq) : 0U;
 }

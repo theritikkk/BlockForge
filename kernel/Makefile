@@ -4,16 +4,28 @@
 
 obj-m += blockforge_mod.o
 
+# Absolute path of this directory. Works in both passes: when invoked directly
+# and when Kbuild re-reads this file from inside the kernel tree (where $(PWD)
+# points at the kernel build directory, not here).
+BF_MOD_DIR := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+
 # Current kernel source / header directory
 KDIR ?= /lib/modules/$(shell uname -r)/build
-PWD  := $(shell pwd)
-EXTRA_CFLAGS += -I$(PWD)/../include -Wall -Wextra -Werror
+
+# Kbuild flags. ccflags-y replaces EXTRA_CFLAGS, which newer kernels ignore.
+# -Wextra is not used: it trips on the kernel's own headers. Kernel warnings are
+# fatal by default; build with BF_WERROR=0 to relax that on an untested kernel.
+BF_WERROR ?= 1
+ccflags-y += -I$(BF_MOD_DIR)/../include
+ifeq ($(BF_WERROR),1)
+ccflags-y += -Werror
+endif
 
 .PHONY: all clean load unload status
 
 all:
 	@if [ -d "$(KDIR)" ]; then \
-		$(MAKE) -C $(KDIR) M=$(PWD) modules; \
+		$(MAKE) -C $(KDIR) M=$(BF_MOD_DIR) modules; \
 	else \
 		echo ">>> [NOTICE] Linux kernel build directory not found at $(KDIR)."; \
 		echo ">>> Install kernel headers via: sudo apt install linux-headers-\$$(uname -r)"; \
@@ -22,7 +34,7 @@ all:
 
 clean:
 	@if [ -d "$(KDIR)" ]; then \
-		$(MAKE) -C $(KDIR) M=$(PWD) clean; \
+		$(MAKE) -C $(KDIR) M=$(BF_MOD_DIR) clean; \
 	fi
 	@rm -f *.o *.ko *.mod.c *.mod *.symvers *.order .*.cmd
 

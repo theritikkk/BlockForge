@@ -332,7 +332,8 @@ void bf_page_cache_destroy(bf_page_cache_t *cache)
         return;
     }
 
-    (void)bf_page_cache_sync(cache);
+    /* Best-effort writeback; a destructor has no caller to report to */
+    BF_IGNORE_STATUS(bf_page_cache_sync(cache));
 
     if (cache->eviction != NULL) {
         cache->eviction->ops->destroy(cache->eviction);

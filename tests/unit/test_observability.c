@@ -210,6 +210,28 @@ static void test_prometheus_exporter_formatting(void)
     bf_metrics_registry_destroy(reg);
 }
 
+/*
+ * The server may send headers and body in separate write() calls, so a single
+ * read() can return a partial response. Read until the server closes the
+ * connection (requests use "Connection: close").
+ */
+static ssize_t read_full_response(int fd, char *buf, size_t cap)
+{
+    size_t total = 0U;
+    while (total < cap - 1U) {
+        ssize_t n = read(fd, buf + total, cap - 1U - total);
+        if (n < 0) {
+            return -1;
+        }
+        if (n == 0) {
+            break;
+        }
+        total += (size_t)n;
+    }
+    buf[total] = '\0';
+    return (ssize_t)total;
+}
+
 static void test_embedded_http_server(void)
 {
     bf_metrics_registry_t *reg = NULL;
@@ -257,7 +279,7 @@ static void test_embedded_http_server(void)
 
     char resp[16384];
     memset(resp, 0, sizeof(resp));
-    ssize_t n_read = read(client_fd, resp, sizeof(resp) - 1U);
+    ssize_t n_read = read_full_response(client_fd, resp, sizeof(resp));
     ASSERT_TRUE(n_read > 0);
     (void)close(client_fd);
 
@@ -274,7 +296,7 @@ static void test_embedded_http_server(void)
     ASSERT_EQ(write(client_fd, health_req, strlen(health_req)), (ssize_t)strlen(health_req));
 
     memset(resp, 0, sizeof(resp));
-    n_read = read(client_fd, resp, sizeof(resp) - 1U);
+    n_read = read_full_response(client_fd, resp, sizeof(resp));
     ASSERT_TRUE(n_read > 0);
     (void)close(client_fd);
 

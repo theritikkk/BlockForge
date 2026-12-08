@@ -28,7 +28,7 @@ static inline uint64_t get_monotonic_ns(void)
 static void run_histogram_benchmark(void)
 {
     bf_histogram_t *hist = NULL;
-    (void)bf_histogram_create(&hist);
+    BF_IGNORE_STATUS(bf_histogram_create(&hist));
 
     uint64_t start_ns = get_monotonic_ns();
 
@@ -50,8 +50,8 @@ static void run_histogram_benchmark(void)
            BENCH_HIST_OPS,
            ns_per_op,
            ops_sec,
-           p50 / 1000ULL,
-           p99 / 1000ULL);
+           p50 / 1000U,
+           p99 / 1000U);
 
     (void)p95;
     bf_histogram_destroy(hist);
@@ -60,7 +60,7 @@ static void run_histogram_benchmark(void)
 static void run_metrics_counter_benchmark(void)
 {
     bf_metrics_registry_t *reg = NULL;
-    (void)bf_metrics_registry_create(&reg);
+    BF_IGNORE_STATUS(bf_metrics_registry_create(&reg));
 
     uint64_t start_ns = get_monotonic_ns();
 
@@ -88,7 +88,7 @@ static void run_metrics_counter_benchmark(void)
 static void run_prometheus_export_benchmark(void)
 {
     bf_metrics_registry_t *reg = NULL;
-    (void)bf_metrics_registry_create(&reg);
+    BF_IGNORE_STATUS(bf_metrics_registry_create(&reg));
 
     /* Populate some representative metrics */
     for (uint32_t i = 0U; i < 1000U; i++) {
@@ -105,7 +105,7 @@ static void run_prometheus_export_benchmark(void)
     uint64_t total_bytes = 0ULL;
 
     for (uint32_t i = 0U; i < BENCH_EXPORT_OPS; i++) {
-        (void)bf_metrics_export_prometheus(reg, buf, sizeof(buf), &written);
+        BF_IGNORE_STATUS(bf_metrics_export_prometheus(reg, buf, sizeof(buf), &written));
         total_bytes += written;
     }
 

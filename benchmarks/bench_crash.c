@@ -39,7 +39,7 @@ static void bench_fault_proxy_overhead(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    (void)bf_file_device_open(BENCH_DEV_FILE, (uint64_t)BENCH_OPS * 4096ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev);
+    BF_IGNORE_STATUS(bf_file_device_open(BENCH_DEV_FILE, (uint64_t)BENCH_OPS * 4096ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     void *buf = NULL;
     if (posix_memalign(&buf, 4096, 4096) != 0) {
@@ -50,12 +50,12 @@ static void bench_fault_proxy_overhead(void)
 
     /* 1. Measure raw device baseline */
     bf_stats_collector_t *collector_raw = NULL;
-    (void)bf_stats_collector_create(BENCH_OPS, &collector_raw);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_OPS, &collector_raw));
 
     uint64_t start_ns = get_monotonic_ns();
     for (uint32_t i = 0; i < BENCH_OPS; ++i) {
         uint64_t op_start = get_monotonic_ns();
-        (void)bf_dev_write_blocks(raw_dev, (uint64_t)i, 1U, buf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(raw_dev, (uint64_t)i, 1U, buf));
         uint64_t op_lat = get_monotonic_ns() - op_start;
         if (collector_raw != NULL) {
             bf_stats_collector_record(collector_raw, op_lat, 4096U);
@@ -70,15 +70,15 @@ static void bench_fault_proxy_overhead(void)
 
     /* 2. Measure fault device proxy overhead (BF_FAULT_NONE) */
     bf_block_device_t *fault_dev = NULL;
-    (void)bf_fault_device_create(raw_dev, &fault_dev);
+    BF_IGNORE_STATUS(bf_fault_device_create(raw_dev, &fault_dev));
 
     bf_stats_collector_t *collector_fault = NULL;
-    (void)bf_stats_collector_create(BENCH_OPS, &collector_fault);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_OPS, &collector_fault));
 
     start_ns = get_monotonic_ns();
     for (uint32_t i = 0; i < BENCH_OPS; ++i) {
         uint64_t op_start = get_monotonic_ns();
-        (void)bf_dev_write_blocks(fault_dev, (uint64_t)i, 1U, buf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(fault_dev, (uint64_t)i, 1U, buf));
         uint64_t op_lat = get_monotonic_ns() - op_start;
         if (collector_fault != NULL) {
             bf_stats_collector_record(collector_fault, op_lat, 4096U);
@@ -103,7 +103,7 @@ static void bench_fsck_throughput(void)
     /* Prepare a WAL with 10,000 transactions (20,000+ log records) */
     const uint32_t tx_count = 10000U;
     bf_wal_t *wal = NULL;
-    (void)bf_wal_open(BENCH_WAL_FILE, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal);
+    BF_IGNORE_STATUS(bf_wal_open(BENCH_WAL_FILE, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));
 
     void *buf = NULL;
     if (posix_memalign(&buf, 4096, 4096) != 0) {
@@ -114,16 +114,16 @@ static void bench_fsck_throughput(void)
 
     for (uint32_t i = 0; i < tx_count; ++i) {
         uint64_t tx = 0ULL;
-        (void)bf_wal_begin_tx(wal, &tx, NULL);
-        (void)bf_wal_log_write(wal, tx, (uint64_t)(i % 1024U), 1U, buf, NULL);
-        (void)bf_wal_commit_tx(wal, tx, false, NULL);
+        BF_IGNORE_STATUS(bf_wal_begin_tx(wal, &tx, NULL));
+        BF_IGNORE_STATUS(bf_wal_log_write(wal, tx, (uint64_t)(i % 1024U), 1U, buf, NULL));
+        BF_IGNORE_STATUS(bf_wal_commit_tx(wal, tx, false, NULL));
     }
     bf_wal_close(wal);
 
     /* Measure bf_fsck_wal */
     uint64_t start_ns = get_monotonic_ns();
     bf_fsck_wal_report_t wal_rep;
-    (void)bf_fsck_wal(BENCH_WAL_FILE, &wal_rep);
+    BF_IGNORE_STATUS(bf_fsck_wal(BENCH_WAL_FILE, &wal_rep));
     uint64_t elapsed_ns = get_monotonic_ns() - start_ns;
 
     bf_latency_stats_t stats;
@@ -156,7 +156,7 @@ static void bench_rto_scaling(void)
 
         uint32_t count = sizes[s];
         bf_wal_t *wal = NULL;
-        (void)bf_wal_open(BENCH_WAL_FILE, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal);
+        BF_IGNORE_STATUS(bf_wal_open(BENCH_WAL_FILE, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));
 
         void *buf = NULL;
         if (posix_memalign(&buf, 4096, 4096) != 0) {
@@ -167,18 +167,18 @@ static void bench_rto_scaling(void)
 
         for (uint32_t i = 0; i < count; ++i) {
             uint64_t tx = 0ULL;
-            (void)bf_wal_begin_tx(wal, &tx, NULL);
-            (void)bf_wal_log_write(wal, tx, (uint64_t)(i % 512U), 1U, buf, NULL);
-            (void)bf_wal_commit_tx(wal, tx, false, NULL);
+            BF_IGNORE_STATUS(bf_wal_begin_tx(wal, &tx, NULL));
+            BF_IGNORE_STATUS(bf_wal_log_write(wal, tx, (uint64_t)(i % 512U), 1U, buf, NULL));
+            BF_IGNORE_STATUS(bf_wal_commit_tx(wal, tx, false, NULL));
         }
         bf_wal_close(wal);
 
         bf_block_device_t *dev = NULL;
-        (void)bf_file_device_open(BENCH_DEV_FILE, 512ULL * 4096ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev);
+        BF_IGNORE_STATUS(bf_file_device_open(BENCH_DEV_FILE, 512ULL * 4096ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
         uint64_t start_ns = get_monotonic_ns();
         bf_wal_recovery_stats_t rstats;
-        (void)bf_wal_recover(BENCH_WAL_FILE, dev, &rstats);
+        BF_IGNORE_STATUS(bf_wal_recover(BENCH_WAL_FILE, dev, &rstats));
         uint64_t elapsed_ns = get_monotonic_ns() - start_ns;
 
         bf_latency_stats_t stats;

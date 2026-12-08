@@ -148,9 +148,21 @@ static void bf_bdev_release(struct gendisk *disk, fmode_t mode)
 }
 #endif
 
+/*
+ * Linux 6.18 ("block: switch ->getgeo() to struct gendisk") changed the
+ * callback to receive the gendisk directly instead of a block_device.
+ */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
+static int bf_bdev_getgeo(struct gendisk *disk, struct hd_geometry *geo)
+#else
 static int bf_bdev_getgeo(struct block_device *bdev, struct hd_geometry *geo)
+#endif
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
+    sector_t total = get_capacity(disk);
+#else
     sector_t total = get_capacity(bdev->bd_disk);
+#endif
     geo->heads = 4;
     geo->sectors = 32;
     geo->cylinders = (unsigned short)(total / (geo->heads * geo->sectors));
@@ -202,7 +214,10 @@ int bf_bdev_module_init(void)
     g_bf_bdev.tag_set.queue_depth = BF_BDEV_QUEUE_DEPTH;
     g_bf_bdev.tag_set.numa_node = NUMA_NO_NODE;
     g_bf_bdev.tag_set.cmd_size = 0;
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 14, 0)
+    /* 6.14 removed this flag; request merging is now always on unless disabled. */
     g_bf_bdev.tag_set.flags = BLK_MQ_F_SHOULD_MERGE;
+#endif
     g_bf_bdev.tag_set.driver_data = &g_bf_bdev;
 
     ret = blk_mq_alloc_tag_set(&g_bf_bdev.tag_set);
@@ -212,7 +227,26 @@ int bf_bdev_module_init(void)
     }
 
     /* 4. Allocate gendisk with blk-mq queue */
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 14, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 9, 0)
+    {
+        /*
+         * 6.9+ takes the queue limits at allocation time; the old
+         * blk_queue_*() setters were removed in 6.11.
+         */
+        struct queue_limits lim = {
+            .logical_block_size  = (unsigned int)BF_BDEV_SECTOR_SIZE,
+            .physical_block_size = (unsigned int)BF_BDEV_PHYS_BLOCK_SIZE,
+            .max_hw_sectors      = BF_BDEV_MAX_SECTORS_KB * 2U,
+        };
+
+        g_bf_bdev.disk = blk_mq_alloc_disk(&g_bf_bdev.tag_set, &lim, &g_bf_bdev);
+    }
+    if (IS_ERR(g_bf_bdev.disk)) {
+        ret = (int)PTR_ERR(g_bf_bdev.disk);
+        pr_err(BF_BDEV_NAME ": failed to allocate gendisk (ret=%d)\n", ret);
+        goto err_free_tag_set;
+    }
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 14, 0)
     g_bf_bdev.disk = blk_mq_alloc_disk(&g_bf_bdev.tag_set, NULL);
     if (IS_ERR(g_bf_bdev.disk)) {
         ret = (int)PTR_ERR(g_bf_bdev.disk);
@@ -246,9 +280,11 @@ int bf_bdev_module_init(void)
     snprintf(g_bf_bdev.disk->disk_name, DISK_NAME_LEN, "%s0", BF_BDEV_NAME);
     set_capacity(g_bf_bdev.disk, g_bf_bdev.capacity_sectors);
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 9, 0)
     blk_queue_logical_block_size(g_bf_bdev.disk->queue, (unsigned int)BF_BDEV_SECTOR_SIZE);
     blk_queue_physical_block_size(g_bf_bdev.disk->queue, (unsigned int)BF_BDEV_PHYS_BLOCK_SIZE);
     blk_queue_max_hw_sectors(g_bf_bdev.disk->queue, BF_BDEV_MAX_SECTORS_KB * 2U);
+#endif
 
     /* 6. Publish disk node (/dev/blockforge0) */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)

@@ -120,7 +120,7 @@ static int cmd_create(int level_num, uint32_t num_disks, uint32_t chunk_kb)
     }
 
     bf_raid_state_t state;
-    (void)bf_raid_get_state(raid, &state);
+    BF_IGNORE_STATUS(bf_raid_get_state(raid, &state));
 
     printf("================================================================================\n");
     printf("  BLOCKFORGE SOFTWARE-DEFINED RAID ARRAY PROVISIONED\n");
@@ -128,12 +128,12 @@ static int cmd_create(int level_num, uint32_t num_disks, uint32_t chunk_kb)
     printf("  Topology Level        : %s\n", raid_level_str(level));
     printf("  Health Status         : %s\n", raid_state_str(state));
     printf("  Physical Member Disks : %u\n", num_disks);
-    printf("  Member Disk Capacity  : %" PRIu64 " MiB (each)\n", disk_size / (1024ULL * 1024ULL));
+    printf("  Member Disk Capacity  : %" PRIu64 " MiB (each)\n", disk_size / (1024U * 1024U));
     printf("  Logical Block Size    : %u bytes\n", block_size);
     printf("  Chunk Stripe Size     : %u KiB (%" PRIu32 " blocks)\n", cfg.chunk_size_bytes / 1024U, cfg.chunk_size_bytes / block_size);
     printf("  Total Striped Stripes : %" PRIu64 "\n", disk_size / cfg.chunk_size_bytes);
     printf("  Usable Array Capacity : %" PRIu64 " MiB (%" PRIu64 " blocks)\n",
-           (bf_dev_get_total_blocks(bdev) * block_size) / (1024ULL * 1024ULL),
+           (bf_dev_get_total_blocks(bdev) * block_size) / (1024U * 1024U),
            bf_dev_get_total_blocks(bdev));
     printf("--------------------------------------------------------------------------------\n");
 
@@ -144,7 +144,7 @@ static int cmd_create(int level_num, uint32_t num_disks, uint32_t chunk_kb)
                (level == BF_RAID_1) ? "Mirror Replica" :
                (level == BF_RAID_5) ? "Data + Left-Symmetric Parity" :
                "Data + Left-Symmetric Dual Parity (P+Q)",
-               disk_size / (1024ULL * 1024ULL));
+               disk_size / (1024U * 1024U));
     }
     printf("================================================================================\n");
 
@@ -220,7 +220,7 @@ static int cmd_bench(void)
         cfg.take_ownership = true;
 
         for (uint32_t d = 0; d < num_disks; d++) {
-            (void)bf_ram_device_create(disk_size, block_size, &cfg.disks[d]);
+            BF_IGNORE_STATUS(bf_ram_device_create(disk_size, block_size, &cfg.disks[d]));
         }
 
         bf_raid_t *raid = NULL;
@@ -232,7 +232,7 @@ static int cmd_bench(void)
         /* Sequential Write Test */
         t0 = get_time_ns();
         for (uint32_t b = 0; b < io_blocks; b++) {
-            (void)bf_dev_write_blocks(bdev, b, 1, wbuf);
+            BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, b, 1, wbuf));
         }
         t1 = get_time_ns();
         double write_mb_s = ((double)(io_blocks * block_size) / (1024.0 * 1024.0)) / ((double)(t1 - t0) / 1e9);
@@ -240,7 +240,7 @@ static int cmd_bench(void)
         /* Sequential Read Test */
         t0 = get_time_ns();
         for (uint32_t b = 0; b < io_blocks; b++) {
-            (void)bf_dev_read_blocks(bdev, b, 1, rbuf);
+            BF_IGNORE_STATUS(bf_dev_read_blocks(bdev, b, 1, rbuf));
         }
         t1 = get_time_ns();
         double read_mb_s = ((double)(io_blocks * block_size) / (1024.0 * 1024.0)) / ((double)(t1 - t0) / 1e9);
@@ -263,29 +263,29 @@ static int cmd_bench(void)
         cfg.chunk_size_bytes = 65536;
         cfg.num_disks = 4;
         cfg.take_ownership = true;
-        for (uint32_t d = 0; d < 4; d++) (void)bf_ram_device_create(disk_size, block_size, &cfg.disks[d]);
+        for (uint32_t d = 0; d < 4; d++) BF_IGNORE_STATUS(bf_ram_device_create(disk_size, block_size, &cfg.disks[d]));
 
         bf_raid_t *raid = NULL;
         bf_block_device_t *bdev = NULL;
-        (void)bf_raid_create(&cfg, &raid, &bdev);
+        BF_IGNORE_STATUS(bf_raid_create(&cfg, &raid, &bdev));
 
         /* Write data */
-        for (uint32_t b = 0; b < io_blocks; b++) (void)bf_dev_write_blocks(bdev, b, 1, wbuf);
+        for (uint32_t b = 0; b < io_blocks; b++) BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, b, 1, wbuf));
 
         /* Fail disk 1 */
-        (void)bf_raid_fail_disk(raid, 1);
+        BF_IGNORE_STATUS(bf_raid_fail_disk(raid, 1));
 
         t0 = get_time_ns();
         for (uint32_t b = 0; b < io_blocks; b++) {
-            (void)bf_dev_read_blocks(bdev, b, 1, rbuf);
+            BF_IGNORE_STATUS(bf_dev_read_blocks(bdev, b, 1, rbuf));
         }
         t1 = get_time_ns();
         double deg_mb_s = ((double)(io_blocks * block_size) / (1024.0 * 1024.0)) / ((double)(t1 - t0) / 1e9);
 
         bf_raid_stats_t stats;
-        (void)bf_raid_get_stats(raid, &stats);
+        BF_IGNORE_STATUS(bf_raid_get_stats(raid, &stats));
         printf("  RAID-5 Degraded Read (XOR)   : %7.2f MB/s (Reconstructed: %" PRIu64 " KiB)\n",
-               deg_mb_s, stats.reconstructed_bytes / 1024ULL);
+               deg_mb_s, stats.reconstructed_bytes / 1024U);
         bf_raid_destroy(raid);
     }
 
@@ -297,29 +297,29 @@ static int cmd_bench(void)
         cfg.chunk_size_bytes = 65536;
         cfg.num_disks = 5;
         cfg.take_ownership = true;
-        for (uint32_t d = 0; d < 5; d++) (void)bf_ram_device_create(disk_size, block_size, &cfg.disks[d]);
+        for (uint32_t d = 0; d < 5; d++) BF_IGNORE_STATUS(bf_ram_device_create(disk_size, block_size, &cfg.disks[d]));
 
         bf_raid_t *raid = NULL;
         bf_block_device_t *bdev = NULL;
-        (void)bf_raid_create(&cfg, &raid, &bdev);
+        BF_IGNORE_STATUS(bf_raid_create(&cfg, &raid, &bdev));
 
-        for (uint32_t b = 0; b < io_blocks; b++) (void)bf_dev_write_blocks(bdev, b, 1, wbuf);
+        for (uint32_t b = 0; b < io_blocks; b++) BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, b, 1, wbuf));
 
         /* Fail TWO drives simultaneously: disk 0 and disk 2 */
-        (void)bf_raid_fail_disk(raid, 0);
-        (void)bf_raid_fail_disk(raid, 2);
+        BF_IGNORE_STATUS(bf_raid_fail_disk(raid, 0));
+        BF_IGNORE_STATUS(bf_raid_fail_disk(raid, 2));
 
         t0 = get_time_ns();
         for (uint32_t b = 0; b < io_blocks; b++) {
-            (void)bf_dev_read_blocks(bdev, b, 1, rbuf);
+            BF_IGNORE_STATUS(bf_dev_read_blocks(bdev, b, 1, rbuf));
         }
         t1 = get_time_ns();
         double deg_mb_s = ((double)(io_blocks * block_size) / (1024.0 * 1024.0)) / ((double)(t1 - t0) / 1e9);
 
         bf_raid_stats_t stats;
-        (void)bf_raid_get_stats(raid, &stats);
+        BF_IGNORE_STATUS(bf_raid_get_stats(raid, &stats));
         printf("  RAID-6 Dual-Degraded (GF8)   : %7.2f MB/s (Reconstructed: %" PRIu64 " KiB)\n",
-               deg_mb_s, stats.reconstructed_bytes / 1024ULL);
+               deg_mb_s, stats.reconstructed_bytes / 1024U);
         bf_raid_destroy(raid);
     }
 
@@ -354,12 +354,12 @@ static int cmd_demo(void)
     cfg.take_ownership = true;
 
     for (uint32_t i = 0; i < num_disks; i++) {
-        (void)bf_ram_device_create(disk_size, block_size, &cfg.disks[i]);
+        BF_IGNORE_STATUS(bf_ram_device_create(disk_size, block_size, &cfg.disks[i]));
     }
 
     bf_raid_t *raid = NULL;
     bf_block_device_t *bdev = NULL;
-    (void)bf_raid_create(&cfg, &raid, &bdev);
+    BF_IGNORE_STATUS(bf_raid_create(&cfg, &raid, &bdev));
 
     uint8_t *wbuf = NULL;
     uint8_t *rbuf = NULL;
@@ -371,16 +371,16 @@ static int cmd_demo(void)
 
     printf("[1] Writing initial dataset across all 5 member disks...\n");
     for (uint64_t lba = 0; lba < 100; lba++) {
-        (void)bf_dev_write_blocks(bdev, lba, 1, wbuf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, lba, 1, wbuf));
     }
     printf("    Write completed: 100 blocks (400 KiB) written.\n");
 
     printf("\n[2] Incurring catastrophic simultaneous dual drive failure (Disk 0 & Disk 2)...\n");
-    (void)bf_raid_fail_disk(raid, 0);
-    (void)bf_raid_fail_disk(raid, 2);
+    BF_IGNORE_STATUS(bf_raid_fail_disk(raid, 0));
+    BF_IGNORE_STATUS(bf_raid_fail_disk(raid, 2));
 
     bf_raid_state_t state;
-    (void)bf_raid_get_state(raid, &state);
+    BF_IGNORE_STATUS(bf_raid_get_state(raid, &state));
     printf("    Array State: %s (Dual-Drive Fault Tolerated)\n", raid_state_str(state));
 
     printf("\n[3] Reading and verifying data under degraded GF(2^8) syndromic reconstruction...\n");
@@ -397,27 +397,27 @@ static int cmd_demo(void)
 
     printf("\n[4] Hot-swapping Disk 2 with fresh spare and triggering online background rebuild...\n");
     bf_block_device_t *spare = NULL;
-    (void)bf_ram_device_create(disk_size, block_size, &spare);
-    (void)bf_raid_replace_disk(raid, 2, spare);
-    (void)bf_raid_rebuild_start(raid, 2);
+    BF_IGNORE_STATUS(bf_ram_device_create(disk_size, block_size, &spare));
+    BF_IGNORE_STATUS(bf_raid_replace_disk(raid, 2, spare));
+    BF_IGNORE_STATUS(bf_raid_rebuild_start(raid, 2));
 
     printf("    Waiting for background rebuild worker thread to complete...\n");
-    (void)bf_raid_rebuild_wait(raid);
-    (void)bf_raid_get_state(raid, &state);
+    BF_IGNORE_STATUS(bf_raid_rebuild_wait(raid));
+    BF_IGNORE_STATUS(bf_raid_get_state(raid, &state));
     printf("    Rebuild finished! Disk 2 restored. Array State: %s\n", raid_state_str(state));
 
     printf("\n[5] Executing self-healing background parity scrubber...\n");
     uint64_t corrected = 0;
-    (void)bf_raid_scrub(raid, &corrected);
+    BF_IGNORE_STATUS(bf_raid_scrub(raid, &corrected));
     printf("    Scrub completed. Parity mismatches corrected: %" PRIu64 "\n", corrected);
 
     bf_raid_stats_t stats;
-    (void)bf_raid_get_stats(raid, &stats);
+    BF_IGNORE_STATUS(bf_raid_get_stats(raid, &stats));
     printf("\nArray Final Statistics:\n");
     printf("  Read Operations        : %" PRIu64 "\n", stats.read_ops);
     printf("  Write Operations       : %" PRIu64 "\n", stats.write_ops);
     printf("  Degraded Reads         : %" PRIu64 "\n", stats.degraded_reads);
-    printf("  Reconstructed Data     : %" PRIu64 " KiB\n", stats.reconstructed_bytes / 1024ULL);
+    printf("  Reconstructed Data     : %" PRIu64 " KiB\n", stats.reconstructed_bytes / 1024U);
     printf("  Rebuild Progress       : %" PRIu64 "%%\n", stats.rebuild_progress_pct);
     printf("--------------------------------------------------------------------------------\n");
 

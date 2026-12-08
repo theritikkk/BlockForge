@@ -238,7 +238,10 @@ bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut,
     }
 
     /* Create IO queue pair 1 */
-    (void)bf_nvme_ctrl_create_io_qp(ctrl, 1, 64);
+    if (bf_nvme_ctrl_create_io_qp(ctrl, 1, 64) != BF_STATUS_OK) {
+        bf_nvme_ctrl_destroy(ctrl);
+        return BF_ERR_INTERNAL;
+    }
 
     for (uint64_t i = 0; i < iterations; ++i) {
         bf_nvme_sqe_t sqe;

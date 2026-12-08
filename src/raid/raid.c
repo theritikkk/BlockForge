@@ -645,6 +645,27 @@ static bf_status_t raid_read_single_block(bf_raid_t *raid, uint64_t lba, void *b
     return BF_ERR_UNSUPPORTED;
 }
 
+/**
+ * Writes one block to a member disk of a redundant array. A member that is
+ * already failed counts as a degraded write; a member whose write fails is
+ * ejected (marked failed), as Linux md does, so later reads reconstruct from
+ * the surviving disks instead of returning stale data.
+ *
+ * @return true if the block reached the member disk.
+ */
+static bool raid_write_member(bf_raid_t *raid, uint32_t disk, uint64_t disk_lba, const void *buf)
+{
+    if (raid->disks[disk].is_failed || raid->disks[disk].dev == NULL) {
+        return false;
+    }
+    if (bf_dev_write_blocks(raid->disks[disk].dev, disk_lba, 1, buf) != BF_STATUS_OK) {
+        raid->disks[disk].is_failed = true;
+        raid->stats.degraded_writes++;
+        return false;
+    }
+    return true;
+}
+
 static bf_status_t raid_write_single_block(bf_raid_t *raid, uint64_t lba, const void *buf)
 {
     bf_raid_loc_t loc;
@@ -706,21 +727,20 @@ static bf_status_t raid_write_single_block(bf_raid_t *raid, uint64_t lba, const 
         }
 
         /* Write new data to target disk (if healthy) */
-        if (!raid->disks[loc.disk_idx].is_failed && raid->disks[loc.disk_idx].dev != NULL) {
-            (void)bf_dev_write_blocks(raid->disks[loc.disk_idx].dev, loc.disk_lba, 1, new_data);
-        } else {
+        if (raid->disks[loc.disk_idx].is_failed || raid->disks[loc.disk_idx].dev == NULL) {
             raid->stats.degraded_writes++;
+        } else {
+            (void)raid_write_member(raid, loc.disk_idx, loc.disk_lba, new_data);
         }
 
         /* Write new parity to parity disk (if healthy) */
-        if (!raid->disks[loc.p_disk].is_failed && raid->disks[loc.p_disk].dev != NULL) {
-            (void)bf_dev_write_blocks(raid->disks[loc.p_disk].dev, p_lba, 1, new_p);
-        }
+        (void)raid_write_member(raid, loc.p_disk, p_lba, new_p);
 
         free(old_data);
         free(old_p);
         free(new_p);
-        return BF_STATUS_OK;
+        /* Data survives as long as the array is still within its redundancy */
+        return (compute_raid_state(raid) == BF_RAID_STATE_FAILED) ? BF_ERR_IO : BF_STATUS_OK;
     }
 
     if (raid->level == BF_RAID_6) {
@@ -768,22 +788,17 @@ static bf_status_t raid_write_single_block(bf_raid_t *raid, uint64_t lba, const 
             new_q[b] = old_q[b] ^ bf_gf8_mul(delta, coeff);
         }
 
-        if (!raid->disks[loc.disk_idx].is_failed && raid->disks[loc.disk_idx].dev != NULL) {
-            (void)bf_dev_write_blocks(raid->disks[loc.disk_idx].dev, loc.disk_lba, 1, new_data);
-        } else {
+        if (raid->disks[loc.disk_idx].is_failed || raid->disks[loc.disk_idx].dev == NULL) {
             raid->stats.degraded_writes++;
+        } else {
+            (void)raid_write_member(raid, loc.disk_idx, loc.disk_lba, new_data);
         }
 
-        if (!raid->disks[loc.p_disk].is_failed && raid->disks[loc.p_disk].dev != NULL) {
-            (void)bf_dev_write_blocks(raid->disks[loc.p_disk].dev, parity_lba, 1, new_p);
-        }
-
-        if (!raid->disks[loc.q_disk].is_failed && raid->disks[loc.q_disk].dev != NULL) {
-            (void)bf_dev_write_blocks(raid->disks[loc.q_disk].dev, parity_lba, 1, new_q);
-        }
+        (void)raid_write_member(raid, loc.p_disk, parity_lba, new_p);
+        (void)raid_write_member(raid, loc.q_disk, parity_lba, new_q);
 
         free(old_data); free(old_p); free(old_q); free(new_p); free(new_q);
-        return BF_STATUS_OK;
+        return (compute_raid_state(raid) == BF_RAID_STATE_FAILED) ? BF_ERR_IO : BF_STATUS_OK;
     }
 
     return BF_ERR_UNSUPPORTED;
@@ -863,11 +878,15 @@ static bf_status_t raid_flush(bf_block_device_t *dev)
     pthread_mutex_lock(&raid->lock);
     for (uint32_t i = 0; i < raid->num_disks; i++) {
         if (!raid->disks[i].is_failed && raid->disks[i].dev != NULL) {
-            (void)bf_dev_flush(raid->disks[i].dev);
+            if (bf_dev_flush(raid->disks[i].dev) != BF_STATUS_OK) {
+                /* Cannot guarantee durability on this member: eject it */
+                raid->disks[i].is_failed = true;
+            }
         }
     }
+    bf_status_t st = (compute_raid_state(raid) == BF_RAID_STATE_FAILED) ? BF_ERR_IO : BF_STATUS_OK;
     pthread_mutex_unlock(&raid->lock);
-    return BF_STATUS_OK;
+    return st;
 }
 
 static bf_status_t raid_close(bf_block_device_t *dev)
@@ -895,6 +914,7 @@ static void *raid_rebuild_worker(void *arg)
     bf_raid_t *raid = (bf_raid_t *)arg;
     uint32_t bs = raid->block_size;
     uint8_t *rec_buf = (uint8_t *)aligned_block_alloc(bs, bs);
+    bool write_failed = false;
 
     if (rec_buf == NULL) {
         pthread_mutex_lock(&raid->lock);
@@ -939,7 +959,9 @@ static void *raid_rebuild_worker(void *arg)
             }
 
             if (st == BF_STATUS_OK && raid->disks[target_disk].dev != NULL) {
-                (void)bf_dev_write_blocks(raid->disks[target_disk].dev, disk_lba, 1, rec_buf);
+                if (bf_dev_write_blocks(raid->disks[target_disk].dev, disk_lba, 1, rec_buf) != BF_STATUS_OK) {
+                    write_failed = true;
+                }
             }
         }
 
@@ -950,7 +972,8 @@ static void *raid_rebuild_worker(void *arg)
     free(rec_buf);
 
     pthread_mutex_lock(&raid->lock);
-    raid->disks[raid->rebuild_target_disk].is_failed = false;
+    /* A replacement disk that rejected rebuild writes stays failed (not trusted) */
+    raid->disks[raid->rebuild_target_disk].is_failed = write_failed;
     raid->disks[raid->rebuild_target_disk].is_rebuilding = false;
     raid->rebuild_active = false;
     raid->stats.rebuild_progress_pct = 100ULL;
@@ -1192,8 +1215,9 @@ bf_status_t bf_raid_scrub(bf_raid_t *raid, uint64_t *out_corrected_blocks)
                     if (bf_dev_read_blocks(raid->disks[p_disk].dev, disk_lba, 1, read_p) == BF_STATUS_OK) {
                         if (memcmp(comp_p, read_p, bs) != 0) {
                             /* Auto-repair parity */
-                            (void)bf_dev_write_blocks(raid->disks[p_disk].dev, disk_lba, 1, comp_p);
-                            corrected++;
+                            if (raid_write_member(raid, p_disk, disk_lba, comp_p)) {
+                                corrected++;
+                            }
                         }
                     }
                 }
@@ -1236,8 +1260,9 @@ bf_status_t bf_raid_scrub(bf_raid_t *raid, uint64_t *out_corrected_blocks)
                 if (!raid->disks[p_disk].is_failed && raid->disks[p_disk].dev != NULL) {
                     if (bf_dev_read_blocks(raid->disks[p_disk].dev, disk_lba, 1, read_p) == BF_STATUS_OK) {
                         if (memcmp(comp_p, read_p, bs) != 0) {
-                            (void)bf_dev_write_blocks(raid->disks[p_disk].dev, disk_lba, 1, comp_p);
-                            corrected++;
+                            if (raid_write_member(raid, p_disk, disk_lba, comp_p)) {
+                                corrected++;
+                            }
                         }
                     }
                 }
@@ -1245,8 +1270,9 @@ bf_status_t bf_raid_scrub(bf_raid_t *raid, uint64_t *out_corrected_blocks)
                 if (!raid->disks[q_disk].is_failed && raid->disks[q_disk].dev != NULL) {
                     if (bf_dev_read_blocks(raid->disks[q_disk].dev, disk_lba, 1, read_q) == BF_STATUS_OK) {
                         if (memcmp(comp_q, read_q, bs) != 0) {
-                            (void)bf_dev_write_blocks(raid->disks[q_disk].dev, disk_lba, 1, comp_q);
-                            corrected++;
+                            if (raid_write_member(raid, q_disk, disk_lba, comp_q)) {
+                                corrected++;
+                            }
                         }
                     }
                 }
@@ -1279,8 +1305,8 @@ void bf_raid_destroy(bf_raid_t *raid)
         return;
     }
 
-    /* Wait for rebuild if active */
-    (void)bf_raid_rebuild_wait(raid);
+    /* Wait for rebuild if active; nothing to report from a destructor */
+    BF_IGNORE_STATUS(bf_raid_rebuild_wait(raid));
 
     if (raid->take_ownership) {
         for (uint32_t i = 0; i < raid->num_disks; i++) {

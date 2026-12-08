@@ -47,6 +47,20 @@ struct bf_nvme_ctrl {
 /* Controller Lifecycle & Initialization                                      */
 /* ========================================================================== */
 
+/**
+ * Fills a fixed-width NVMe Identify ASCII field. Per the NVMe spec these fields
+ * are space-padded and not NUL-terminated.
+ */
+static void nvme_ascii_field(char *dst, size_t width, const char *src)
+{
+    size_t len = strlen(src);
+    if (len > width) {
+        len = width;
+    }
+    (void)memcpy(dst, src, len);
+    (void)memset(dst + len, ' ', width - len);
+}
+
 bf_status_t bf_nvme_ctrl_create(bf_nvme_ctrl_t **out_ctrl)
 {
     bf_nvme_ctrl_t *ctrl;
@@ -85,9 +99,9 @@ bf_status_t bf_nvme_ctrl_create(bf_nvme_ctrl_t **out_ctrl)
     /* 2. Setup Identify Controller Structure */
     ctrl->id_ctrl.vid = 0x1B36U;         /* Red Hat / QEMU PCI Vendor */
     ctrl->id_ctrl.ssvid = 0x1B36U;
-    (void)strncpy(ctrl->id_ctrl.sn, "BF-NVME-20260908   ", sizeof(ctrl->id_ctrl.sn));
-    (void)strncpy(ctrl->id_ctrl.mn, "BlockForge NVMe 2.0 High-Perf SSD       ", sizeof(ctrl->id_ctrl.mn));
-    (void)strncpy(ctrl->id_ctrl.fr, "BF200   ", sizeof(ctrl->id_ctrl.fr));
+    nvme_ascii_field(ctrl->id_ctrl.sn, sizeof(ctrl->id_ctrl.sn), "BF-NVME-20260908");
+    nvme_ascii_field(ctrl->id_ctrl.mn, sizeof(ctrl->id_ctrl.mn), "BlockForge NVMe 2.0 High-Perf SSD");
+    nvme_ascii_field(ctrl->id_ctrl.fr, sizeof(ctrl->id_ctrl.fr), "BF200");
     ctrl->id_ctrl.rab   = 6U;            /* Arbitration Burst 64 */
     ctrl->id_ctrl.mdts  = 5U;            /* 2^5 * 4096 = 128 KiB Max Data Transfer */
     ctrl->id_ctrl.cntlid= 1U;

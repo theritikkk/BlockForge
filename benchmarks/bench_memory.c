@@ -33,7 +33,7 @@ static inline uint64_t get_monotonic_ns(void)
 static void bench_baseline_posix_memalign(void)
 {
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_MEM_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_MEM_OPS, &collector));
 
     uint64_t start_ns = get_monotonic_ns();
 
@@ -63,10 +63,10 @@ static void bench_baseline_posix_memalign(void)
 static void bench_blockforge_buffer_pool(void)
 {
     bf_buffer_pool_t *pool = NULL;
-    (void)bf_buffer_pool_create(BENCH_POOL_SIZE, BENCH_BUF_SIZE, 4096, &pool);
+    BF_IGNORE_STATUS(bf_buffer_pool_create(BENCH_POOL_SIZE, BENCH_BUF_SIZE, 4096, &pool));
 
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_MEM_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_MEM_OPS, &collector));
 
     uint64_t start_ns = get_monotonic_ns();
 
@@ -100,7 +100,7 @@ static void bench_blockforge_buffer_pool(void)
 static void bench_baseline_malloc_request(void)
 {
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_MEM_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_MEM_OPS, &collector));
 
     uint64_t start_ns = get_monotonic_ns();
 
@@ -129,10 +129,10 @@ static void bench_baseline_malloc_request(void)
 static void bench_blockforge_request_pool(void)
 {
     bf_request_pool_t *pool = NULL;
-    (void)bf_request_pool_create(256, &pool);
+    BF_IGNORE_STATUS(bf_request_pool_create(256, &pool));
 
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_MEM_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_MEM_OPS, &collector));
 
     uint64_t start_ns = get_monotonic_ns();
 

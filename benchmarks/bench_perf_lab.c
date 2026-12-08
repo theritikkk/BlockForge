@@ -31,6 +31,7 @@
 #include "blockforge/histogram.h"
 #include "blockforge/page_cache.h"
 #include "blockforge/perf_profiler.h"
+#include "bench_common.h"
 
 #define PERF_LAB_FILE_PATH     "perf_lab_backing.img"
 #define PERF_LAB_FILE_SIZE     (64ULL * 1024ULL * 1024ULL) /* 64 MiB backing store */
@@ -100,32 +101,15 @@ static const char *pattern_name(access_pattern_t pat)
     }
 }
 
+/* The I/O mode actually in effect for the backing file, shown in the report */
+static const char *g_io_mode = "unknown";
+
 static int create_backing_file(void)
 {
-    (void)unlink(PERF_LAB_FILE_PATH);
-    int fd = open(PERF_LAB_FILE_PATH, O_RDWR | O_CREAT | O_TRUNC, 0644);
-    if (fd < 0) {
-        perror("open backing file");
+    if (bench_prepare_file(PERF_LAB_FILE_PATH, PERF_LAB_FILE_SIZE, 0xAB) != 0) {
         return -1;
     }
-
-    if (ftruncate(fd, (off_t)PERF_LAB_FILE_SIZE) != 0) {
-        perror("ftruncate backing file");
-        (void)close(fd);
-        return -1;
-    }
-
-    /* Initialize file with repeating pattern */
-    void *buf = NULL;
-    if (posix_memalign(&buf, 4096U, 65536U) == 0 && buf != NULL) {
-        memset(buf, 0xAB, 65536U);
-        for (uint64_t off = 0ULL; off < PERF_LAB_FILE_SIZE; off += 65536ULL) {
-            (void)pwrite(fd, buf, 65536U, (off_t)off);
-        }
-        free(buf);
-    }
-
-    return fd;
+    return bench_open_uncached(PERF_LAB_FILE_PATH, &g_io_mode);
 }
 
 static void record_result(const char *name,
@@ -197,13 +181,15 @@ static void run_sync_direct_benchmark(int fd,
                                       void *io_buf)
 {
     bf_histogram_t *hist = NULL;
-    (void)bf_histogram_create(&hist);
+    BF_IGNORE_STATUS(bf_histogram_create(&hist));
 
     bf_perf_profiler_t *prof = NULL;
-    (void)bf_perf_profiler_create(&prof);
+    BF_IGNORE_STATUS(bf_perf_profiler_create(&prof));
 
     uint64_t max_blocks = PERF_LAB_FILE_SIZE / (uint64_t)block_size;
     srand(101U);
+
+    uint32_t io_errors = 0U;
 
     bf_perf_profiler_start(prof);
     uint64_t bench_start = get_monotonic_ns();
@@ -225,10 +211,10 @@ static void run_sync_direct_benchmark(int fd,
         }
 
         uint64_t op_start = get_monotonic_ns();
-        if (is_write) {
-            (void)pwrite(fd, io_buf, block_size, offset);
-        } else {
-            (void)pread(fd, io_buf, block_size, offset);
+        ssize_t done = is_write ? pwrite(fd, io_buf, block_size, offset)
+                                : pread(fd, io_buf, block_size, offset);
+        if (done != (ssize_t)block_size) {
+            io_errors++;
         }
         uint64_t op_lat = get_monotonic_ns() - op_start;
         bf_histogram_record(hist, op_lat);
@@ -242,6 +228,9 @@ static void run_sync_direct_benchmark(int fd,
 
     char name[96];
     (void)snprintf(name, sizeof(name), "SyncDirect_%uB_%s_QD1", block_size, pattern_name(pat));
+    if (io_errors > 0U) {
+        fprintf(stderr, "WARNING: %s: %u of %u I/Os failed; result is not valid\n", name, io_errors, num_ops);
+    }
     record_result(name, "SyncDirect", pat, block_size, 1U, num_ops,
                   total_elapsed_ns, hist, &prof_rep);
 
@@ -259,7 +248,11 @@ static void run_page_cache_benchmark(const char *backing_path,
                                      void *io_buf)
 {
     bf_block_device_t *dev = NULL;
-    bf_status_t st = bf_file_device_open(backing_path, PERF_LAB_FILE_SIZE, 4096U, 0, &dev);
+    /* Cache misses must reach the device, so the backing file is opened uncached too */
+    bf_status_t st = bf_file_device_open(backing_path, PERF_LAB_FILE_SIZE, 4096U, BF_DEV_F_DIRECT, &dev);
+    if (st != BF_STATUS_OK) {
+        st = bf_file_device_open(backing_path, PERF_LAB_FILE_SIZE, 4096U, 0, &dev);
+    }
     if (st != BF_STATUS_OK) {
         return;
     }
@@ -273,10 +266,10 @@ static void run_page_cache_benchmark(const char *backing_path,
     }
 
     bf_histogram_t *hist = NULL;
-    (void)bf_histogram_create(&hist);
+    BF_IGNORE_STATUS(bf_histogram_create(&hist));
 
     bf_perf_profiler_t *prof = NULL;
-    (void)bf_perf_profiler_create(&prof);
+    BF_IGNORE_STATUS(bf_perf_profiler_create(&prof));
 
     uint64_t max_blocks = bf_dev_get_total_blocks(dev);
     srand(202U);
@@ -306,9 +299,9 @@ static void run_page_cache_benchmark(const char *backing_path,
 
         uint64_t op_start = get_monotonic_ns();
         if (is_write) {
-            (void)bf_page_cache_write(cache, lba, 1U, io_buf);
+            BF_IGNORE_STATUS(bf_page_cache_write(cache, lba, 1U, io_buf));
         } else {
-            (void)bf_page_cache_read(cache, lba, 1U, io_buf);
+            BF_IGNORE_STATUS(bf_page_cache_read(cache, lba, 1U, io_buf));
         }
         uint64_t op_lat = get_monotonic_ns() - op_start;
         bf_histogram_record(hist, op_lat);
@@ -355,10 +348,10 @@ static void run_async_pipeline_benchmark(int fd,
     }
 
     bf_histogram_t *hist = NULL;
-    (void)bf_histogram_create(&hist);
+    BF_IGNORE_STATUS(bf_histogram_create(&hist));
 
     bf_perf_profiler_t *prof = NULL;
-    (void)bf_perf_profiler_create(&prof);
+    BF_IGNORE_STATUS(bf_perf_profiler_create(&prof));
 
     uint64_t *submit_times = (uint64_t *)calloc(cfg.entries, sizeof(uint64_t));
     if (submit_times == NULL) {
@@ -405,7 +398,7 @@ static void run_async_pipeline_benchmark(int fd,
         }
         submitted++;
     }
-    (void)bf_async_submit(async, NULL);
+    BF_IGNORE_STATUS(bf_async_submit(async, NULL));
 
     /* Event loop */
     while (completed < num_ops) {
@@ -446,7 +439,7 @@ static void run_async_pipeline_benchmark(int fd,
                     bf_async_prep_read(sqe, fd, io_buf, block_size, offset, next_slot);
                 }
                 submitted++;
-                (void)bf_async_submit(async, NULL);
+                BF_IGNORE_STATUS(bf_async_submit(async, NULL));
             }
         }
     }
@@ -591,7 +584,7 @@ int main(int argc, char **argv)
     printf(">>> Initializing BlockForge Performance Lab (mode: %s) <<<\n",
            quick_mode ? "QUICK / CI" : "FULL MATRIX");
 
-    (void)bf_init();
+    BF_IGNORE_STATUS(bf_init());
 
     int backing_fd = create_backing_file();
     if (backing_fd < 0) {
@@ -599,6 +592,8 @@ int main(int argc, char **argv)
         bf_shutdown();
         return 1;
     }
+    printf(">>> Backing file: %s, %llu MiB, I/O mode: %s <<<\n", PERF_LAB_FILE_PATH,
+           (unsigned long long)(PERF_LAB_FILE_SIZE / (1024U * 1024U)), g_io_mode);
 
     void *io_buffer = NULL;
     if (posix_memalign(&io_buffer, 4096U, MAX_BLOCK_SIZE) != 0 || io_buffer == NULL) {

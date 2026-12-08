@@ -687,7 +687,7 @@ bf_status_t bf_wal_recover(const char *wal_path,
     }
 
     if (status == BF_STATUS_OK && target_dev != NULL) {
-        (void)bf_dev_flush(target_dev);
+        status = bf_dev_flush(target_dev); /* redo is only durable once flushed */
     }
 
     /* Aggregate transaction stats */

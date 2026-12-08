@@ -19,6 +19,16 @@
 #include "blockforge/core.h"
 #include "blockforge/linux_internals.h"
 
+/* Setup steps must succeed: later steps dereference what they create. */
+#define TOOL_CHECK(expr)                                                        \
+    do {                                                                        \
+        bf_status_t tool_st_ = (expr);                                          \
+        if (tool_st_ != BF_STATUS_OK) {                                         \
+            fprintf(stderr, "error: %s failed: %s\n", #expr, bf_status_str(tool_st_)); \
+            exit(EXIT_FAILURE);                                                 \
+        }                                                                       \
+    } while (0)
+
 static inline uint64_t get_monotonic_ns(void)
 {
     struct timespec ts;
@@ -41,12 +51,12 @@ static void run_trace_simulation(void)
 
     /* 1. Allocate struct bio */
     bf_kernel_bio_t *bio = NULL;
-    (void)bf_bio_create(4096ULL, BF_REQ_OP_WRITE | BF_REQ_SYNC, 8U, &bio);
+    TOOL_CHECK(bf_bio_create(4096ULL, BF_REQ_OP_WRITE | BF_REQ_SYNC, 8U, &bio));
 
     uint8_t simulated_pages[4][4096];
     for (int i = 0; i < 4; i++) {
         memset(&simulated_pages[i][0], 0xA0 + i, 4096U);
-        (void)bf_bio_add_page(bio, &simulated_pages[i][0], 4096U, 0U);
+        BF_IGNORE_STATUS(bf_bio_add_page(bio, &simulated_pages[i][0], 4096U, 0U));
     }
     uint64_t t1 = get_monotonic_ns();
     printf("[T+%.3f us] [Block Layer] Created struct bio (%u bytes, %u bio_vec segments)\n",
@@ -62,7 +72,7 @@ static void run_trace_simulation(void)
     printf("             Request size (%u B) > 8192 B -> Triggering bio_split()...\n", bio->bi_size);
 
     bf_kernel_bio_t *child = NULL;
-    (void)bf_bio_split(bio, 8192U, &child);
+    TOOL_CHECK(bf_bio_split(bio, 8192U, &child));
     uint64_t t2 = get_monotonic_ns();
     printf("[T+%.3f us] [Block Layer] bio_split() completed:\n", (double)(t2 - t0) / 1000.0);
     printf("             Child Bio : %u bytes, Sector %" PRIu64 ", Parent=%p\n",
@@ -72,10 +82,10 @@ static void run_trace_simulation(void)
 
     /* 3. blk-mq multi-queue software staging */
     bf_blk_mq_sim_t *sim = NULL;
-    (void)bf_blk_mq_sim_create(4U, 2U, 32U, &sim);
+    TOOL_CHECK(bf_blk_mq_sim_create(4U, 2U, 32U, &sim));
 
     uint32_t tag = 0U;
-    (void)bf_blk_mq_sim_submit(sim, 0U, child, &tag);
+    BF_IGNORE_STATUS(bf_blk_mq_sim_submit(sim, 0U, child, &tag));
     uint64_t t3 = get_monotonic_ns();
     printf("[T+%.3f us] [blk-mq Layer] CPU 0 staged request into blk_mq_ctx (allocated Tag: %u)\n",
            (double)(t3 - t0) / 1000.0, tag);
@@ -84,7 +94,7 @@ static void run_trace_simulation(void)
     /* 4. Hardware Dispatch & NVMe SQE Translation */
     bf_nvme_sqe_t sqe;
     memset(&sqe, 0, sizeof(sqe));
-    (void)bf_blk_mq_sim_dispatch(sim, 0U, &sqe);
+    BF_IGNORE_STATUS(bf_blk_mq_sim_dispatch(sim, 0U, &sqe));
     uint64_t t4 = get_monotonic_ns();
     printf("[T+%.3f us] [NVMe Driver] Dispatched request from HWQ 0 -> Generated 64B NVMe SQE:\n",
            (double)(t4 - t0) / 1000.0);
@@ -99,7 +109,7 @@ static void run_trace_simulation(void)
     /* 5. Controller execution & CQE completion */
     bf_nvme_cqe_t cqe;
     memset(&cqe, 0, sizeof(cqe));
-    (void)bf_nvme_sim_complete(sim, 0U, (uint16_t)tag, &cqe);
+    BF_IGNORE_STATUS(bf_nvme_sim_complete(sim, 0U, (uint16_t)tag, &cqe));
     uint64_t t5 = get_monotonic_ns();
     printf("[T+%.3f us] [NVMe Hardware] Controller executed flash write -> DMA wrote 16B CQE:\n",
            (double)(t5 - t0) / 1000.0);
@@ -130,7 +140,7 @@ static void run_transformation_benchmark(void)
 
     const uint32_t NUM_OPS = 100000U;
     bf_blk_mq_sim_t *sim = NULL;
-    (void)bf_blk_mq_sim_create(4U, 4U, 64U, &sim);
+    TOOL_CHECK(bf_blk_mq_sim_create(4U, 4U, 64U, &sim));
 
     uint8_t dummy_page[4096];
 
@@ -138,21 +148,21 @@ static void run_transformation_benchmark(void)
 
     for (uint32_t i = 0U; i < NUM_OPS; i++) {
         bf_kernel_bio_t *bio = NULL;
-        (void)bf_bio_create((uint64_t)i * 8ULL, BF_REQ_OP_WRITE, 2U, &bio);
-        (void)bf_bio_add_page(bio, dummy_page, 4096U, 0U);
+        TOOL_CHECK(bf_bio_create((uint64_t)i * 8ULL, BF_REQ_OP_WRITE, 2U, &bio));
+        BF_IGNORE_STATUS(bf_bio_add_page(bio, dummy_page, 4096U, 0U));
 
         uint32_t tag = 0U;
         uint32_t cpu = i % 4U;
-        (void)bf_blk_mq_sim_submit(sim, cpu, bio, &tag);
+        BF_IGNORE_STATUS(bf_blk_mq_sim_submit(sim, cpu, bio, &tag));
 
         bf_nvme_sqe_t sqe;
-        (void)bf_blk_mq_sim_dispatch(sim, cpu, &sqe);
+        BF_IGNORE_STATUS(bf_blk_mq_sim_dispatch(sim, cpu, &sqe));
 
         bf_nvme_cqe_t cqe;
-        (void)bf_nvme_sim_complete(sim, cpu, (uint16_t)tag, &cqe);
+        BF_IGNORE_STATUS(bf_nvme_sim_complete(sim, cpu, (uint16_t)tag, &cqe));
 
         bf_nvme_cqe_t polled;
-        (void)bf_nvme_sim_poll_cqe(sim, cpu, &polled);
+        BF_IGNORE_STATUS(bf_nvme_sim_poll_cqe(sim, cpu, &polled));
 
         bf_bio_destroy(bio);
     }

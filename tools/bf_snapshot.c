@@ -102,7 +102,7 @@ static int cmd_bench(void)
 
     uint64_t t0 = get_time_ns();
     for (uint32_t i = 0; i < bench_blocks; i++) {
-        (void)bf_dev_read_blocks(bdev, i * 10, 1, rbuf);
+        BF_IGNORE_STATUS(bf_dev_read_blocks(bdev, i * 10, 1, rbuf));
     }
     uint64_t t1 = get_time_ns();
     double sparse_read_mb_s = ((double)(bench_blocks * block_size) / (1024.0 * 1024.0)) /
@@ -110,12 +110,12 @@ static int cmd_bench(void)
 
     /* Populate blocks */
     for (uint32_t i = 0; i < bench_blocks; i++) {
-        (void)bf_dev_write_blocks(bdev, i, 1, wbuf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, i, 1, wbuf));
     }
 
     t0 = get_time_ns();
     for (uint32_t i = 0; i < bench_blocks; i++) {
-        (void)bf_dev_read_blocks(bdev, i, 1, rbuf);
+        BF_IGNORE_STATUS(bf_dev_read_blocks(bdev, i, 1, rbuf));
     }
     t1 = get_time_ns();
     double mapped_read_mb_s = ((double)(bench_blocks * block_size) / (1024.0 * 1024.0)) /
@@ -133,7 +133,7 @@ static int cmd_bench(void)
 
     t0 = get_time_ns();
     for (size_t s = 0; s < snap_iters; s++) {
-        (void)bf_snapshot_create(vol, "perf_snap", &snaps[s]);
+        BF_IGNORE_STATUS(bf_snapshot_create(vol, "perf_snap", &snaps[s]));
     }
     t1 = get_time_ns();
     double avg_snap_us = (double)(t1 - t0) / (double)snap_iters / 1000.0;
@@ -141,7 +141,7 @@ static int cmd_bench(void)
            avg_snap_us, snap_iters);
 
     t0 = get_time_ns();
-    (void)bf_snapshot_rollback(vol, snaps[0]);
+    BF_IGNORE_STATUS(bf_snapshot_rollback(vol, snaps[0]));
     t1 = get_time_ns();
     double rollback_us = (double)(t1 - t0) / 1000.0;
     printf("  O(1) Snapshot Rollback : %8.2f us (Instantaneous state restoration)\n", rollback_us);
@@ -153,13 +153,13 @@ static int cmd_bench(void)
     /* Part 3: Copy-on-Write (CoW) Write Penalty */
     printf("\n[3/4] Benchmarking Copy-on-Write (CoW) Write Latency Penalty...\n");
     bf_snapshot_t *shared_snap = NULL;
-    (void)bf_snapshot_create(vol, "cow_benchmark_snap", &shared_snap);
+    BF_IGNORE_STATUS(bf_snapshot_create(vol, "cow_benchmark_snap", &shared_snap));
 
     /* First pass: all 4096 blocks are shared with snapshot -> triggers CoW */
     memset(wbuf, 0x88, block_size);
     t0 = get_time_ns();
     for (uint32_t i = 0; i < bench_blocks; i++) {
-        (void)bf_dev_write_blocks(bdev, i, 1, wbuf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, i, 1, wbuf));
     }
     t1 = get_time_ns();
     double cow_write_mb_s = ((double)(bench_blocks * block_size) / (1024.0 * 1024.0)) /
@@ -169,7 +169,7 @@ static int cmd_bench(void)
     memset(wbuf, 0x99, block_size);
     t0 = get_time_ns();
     for (uint32_t i = 0; i < bench_blocks; i++) {
-        (void)bf_dev_write_blocks(bdev, i, 1, wbuf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(bdev, i, 1, wbuf));
     }
     t1 = get_time_ns();
     double direct_write_mb_s = ((double)(bench_blocks * block_size) / (1024.0 * 1024.0)) /
@@ -183,12 +183,12 @@ static int cmd_bench(void)
     /* Part 4: Change Block Tracking (CBT) Diff Scan */
     printf("\n[4/4] Benchmarking Change Block Tracking (CBT) Delta Diff Scan...\n");
     bf_snapshot_t *snap_b = NULL;
-    (void)bf_snapshot_create(vol, "cbt_second_snap", &snap_b);
+    BF_IGNORE_STATUS(bf_snapshot_create(vol, "cbt_second_snap", &snap_b));
 
     uint64_t *diff_lbas = NULL;
     size_t diff_count = 0;
     t0 = get_time_ns();
-    (void)bf_snapshot_diff(shared_snap, snap_b, &diff_lbas, &diff_count);
+    BF_IGNORE_STATUS(bf_snapshot_diff(shared_snap, snap_b, &diff_lbas, &diff_count));
     t1 = get_time_ns();
     double cbt_us = (double)(t1 - t0) / 1000.0;
 
@@ -223,7 +223,7 @@ static int cmd_demo(void)
     const uint32_t block_size = 4096;
 
     bf_block_device_t *ram_dev = NULL;
-    (void)bf_ram_device_create(phys_blocks * block_size, block_size, &ram_dev);
+    BF_IGNORE_STATUS(bf_ram_device_create(phys_blocks * block_size, block_size, &ram_dev));
 
     bf_pool_config_t pcfg = {
         .dev = ram_dev,
@@ -232,7 +232,7 @@ static int cmd_demo(void)
         .take_ownership = true,
     };
     bf_storage_pool_t *pool = NULL;
-    (void)bf_pool_create(&pcfg, &pool);
+    BF_IGNORE_STATUS(bf_pool_create(&pcfg, &pool));
 
     /* 1. Thin Provisioning with Overcommit */
     printf("\n[1] Creating 100 GiB Thin Volume on 32 MiB Physical Pool (3,200x Overcommit)...\n");
@@ -242,15 +242,15 @@ static int cmd_demo(void)
         .virtual_blocks = virt_blocks,
     };
     bf_thin_volume_t *vol = NULL;
-    (void)bf_thin_volume_create(pool, &vcfg, &vol);
+    BF_IGNORE_STATUS(bf_thin_volume_create(pool, &vcfg, &vol));
     bf_block_device_t *vol_bdev = bf_thin_volume_get_bdev(vol);
 
     bf_pool_stats_t pstats;
-    (void)bf_pool_get_stats(pool, &pstats);
+    BF_IGNORE_STATUS(bf_pool_get_stats(pool, &pstats));
     printf("    Provisioned Virtual Capacity : %" PRIu64 " GiB (%" PRIu64 " blocks)\n",
-           (virt_blocks * block_size) / (1024ULL * 1024ULL * 1024ULL), virt_blocks);
+           (virt_blocks * block_size) / (1024U * 1024U * 1024U), virt_blocks);
     printf("    Underlying Physical Pool     : %" PRIu64 " MiB (%" PRIu64 " blocks)\n",
-           (phys_blocks * block_size) / (1024ULL * 1024ULL), phys_blocks);
+           (phys_blocks * block_size) / (1024U * 1024U), phys_blocks);
     printf("    Physical Overcommit Ratio    : %.1f:1\n", pstats.overcommit_ratio);
 
     /* 2. Sparse Writing */
@@ -262,28 +262,28 @@ static int cmd_demo(void)
         return 1;
     }
     memset(wbuf, 0xA1, block_size);
-    (void)bf_dev_write_blocks(vol_bdev, 10, 1, wbuf);
+    BF_IGNORE_STATUS(bf_dev_write_blocks(vol_bdev, 10, 1, wbuf));
     memset(wbuf, 0xA2, block_size);
-    (void)bf_dev_write_blocks(vol_bdev, 50, 1, wbuf);
+    BF_IGNORE_STATUS(bf_dev_write_blocks(vol_bdev, 50, 1, wbuf));
     memset(wbuf, 0xA3, block_size);
-    (void)bf_dev_write_blocks(vol_bdev, 100000, 1, wbuf);
+    BF_IGNORE_STATUS(bf_dev_write_blocks(vol_bdev, 100000, 1, wbuf));
 
     bf_volume_stats_t vstats;
-    (void)bf_thin_volume_get_stats(vol, &vstats);
+    BF_IGNORE_STATUS(bf_thin_volume_get_stats(vol, &vstats));
     printf("    Allocated Physical Blocks    : %" PRIu64 " blocks (only 12 KiB consumed!)\n", vstats.mapped_blocks);
 
     /* 3. Create Point-in-Time Snapshot */
     printf("\n[3] Freezing Volume State via O(1) Instantaneous Snapshot ('snap_v1.0')...\n");
     bf_snapshot_t *snap = NULL;
-    (void)bf_snapshot_create(vol, "snap_v1.0", &snap);
+    BF_IGNORE_STATUS(bf_snapshot_create(vol, "snap_v1.0", &snap));
     printf("    Snapshot 'snap_v1.0' created and frozen.\n");
 
     /* 4. Branch Writable Clones */
     printf("\n[4] Branching Two Independent Writable Clones ('dev_branch' & 'qa_branch')...\n");
     bf_clone_t *dev_clone = NULL;
     bf_clone_t *qa_clone = NULL;
-    (void)bf_clone_create(pool, snap, "dev_branch", &dev_clone);
-    (void)bf_clone_create(pool, snap, "qa_branch", &qa_clone);
+    BF_IGNORE_STATUS(bf_clone_create(pool, snap, "dev_branch", &dev_clone));
+    BF_IGNORE_STATUS(bf_clone_create(pool, snap, "qa_branch", &qa_clone));
 
     bf_block_device_t *dev_bdev = bf_clone_get_bdev(dev_clone);
     bf_block_device_t *qa_bdev = bf_clone_get_bdev(qa_clone);
@@ -291,25 +291,25 @@ static int cmd_demo(void)
     /* 5. Divergent Writes (CoW) */
     printf("\n[5] Performing Divergent Writes across Live Volume and Both Clones at LBA 10...\n");
     memset(wbuf, 0x11, block_size);
-    (void)bf_dev_write_blocks(vol_bdev, 10, 1, wbuf); /* Mutate live volume */
+    BF_IGNORE_STATUS(bf_dev_write_blocks(vol_bdev, 10, 1, wbuf)); /* Mutate live volume */
     memset(wbuf, 0x22, block_size);
-    (void)bf_dev_write_blocks(dev_bdev, 10, 1, wbuf); /* Mutate dev clone */
+    BF_IGNORE_STATUS(bf_dev_write_blocks(dev_bdev, 10, 1, wbuf)); /* Mutate dev clone */
     memset(wbuf, 0x33, block_size);
-    (void)bf_dev_write_blocks(qa_bdev, 10, 1, wbuf);  /* Mutate qa clone */
+    BF_IGNORE_STATUS(bf_dev_write_blocks(qa_bdev, 10, 1, wbuf));  /* Mutate qa clone */
 
-    (void)bf_dev_read_blocks(vol_bdev, 10, 1, rbuf);
+    BF_IGNORE_STATUS(bf_dev_read_blocks(vol_bdev, 10, 1, rbuf));
     printf("    Live Volume   (LBA 10) : 0x%02X (Live Production State)\n", rbuf[0]);
-    (void)bf_dev_read_blocks(dev_bdev, 10, 1, rbuf);
+    BF_IGNORE_STATUS(bf_dev_read_blocks(dev_bdev, 10, 1, rbuf));
     printf("    Dev Clone     (LBA 10) : 0x%02X (Development Branch State)\n", rbuf[0]);
-    (void)bf_dev_read_blocks(qa_bdev, 10, 1, rbuf);
+    BF_IGNORE_STATUS(bf_dev_read_blocks(qa_bdev, 10, 1, rbuf));
     printf("    QA Clone      (LBA 10) : 0x%02X (QA Test Branch State)\n", rbuf[0]);
-    (void)bf_dev_read_blocks(bf_snapshot_get_bdev(snap), 10, 1, rbuf);
+    BF_IGNORE_STATUS(bf_dev_read_blocks(bf_snapshot_get_bdev(snap), 10, 1, rbuf));
     printf("    Snapshot v1.0 (LBA 10) : 0x%02X (Golden Base State, 100%% Intact!)\n", rbuf[0]);
 
     /* 6. Rollback */
     printf("\n[6] Rolling Live Volume back to 'snap_v1.0'...\n");
-    (void)bf_snapshot_rollback(vol, snap);
-    (void)bf_dev_read_blocks(vol_bdev, 10, 1, rbuf);
+    BF_IGNORE_STATUS(bf_snapshot_rollback(vol, snap));
+    BF_IGNORE_STATUS(bf_dev_read_blocks(vol_bdev, 10, 1, rbuf));
     printf("    Live Volume after Rollback (LBA 10) : 0x%02X (Reverted to Golden State!)\n", rbuf[0]);
 
     /* Clean up */

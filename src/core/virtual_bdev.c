@@ -368,8 +368,9 @@ bf_status_t bf_virtual_bdev_write_mbr(bf_virtual_bdev_t *dev, uint32_t start_sec
     }
 
     /* Read existing Sector 0 or zero initialize */
-    (void)memset(mbr_sector, 0, sizeof(mbr_sector));
-    (void)bf_virtual_bdev_read(dev, 0ULL, 1U, mbr_sector);
+    if (bf_virtual_bdev_read(dev, 0ULL, 1U, mbr_sector) != BF_STATUS_OK) {
+        (void)memset(mbr_sector, 0, sizeof(mbr_sector));
+    }
 
     /* Partition Entry 0 is at offset 446 (0x1BE) */
     entry = &mbr_sector[446];

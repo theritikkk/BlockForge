@@ -81,10 +81,10 @@ static void bench_integrity_io_overhead(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    (void)bf_file_device_open(BENCH_DATA_IMG, (uint64_t)BENCH_IO_OPS * 4096ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev);
+    BF_IGNORE_STATUS(bf_file_device_open(BENCH_DATA_IMG, (uint64_t)BENCH_IO_OPS * 4096ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
-    (void)bf_integrity_device_create(raw_dev, BENCH_META_IMG, &intg_dev);
+    BF_IGNORE_STATUS(bf_integrity_device_create(raw_dev, BENCH_META_IMG, &intg_dev));
 
     void *buf = NULL;
     if (posix_memalign(&buf, 4096, 4096) != 0) {
@@ -95,12 +95,12 @@ static void bench_integrity_io_overhead(void)
 
     /* Write benchmark with tag generation */
     bf_stats_collector_t *w_col = NULL;
-    (void)bf_stats_collector_create(BENCH_IO_OPS, &w_col);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_IO_OPS, &w_col));
 
     uint64_t start_ns = get_monotonic_ns();
     for (uint32_t i = 0; i < BENCH_IO_OPS; ++i) {
         uint64_t op_start = get_monotonic_ns();
-        (void)bf_dev_write_blocks(intg_dev, (uint64_t)i, 1U, buf);
+        BF_IGNORE_STATUS(bf_dev_write_blocks(intg_dev, (uint64_t)i, 1U, buf));
         uint64_t op_lat = get_monotonic_ns() - op_start;
         if (w_col != NULL) {
             bf_stats_collector_record(w_col, op_lat, 4096U);
@@ -115,12 +115,12 @@ static void bench_integrity_io_overhead(void)
 
     /* Read benchmark with tag verification */
     bf_stats_collector_t *r_col = NULL;
-    (void)bf_stats_collector_create(BENCH_IO_OPS, &r_col);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_IO_OPS, &r_col));
 
     start_ns = get_monotonic_ns();
     for (uint32_t i = 0; i < BENCH_IO_OPS; ++i) {
         uint64_t op_start = get_monotonic_ns();
-        (void)bf_dev_read_blocks(intg_dev, (uint64_t)i, 1U, buf);
+        BF_IGNORE_STATUS(bf_dev_read_blocks(intg_dev, (uint64_t)i, 1U, buf));
         uint64_t op_lat = get_monotonic_ns() - op_start;
         if (r_col != NULL) {
             bf_stats_collector_record(r_col, op_lat, 4096U);
@@ -145,7 +145,7 @@ static void bench_self_healing_speed(void)
 
     /* 1. Log block in WAL */
     bf_wal_t *wal = NULL;
-    (void)bf_wal_open(BENCH_WAL_IMG, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal);
+    BF_IGNORE_STATUS(bf_wal_open(BENCH_WAL_IMG, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));
 
     void *buf = NULL;
     if (posix_memalign(&buf, 4096, 4096) != 0) {
@@ -155,35 +155,37 @@ static void bench_self_healing_speed(void)
     memset(buf, 0xEE, 4096);
 
     uint64_t tx = 0ULL;
-    (void)bf_wal_begin_tx(wal, &tx, NULL);
-    (void)bf_wal_log_write(wal, tx, 0ULL, 1U, buf, NULL);
-    (void)bf_wal_commit_tx(wal, tx, true, NULL);
+    BF_IGNORE_STATUS(bf_wal_begin_tx(wal, &tx, NULL));
+    BF_IGNORE_STATUS(bf_wal_log_write(wal, tx, 0ULL, 1U, buf, NULL));
+    BF_IGNORE_STATUS(bf_wal_commit_tx(wal, tx, true, NULL));
     bf_wal_close(wal);
 
     /* 2. Write to integrity device */
     bf_block_device_t *raw_dev = NULL;
-    (void)bf_file_device_open(BENCH_DATA_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev);
+    BF_IGNORE_STATUS(bf_file_device_open(BENCH_DATA_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
-    (void)bf_integrity_device_create(raw_dev, BENCH_META_IMG, &intg_dev);
-    (void)bf_dev_write_blocks(intg_dev, 0ULL, 1U, buf);
+    BF_IGNORE_STATUS(bf_integrity_device_create(raw_dev, BENCH_META_IMG, &intg_dev));
+    BF_IGNORE_STATUS(bf_dev_write_blocks(intg_dev, 0ULL, 1U, buf));
 
     /* 3. Corrupt block on disk */
     int fd = open(BENCH_DATA_IMG, O_RDWR);
     if (fd >= 0) {
         uint8_t bad = 0xAA;
-        (void)pwrite(fd, &bad, 1, 100);
+        if (pwrite(fd, &bad, 1, 100) != 1) {
+            fprintf(stderr, "WARNING: could not inject corruption; heal benchmark is not meaningful\n");
+        }
         (void)close(fd);
     }
 
     /* 4. Setup healer */
     bf_wal_healer_t *healer = NULL;
-    (void)bf_wal_healer_create(BENCH_WAL_IMG, &healer);
+    BF_IGNORE_STATUS(bf_wal_healer_create(BENCH_WAL_IMG, &healer));
     (void)bf_integrity_device_set_healer(intg_dev, bf_wal_heal_lookup, healer);
 
     /* 5. Measure repair */
     uint64_t start_ns = get_monotonic_ns();
-    (void)bf_dev_read_blocks(intg_dev, 0ULL, 1U, buf);
+    BF_IGNORE_STATUS(bf_dev_read_blocks(intg_dev, 0ULL, 1U, buf));
     uint64_t elapsed_ns = get_monotonic_ns() - start_ns;
 
     printf("================================================================================\n");

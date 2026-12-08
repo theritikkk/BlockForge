@@ -109,8 +109,10 @@ attempt_heal:
             /* Call healer to restore clean block */
             bf_status_t heal_st = healer(curr_lba, curr_block, healer_ctx);
             if (heal_st == BF_STATUS_OK) {
-                /* Write repaired block to underlying storage */
-                (void)bf_dev_write_blocks(ctx->data_dev, curr_lba, 1U, curr_block);
+                /* Write repaired block back; if that fails the block is still bad on disk */
+                heal_st = bf_dev_write_blocks(ctx->data_dev, curr_lba, 1U, curr_block);
+            }
+            if (heal_st == BF_STATUS_OK) {
 
                 /* Update metadata tag */
                 bf_integrity_tag_t new_tag;
@@ -123,7 +125,14 @@ attempt_heal:
                 new_tag.flags = BF_TAG_F_VALID | BF_TAG_F_HEALED;
                 new_tag.tag_crc32 = bf_integrity_compute_tag_crc(&new_tag);
 
-                (void)pwrite(ctx->meta_fd, &new_tag, sizeof(new_tag), (off_t)(curr_lba * sizeof(new_tag)));
+                /*
+                 * The repaired data is already on disk and in the caller's buffer.
+                 * If the tag update fails, the stale tag makes the next read detect
+                 * a mismatch and heal again, so the read itself still succeeds.
+                 */
+                ssize_t tag_wr = pwrite(ctx->meta_fd, &new_tag, sizeof(new_tag),
+                                        (off_t)(curr_lba * sizeof(new_tag)));
+                (void)tag_wr;
 
                 pthread_mutex_lock(&ctx->lock);
                 ctx->stats.blocks_healed++;

@@ -782,7 +782,7 @@ void bf_nvme_of_target_destroy(bf_nvme_of_target_t *target)
         return;
     }
 
-    (void)bf_nvme_of_target_stop(target);
+    BF_IGNORE_STATUS(bf_nvme_of_target_stop(target)); /* idempotent; nothing to report */
 
     if (target->owns_ctrl && target->ctrl != NULL) {
         bf_nvme_emu_ctrl_destroy(target->ctrl);

@@ -167,8 +167,8 @@ bf_status_t bf_pool_alloc_block(bf_storage_pool_t *pool, uint64_t *out_phys_bloc
         if (words[w] != UINT64_MAX) {
             /* Find first zero bit */
             uint64_t inverted = ~words[w];
-            int bit = __builtin_ctzll(inverted);
-            uint64_t candidate = (w * 64ULL) + (uint64_t)bit;
+            unsigned int bit = (unsigned int)__builtin_ctzll(inverted); /* inverted != 0 here */
+            uint64_t candidate = (w * 64U) + (uint64_t)bit;
             if (candidate < pool->total_physical_blocks) {
                 free_index = candidate;
                 break;

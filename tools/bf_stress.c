@@ -37,15 +37,15 @@ static void *stress_worker_thread(void *arg)
     for (uint32_t i = 0; i < wa->ops; ++i) {
         if (strcmp(wa->workload, "nvme") == 0) {
             uint64_t lba = (uint64_t)((wa->worker_id * 1000 + i) % 8000);
-            (void)bf_nvme_emu_write(wa->nvme_ctrl, BF_NVME_NSID_CONV, lba, 1, buf);
-            (void)bf_nvme_emu_read(wa->nvme_ctrl, BF_NVME_NSID_CONV, lba, 1, buf);
+            BF_IGNORE_STATUS(bf_nvme_emu_write(wa->nvme_ctrl, BF_NVME_NSID_CONV, lba, 1, buf));
+            BF_IGNORE_STATUS(bf_nvme_emu_read(wa->nvme_ctrl, BF_NVME_NSID_CONV, lba, 1, buf));
         } else {
             /* Default: virtual block device */
             uint64_t sector = (uint64_t)(((wa->worker_id * 500 + i) % 10000) * 8);
-            (void)bf_virtual_bdev_write(wa->bdev, sector, 8, buf);
-            (void)bf_virtual_bdev_read(wa->bdev, sector, 8, buf);
+            BF_IGNORE_STATUS(bf_virtual_bdev_write(wa->bdev, sector, 8, buf));
+            BF_IGNORE_STATUS(bf_virtual_bdev_read(wa->bdev, sector, 8, buf));
             if ((i % 100) == 0) {
-                (void)bf_virtual_bdev_discard(wa->bdev, sector, 8);
+                BF_IGNORE_STATUS(bf_virtual_bdev_discard(wa->bdev, sector, 8));
             }
         }
         atomic_fetch_add(wa->total_ops_counter, 2);
@@ -139,7 +139,7 @@ int main(int argc, char **argv)
     printf("================================================================================\n");
 
     if (bdev != NULL) {
-        (void)bf_virtual_bdev_flush(bdev);
+        BF_IGNORE_STATUS(bf_virtual_bdev_flush(bdev));
         (void)bf_virtual_bdev_close(bdev);
     }
     if (nvme != NULL) {

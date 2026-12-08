@@ -51,7 +51,8 @@ static pthread_once_t s_global_init_once = PTHREAD_ONCE_INIT;
 
 static void init_global_metrics(void)
 {
-    (void)bf_metrics_registry_create(&s_global_registry);
+    /* On failure the registry stays NULL, which bf_metrics_get_global() reports */
+    BF_IGNORE_STATUS(bf_metrics_registry_create(&s_global_registry));
 }
 
 bf_metrics_registry_t *bf_metrics_get_global(void)

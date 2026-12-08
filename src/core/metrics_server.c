@@ -245,7 +245,8 @@ void bf_metrics_server_stop(bf_metrics_server_t *server)
 
     /* Signal worker thread to terminate */
     char c = 1;
-    (void)write(server->shutdown_pipe[1], &c, 1U);
+    ssize_t wr = write(server->shutdown_pipe[1], &c, 1U);
+    (void)wr; /* a full pipe already holds a pending wake-up */
 
     (void)pthread_join(server->worker_thread, NULL);
 

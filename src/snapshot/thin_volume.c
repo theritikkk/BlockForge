@@ -7,6 +7,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -243,11 +244,8 @@ bf_status_t bf_thin_volume_create(bf_storage_pool_t *pool,
     }
 
     vol->pool = pool;
-    if (cfg->name[0] != '\0') {
-        strncpy(vol->name, cfg->name, sizeof(vol->name) - 1U);
-    } else {
-        strncpy(vol->name, "thin_vol", sizeof(vol->name) - 1U);
-    }
+    (void)snprintf(vol->name, sizeof(vol->name), "%s",
+                   (cfg->name[0] != '\0') ? cfg->name : "thin_vol");
 
     vol->bdev.ops = &s_thin_volume_ops;
     vol->bdev.total_blocks = cfg->virtual_blocks;

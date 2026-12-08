@@ -80,7 +80,7 @@ static int cmd_target(const char *addr, uint16_t port)
         return 1;
     }
 
-    (void)bf_nvme_of_target_bind_ctrl(target, ctrl);
+    BF_IGNORE_STATUS(bf_nvme_of_target_bind_ctrl(target, ctrl));
 
     st = bf_nvme_of_target_start(target);
     if (st != BF_STATUS_OK) {
@@ -95,7 +95,7 @@ static int cmd_target(const char *addr, uint16_t port)
     }
 
     printf("\n[INFO] Shutting down NVMe-oF target daemon...\n");
-    (void)bf_nvme_of_target_stop(target);
+    BF_IGNORE_STATUS(bf_nvme_of_target_stop(target));
     bf_nvme_of_target_destroy(target);
     printf("[INFO] Target daemon stopped cleanly.\n");
     return 0;
@@ -120,15 +120,15 @@ static int cmd_connect(const char *addr, uint16_t port)
 
         /* Run mock test session */
         bf_nvme_emu_ctrl_t *ctrl = NULL;
-        (void)bf_nvme_emu_ctrl_create(&ctrl);
+        BF_IGNORE_STATUS(bf_nvme_emu_ctrl_create(&ctrl));
         bf_nvme_of_target_t *target = NULL;
-        (void)bf_nvme_of_target_create(&target, "127.0.0.1", 0);
-        (void)bf_nvme_of_target_bind_ctrl(target, ctrl);
+        BF_IGNORE_STATUS(bf_nvme_of_target_create(&target, "127.0.0.1", 0));
+        BF_IGNORE_STATUS(bf_nvme_of_target_bind_ctrl(target, ctrl));
 
         bf_nvme_of_mock_channel_t *chan = NULL;
-        (void)bf_nvme_of_mock_channel_create(&chan);
-        (void)bf_nvme_of_target_attach_mock(target, chan);
-        (void)bf_nvme_of_target_start(target);
+        BF_IGNORE_STATUS(bf_nvme_of_mock_channel_create(&chan));
+        BF_IGNORE_STATUS(bf_nvme_of_target_attach_mock(target, chan));
+        BF_IGNORE_STATUS(bf_nvme_of_target_start(target));
 
         st = bf_nvme_of_initiator_connect_mock(&init, chan);
         if (st != BF_STATUS_OK) {
@@ -155,7 +155,7 @@ static int cmd_connect(const char *addr, uint16_t port)
                (memcmp(write_buf, read_buf, sizeof(write_buf)) == 0) ? "YES" : "NO");
 
         bf_nvme_of_stats_t stats;
-        (void)bf_nvme_of_initiator_get_stats(init, &stats);
+        BF_IGNORE_STATUS(bf_nvme_of_initiator_get_stats(init, &stats));
         printf("\n  Initiator Telemetry:\n");
         printf("    Commands Sent       : %" PRIu64 "\n", stats.cmds_sent);
         printf("    Completions Reaped  : %" PRIu64 "\n", stats.cpls_reaped);
@@ -165,7 +165,7 @@ static int cmd_connect(const char *addr, uint16_t port)
                (stats.cmds_sent > 0) ? ((double)stats.roundtrip_latency_ns / (double)stats.cmds_sent / 1000.0) : 0.0);
 
         bf_nvme_of_initiator_disconnect(init);
-        (void)bf_nvme_of_target_stop(target);
+        BF_IGNORE_STATUS(bf_nvme_of_target_stop(target));
         bf_nvme_of_target_destroy(target);
         bf_nvme_of_mock_channel_destroy(chan);
         return 0;
@@ -201,15 +201,15 @@ static int cmd_bench(const char *addr, uint16_t port, uint32_t count)
 
     /* Create target and mock channel for reproducible benchmark */
     bf_nvme_emu_ctrl_t *ctrl = NULL;
-    (void)bf_nvme_emu_ctrl_create(&ctrl);
+    BF_IGNORE_STATUS(bf_nvme_emu_ctrl_create(&ctrl));
     bf_nvme_of_target_t *target = NULL;
-    (void)bf_nvme_of_target_create(&target, addr, 0);
-    (void)bf_nvme_of_target_bind_ctrl(target, ctrl);
+    BF_IGNORE_STATUS(bf_nvme_of_target_create(&target, addr, 0));
+    BF_IGNORE_STATUS(bf_nvme_of_target_bind_ctrl(target, ctrl));
 
     bf_nvme_of_mock_channel_t *chan = NULL;
-    (void)bf_nvme_of_mock_channel_create(&chan);
-    (void)bf_nvme_of_target_attach_mock(target, chan);
-    (void)bf_nvme_of_target_start(target);
+    BF_IGNORE_STATUS(bf_nvme_of_mock_channel_create(&chan));
+    BF_IGNORE_STATUS(bf_nvme_of_target_attach_mock(target, chan));
+    BF_IGNORE_STATUS(bf_nvme_of_target_start(target));
 
     bf_nvme_of_initiator_t *init = NULL;
     bf_status_t st = bf_nvme_of_initiator_connect_mock(&init, chan);
@@ -254,7 +254,7 @@ static int cmd_bench(const char *addr, uint16_t port, uint32_t count)
     double read_mb_s = ((double)count * 4096.0) / (1024.0 * 1024.0) / read_sec;
 
     bf_nvme_of_stats_t stats;
-    (void)bf_nvme_of_initiator_get_stats(init, &stats);
+    BF_IGNORE_STATUS(bf_nvme_of_initiator_get_stats(init, &stats));
 
     printf("\n  Benchmark Results:\n");
     printf("  +----------------------+--------------------+--------------------+--------------------+\n");
@@ -267,11 +267,11 @@ static int cmd_bench(const char *addr, uint16_t port, uint32_t count)
     printf("  +----------------------+--------------------+--------------------+--------------------+\n");
     printf("  Cumulative PDUs Dispatched: %" PRIu64 "\n", stats.cmds_sent);
     printf("  Cumulative CQEs Reaped    : %" PRIu64 "\n", stats.cpls_reaped);
-    printf("  Payload Data Transferred  : %" PRIu64 " KiB\n", (stats.bytes_read + stats.bytes_written) / 1024ULL);
+    printf("  Payload Data Transferred  : %" PRIu64 " KiB\n", (stats.bytes_read + stats.bytes_written) / 1024U);
     printf("--------------------------------------------------------------------------------\n");
 
     bf_nvme_of_initiator_disconnect(init);
-    (void)bf_nvme_of_target_stop(target);
+    BF_IGNORE_STATUS(bf_nvme_of_target_stop(target));
     bf_nvme_of_target_destroy(target);
     bf_nvme_of_mock_channel_destroy(chan);
     return 0;

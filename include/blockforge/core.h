@@ -104,6 +104,19 @@ typedef enum bf_status {
     BF_ERR_TIMEOUT           = -12  /**< Operation timed out. */
 } bf_status_t;
 
+/**
+ * @brief Explicitly discards a bf_status_t from a BF_WARN_UNUSED function.
+ *
+ * GCC does not let a (void) cast silence warn_unused_result (Clang does), so
+ * best-effort calls such as cleanup in destructors must go through this macro.
+ * Use it only where a failure genuinely has nothing to change.
+ */
+#define BF_IGNORE_STATUS(expr)                         \
+    do {                                               \
+        bf_status_t bf_ignored_status_ = (expr);       \
+        (void)bf_ignored_status_;                      \
+    } while (0)
+
 /* ========================================================================== */
 /* Core Lifecycle Functions                                                   */
 /* ========================================================================== */

@@ -66,7 +66,7 @@ static void run_scheduler_benchmark(const char *policy_name,
     }
 
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_OP_COUNT, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_OP_COUNT, &collector));
 
     void *io_buffer = NULL;
     if (posix_memalign(&io_buffer, BENCH_BLOCK_SIZE, BENCH_BLOCK_SIZE) != 0) {
@@ -117,7 +117,7 @@ static void run_scheduler_benchmark(const char *policy_name,
             }
 
             bf_request_reset(req);
-            (void)bf_request_init(req, op, lba, 1U, io_buffer, NULL, NULL);
+            BF_IGNORE_STATUS(bf_request_init(req, op, lba, 1U, io_buffer, NULL, NULL));
 
             if (bf_engine_submit(engine, req) != BF_STATUS_OK) {
                 break;
@@ -127,7 +127,7 @@ static void run_scheduler_benchmark(const char *policy_name,
 
         /* Process in batches of 16 */
         uint32_t processed = 0U;
-        (void)bf_engine_process(engine, 16U, &processed);
+        BF_IGNORE_STATUS(bf_engine_process(engine, 16U, &processed));
 
         /* Reap completions and record statistics */
         bf_request_t *reaped = NULL;
@@ -168,41 +168,41 @@ int main(void)
     bf_scheduler_t *scan_sched = NULL;
 
     /* 1. Sequential Write Workload */
-    (void)bf_sched_fifo_create(BENCH_QUEUE_DEPTH, &fifo_sched);
+    BF_IGNORE_STATUS(bf_sched_fifo_create(BENCH_QUEUE_DEPTH, &fifo_sched));
     run_scheduler_benchmark("FIFO", fifo_sched, WORKLOAD_SEQUENTIAL_WRITE, "Sequential Writes");
     bf_sched_destroy(fifo_sched);
 
-    (void)bf_sched_deadline_create(BENCH_QUEUE_DEPTH, 50000000ULL, 500000000ULL, 4U, &deadline_sched);
+    BF_IGNORE_STATUS(bf_sched_deadline_create(BENCH_QUEUE_DEPTH, 50000000ULL, 500000000ULL, 4U, &deadline_sched));
     run_scheduler_benchmark("Deadline", deadline_sched, WORKLOAD_SEQUENTIAL_WRITE, "Sequential Writes");
     bf_sched_destroy(deadline_sched);
 
-    (void)bf_sched_scan_create(BENCH_QUEUE_DEPTH, &scan_sched);
+    BF_IGNORE_STATUS(bf_sched_scan_create(BENCH_QUEUE_DEPTH, &scan_sched));
     run_scheduler_benchmark("SCAN", scan_sched, WORKLOAD_SEQUENTIAL_WRITE, "Sequential Writes");
     bf_sched_destroy(scan_sched);
 
     /* 2. Random Read Workload */
-    (void)bf_sched_fifo_create(BENCH_QUEUE_DEPTH, &fifo_sched);
+    BF_IGNORE_STATUS(bf_sched_fifo_create(BENCH_QUEUE_DEPTH, &fifo_sched));
     run_scheduler_benchmark("FIFO", fifo_sched, WORKLOAD_RANDOM_READ, "Uniform Random Reads");
     bf_sched_destroy(fifo_sched);
 
-    (void)bf_sched_deadline_create(BENCH_QUEUE_DEPTH, 50000000ULL, 500000000ULL, 4U, &deadline_sched);
+    BF_IGNORE_STATUS(bf_sched_deadline_create(BENCH_QUEUE_DEPTH, 50000000ULL, 500000000ULL, 4U, &deadline_sched));
     run_scheduler_benchmark("Deadline", deadline_sched, WORKLOAD_RANDOM_READ, "Uniform Random Reads");
     bf_sched_destroy(deadline_sched);
 
-    (void)bf_sched_scan_create(BENCH_QUEUE_DEPTH, &scan_sched);
+    BF_IGNORE_STATUS(bf_sched_scan_create(BENCH_QUEUE_DEPTH, &scan_sched));
     run_scheduler_benchmark("SCAN", scan_sched, WORKLOAD_RANDOM_READ, "Uniform Random Reads");
     bf_sched_destroy(scan_sched);
 
     /* 3. Mixed 70/30 Workload */
-    (void)bf_sched_fifo_create(BENCH_QUEUE_DEPTH, &fifo_sched);
+    BF_IGNORE_STATUS(bf_sched_fifo_create(BENCH_QUEUE_DEPTH, &fifo_sched));
     run_scheduler_benchmark("FIFO", fifo_sched, WORKLOAD_MIXED_70_30, "Mixed 70% Read / 30% Write");
     bf_sched_destroy(fifo_sched);
 
-    (void)bf_sched_deadline_create(BENCH_QUEUE_DEPTH, 50000000ULL, 500000000ULL, 4U, &deadline_sched);
+    BF_IGNORE_STATUS(bf_sched_deadline_create(BENCH_QUEUE_DEPTH, 50000000ULL, 500000000ULL, 4U, &deadline_sched));
     run_scheduler_benchmark("Deadline", deadline_sched, WORKLOAD_MIXED_70_30, "Mixed 70% Read / 30% Write");
     bf_sched_destroy(deadline_sched);
 
-    (void)bf_sched_scan_create(BENCH_QUEUE_DEPTH, &scan_sched);
+    BF_IGNORE_STATUS(bf_sched_scan_create(BENCH_QUEUE_DEPTH, &scan_sched));
     run_scheduler_benchmark("SCAN", scan_sched, WORKLOAD_MIXED_70_30, "Mixed 70% Read / 30% Write");
     bf_sched_destroy(scan_sched);
 

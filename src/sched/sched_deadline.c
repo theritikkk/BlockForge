@@ -51,8 +51,9 @@ static bf_status_t deadline_next(bf_scheduler_t *sched, bf_request_t **out_req)
     bf_request_t *front_read = NULL;
     bf_request_t *front_write = NULL;
 
-    (void)bf_request_queue_peek(dl->read_q, &front_read);
-    (void)bf_request_queue_peek(dl->write_q, &front_write);
+    /* An empty queue leaves the front pointer NULL, which is handled below */
+    BF_IGNORE_STATUS(bf_request_queue_peek(dl->read_q, &front_read));
+    BF_IGNORE_STATUS(bf_request_queue_peek(dl->write_q, &front_write));
 
     if (front_read == NULL && front_write == NULL) {
         *out_req = NULL;

@@ -57,7 +57,7 @@ static void cleanup_prio_normal_flush(void *user_data)
     server_ctx_t *ctx = (server_ctx_t *)user_data;
     BF_LOG_I("server", "Phase 2 Shutdown [Priority NORMAL]: Syncing Page Cache, dirty writeback & WAL flush...");
     if (ctx->bdev != NULL) {
-        (void)bf_virtual_bdev_flush(ctx->bdev);
+        BF_IGNORE_STATUS(bf_virtual_bdev_flush(ctx->bdev));
     }
 }
 
@@ -125,7 +125,7 @@ int main(int argc, char **argv)
     /* 2. Logging Subsystem Initialization */
     bf_log_level_t log_lvl = bf_log_level_parse(g_server_ctx.log_level_str);
     bf_log_format_t log_fmt = g_server_ctx.json_logging ? BF_LOG_FORMAT_JSON : BF_LOG_FORMAT_TEXT;
-    (void)bf_log_init(log_lvl, log_fmt);
+    BF_IGNORE_STATUS(bf_log_init(log_lvl, log_fmt));
 
     BF_LOG_I("server", "BlockForge Production Storage Engine v%s initializing...", parser.version);
     BF_LOG_I("server", "Configuration: workers=%lld, queue_depth=%lld, log_level=%s, format=%s",
@@ -140,9 +140,9 @@ int main(int argc, char **argv)
     }
 
     /* Register prioritized shutdown hooks */
-    (void)bf_signal_register_cleanup(cleanup_prio_high_quiesce, &g_server_ctx, BF_SHUTDOWN_PRIO_HIGH);
-    (void)bf_signal_register_cleanup(cleanup_prio_normal_flush, &g_server_ctx, BF_SHUTDOWN_PRIO_NORMAL);
-    (void)bf_signal_register_cleanup(cleanup_prio_low_release, &g_server_ctx, BF_SHUTDOWN_PRIO_LOW);
+    BF_IGNORE_STATUS(bf_signal_register_cleanup(cleanup_prio_high_quiesce, &g_server_ctx, BF_SHUTDOWN_PRIO_HIGH));
+    BF_IGNORE_STATUS(bf_signal_register_cleanup(cleanup_prio_normal_flush, &g_server_ctx, BF_SHUTDOWN_PRIO_NORMAL));
+    BF_IGNORE_STATUS(bf_signal_register_cleanup(cleanup_prio_low_release, &g_server_ctx, BF_SHUTDOWN_PRIO_LOW));
 
     /* 4. Instantiate Virtual Block Device Subsystem */
     bf_status_t bdev_st = bf_virtual_bdev_open(NULL, 64, &g_server_ctx.bdev);
@@ -153,7 +153,7 @@ int main(int argc, char **argv)
         return 1;
     }
     bf_bdev_geometry_t geom;
-    (void)bf_virtual_bdev_get_geometry(g_server_ctx.bdev, &geom);
+    BF_IGNORE_STATUS(bf_virtual_bdev_get_geometry(g_server_ctx.bdev, &geom));
     BF_LOG_I("server", "Virtual block device registered: capacity=%.2f MiB, sectors=%llu",
              (double)geom.capacity_bytes / (1024.0 * 1024.0),
              (unsigned long long)geom.total_sectors);

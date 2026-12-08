@@ -123,8 +123,8 @@ static void *cache_worker(void *arg)
     for (uint32_t i = 0; i < ctx->ops; ++i) {
         uint64_t lba = (uint64_t)(i % 64); /* 64 distinct LBAs on small 8-page cache */
         pthread_mutex_lock(&ctx->lock);
-        (void)bf_page_cache_write(ctx->cache, lba, 1, buf);
-        (void)bf_page_cache_read(ctx->cache, lba, 1, buf);
+        BF_IGNORE_STATUS(bf_page_cache_write(ctx->cache, lba, 1, buf));
+        BF_IGNORE_STATUS(bf_page_cache_read(ctx->cache, lba, 1, buf));
         pthread_mutex_unlock(&ctx->lock);
     }
     return NULL;
@@ -135,7 +135,7 @@ static void *cache_flusher(void *arg)
     cache_stress_ctx_t *ctx = (cache_stress_ctx_t *)arg;
     while (atomic_load(&ctx->running)) {
         pthread_mutex_lock(&ctx->lock);
-        (void)bf_page_cache_sync(ctx->cache);
+        BF_IGNORE_STATUS(bf_page_cache_sync(ctx->cache));
         pthread_mutex_unlock(&ctx->lock);
         usleep(100);
     }
@@ -207,9 +207,9 @@ static void *wal_worker(void *arg)
     for (uint32_t i = 0; i < ctx->ops; ++i) {
         uint64_t tx_id = 0;
         uint64_t lsn = 0;
-        (void)bf_wal_begin_tx(ctx->wal, &tx_id, &lsn);
-        (void)bf_wal_log_write(ctx->wal, tx_id, (uint64_t)i, 1, payload, &lsn);
-        (void)bf_wal_commit_tx(ctx->wal, tx_id, false, &lsn);
+        BF_IGNORE_STATUS(bf_wal_begin_tx(ctx->wal, &tx_id, &lsn));
+        BF_IGNORE_STATUS(bf_wal_log_write(ctx->wal, tx_id, (uint64_t)i, 1, payload, &lsn));
+        BF_IGNORE_STATUS(bf_wal_commit_tx(ctx->wal, tx_id, false, &lsn));
     }
     free(payload);
     return NULL;
@@ -265,12 +265,12 @@ static void *nvme_worker(void *arg)
 
     for (uint32_t i = 0; i < ctx->ops; ++i) {
         uint64_t lba = (uint64_t)(i % 1000);
-        (void)bf_nvme_emu_write(ctx->ctrl, BF_NVME_NSID_CONV, lba, 1, buf);
-        (void)bf_nvme_emu_read(ctx->ctrl, BF_NVME_NSID_CONV, lba, 1, buf);
+        BF_IGNORE_STATUS(bf_nvme_emu_write(ctx->ctrl, BF_NVME_NSID_CONV, lba, 1, buf));
+        BF_IGNORE_STATUS(bf_nvme_emu_read(ctx->ctrl, BF_NVME_NSID_CONV, lba, 1, buf));
 
         if ((i % 50) == 0) {
             bf_nvme_smart_log_t log;
-            (void)bf_nvme_emu_get_smart_log(ctx->ctrl, &log);
+            BF_IGNORE_STATUS(bf_nvme_emu_get_smart_log(ctx->ctrl, &log));
         }
     }
     return NULL;
@@ -320,10 +320,10 @@ static void *bdev_worker(void *arg)
 
     for (uint32_t i = 0; i < ctx->ops; ++i) {
         uint64_t sector = (uint64_t)((i % 500) * 8);
-        (void)bf_virtual_bdev_write(ctx->bdev, sector, 8, buf);
-        (void)bf_virtual_bdev_read(ctx->bdev, sector, 8, buf);
+        BF_IGNORE_STATUS(bf_virtual_bdev_write(ctx->bdev, sector, 8, buf));
+        BF_IGNORE_STATUS(bf_virtual_bdev_read(ctx->bdev, sector, 8, buf));
         if ((i % 100) == 0) {
-            (void)bf_virtual_bdev_discard(ctx->bdev, sector, 8);
+            BF_IGNORE_STATUS(bf_virtual_bdev_discard(ctx->bdev, sector, 8));
         }
     }
     return NULL;

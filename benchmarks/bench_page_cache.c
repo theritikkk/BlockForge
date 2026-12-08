@@ -11,6 +11,7 @@
 
 #include "blockforge/block_device.h"
 #include "blockforge/page_cache.h"
+#include "bench_common.h"
 #include "blockforge/stats.h"
 
 #define BENCH_CACHE_IMG     "bench_cache.img"
@@ -31,7 +32,7 @@ static inline uint64_t get_monotonic_ns(void)
 static void run_uncached_hotspot_benchmark(bf_block_device_t *dev, void *buf)
 {
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_HOTSPOT_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_HOTSPOT_OPS, &collector));
 
     srand(1234U);
     uint64_t start_ns = get_monotonic_ns();
@@ -46,7 +47,7 @@ static void run_uncached_hotspot_benchmark(bf_block_device_t *dev, void *buf)
         }
 
         uint64_t op_start = get_monotonic_ns();
-        (void)bf_dev_read_blocks(dev, lba, 1U, buf);
+        BF_IGNORE_STATUS(bf_dev_read_blocks(dev, lba, 1U, buf));
         uint64_t op_lat = get_monotonic_ns() - op_start;
 
         bf_stats_collector_record(collector, op_lat, BENCH_BLOCK_SIZE);
@@ -66,10 +67,10 @@ static void run_cached_hotspot_benchmark(bf_block_device_t *dev,
                                          void *buf)
 {
     bf_page_cache_t *cache = NULL;
-    (void)bf_page_cache_create(dev, BENCH_CACHE_PAGES, policy, &cache);
+    BF_IGNORE_STATUS(bf_page_cache_create(dev, BENCH_CACHE_PAGES, policy, &cache));
 
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(BENCH_HOTSPOT_OPS, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(BENCH_HOTSPOT_OPS, &collector));
 
     srand(1234U); /* Identical random sequence for exact fair comparison */
     uint64_t start_ns = get_monotonic_ns();
@@ -83,7 +84,7 @@ static void run_cached_hotspot_benchmark(bf_block_device_t *dev,
         }
 
         uint64_t op_start = get_monotonic_ns();
-        (void)bf_page_cache_read(cache, lba, 1U, buf);
+        BF_IGNORE_STATUS(bf_page_cache_read(cache, lba, 1U, buf));
         uint64_t op_lat = get_monotonic_ns() - op_start;
 
         bf_stats_collector_record(collector, op_lat, BENCH_BLOCK_SIZE);
@@ -123,10 +124,23 @@ int main(void)
     bf_block_device_t *dev = NULL;
     uint64_t size_bytes = BENCH_CACHE_BLOCKS * BENCH_BLOCK_SIZE;
 
-    if (bf_file_device_open(BENCH_CACHE_IMG, size_bytes, BENCH_BLOCK_SIZE, BF_DEV_F_CREATE, &dev) != BF_STATUS_OK) {
-        fprintf(stderr, "Failed to initialize benchmark disk image\n");
+    /*
+     * Prepare the image and open it uncached: otherwise the "uncached" baseline
+     * and every cache miss are served by the kernel page cache instead of the
+     * device, and the userspace cache shows no benefit over it.
+     */
+    if (bench_prepare_file(BENCH_CACHE_IMG, size_bytes, 0x00) != 0) {
         return 1;
     }
+    const char *io_mode = "O_DIRECT / F_NOCACHE (bypasses kernel page cache)";
+    if (bf_file_device_open(BENCH_CACHE_IMG, size_bytes, BENCH_BLOCK_SIZE, BF_DEV_F_DIRECT, &dev) != BF_STATUS_OK) {
+        io_mode = "buffered: filesystem rejects O_DIRECT (results include kernel page cache)";
+        if (bf_file_device_open(BENCH_CACHE_IMG, size_bytes, BENCH_BLOCK_SIZE, 0, &dev) != BF_STATUS_OK) {
+            fprintf(stderr, "Failed to initialize benchmark disk image\n");
+            return 1;
+        }
+    }
+    printf("  Device I/O mode: %s\n\n", io_mode);
 
     void *buf = NULL;
     if (posix_memalign(&buf, BENCH_BLOCK_SIZE, BENCH_BLOCK_SIZE) != 0) {

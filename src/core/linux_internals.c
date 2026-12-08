@@ -336,7 +336,7 @@ bf_status_t bf_blk_mq_sim_dispatch(bf_blk_mq_sim_t *sim,
     sqe->command_id = (uint16_t)req->tag;
     sqe->nsid = 1U;
     sqe->slba = req->sector / (BF_PAGE_SIZE / BF_SECTOR_SIZE); /* Convert 512B sectors to 4KB blocks */
-    uint32_t num_blocks = (req->nr_sectors * BF_SECTOR_SIZE) / BF_PAGE_SIZE;
+    uint32_t num_blocks = (uint32_t)(((uint64_t)req->nr_sectors * BF_SECTOR_SIZE) / BF_PAGE_SIZE);
     sqe->length = (uint16_t)((num_blocks > 0U) ? (num_blocks - 1U) : 0U);
 
     if (req->bi_opf & BF_REQ_FUA) {

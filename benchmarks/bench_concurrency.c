@@ -122,12 +122,12 @@ static void *bench_spsc_consumer(void *arg)
 static void run_spsc_benchmark(void)
 {
     bf_spsc_ring_t *ring = NULL;
-    (void)bf_spsc_create(BENCH_QUEUE_CAPACITY, &ring);
+    BF_IGNORE_STATUS(bf_spsc_create(BENCH_QUEUE_CAPACITY, &ring));
 
     spsc_bench_ctx_t ctx = { .ring = ring, .ops = BENCH_TOTAL_OPS };
 
     bf_stats_collector_t *collector = NULL;
-    (void)bf_stats_collector_create(1000, &collector);
+    BF_IGNORE_STATUS(bf_stats_collector_create(1000, &collector));
 
     uint64_t start_ns = get_monotonic_ns();
 
@@ -206,7 +206,7 @@ static void *bench_mpmc_consumer(void *arg)
 static void run_mpmc_benchmark(void)
 {
     bf_mpmc_ring_t *ring = NULL;
-    (void)bf_mpmc_create(BENCH_QUEUE_CAPACITY, &ring);
+    BF_IGNORE_STATUS(bf_mpmc_create(BENCH_QUEUE_CAPACITY, &ring));
 
     mpmc_multi_ctx_t ctx;
     ctx.ring = ring;

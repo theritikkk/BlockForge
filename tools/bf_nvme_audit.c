@@ -21,6 +21,16 @@
 #include "blockforge/core.h"
 #include "blockforge/nvme_research.h"
 
+/* Setup steps must succeed: later steps dereference what they create. */
+#define TOOL_CHECK(expr)                                                        \
+    do {                                                                        \
+        bf_status_t tool_st_ = (expr);                                          \
+        if (tool_st_ != BF_STATUS_OK) {                                         \
+            fprintf(stderr, "error: %s failed: %s\n", #expr, bf_status_str(tool_st_)); \
+            exit(EXIT_FAILURE);                                                 \
+        }                                                                       \
+    } while (0)
+
 static void print_usage(const char *prog_name)
 {
     printf("BlockForge NVMe 2.0 Research & Driver Audit Utility (bf_nvme_audit)\n");
@@ -77,10 +87,10 @@ static void cmd_audit(void)
 static void cmd_bar0(void)
 {
     bf_nvme_ctrl_t *ctrl = NULL;
-    (void)bf_nvme_ctrl_create(&ctrl);
+    TOOL_CHECK(bf_nvme_ctrl_create(&ctrl));
 
     bf_nvme_bar_t bar;
-    (void)bf_nvme_ctrl_read_bar(ctrl, &bar);
+    BF_IGNORE_STATUS(bf_nvme_ctrl_read_bar(ctrl, &bar));
 
     printf("================================================================================\n");
     printf("             SIMULATED PCIe BAR0 REGISTER SPACE (NVMe 2.0)                      \n");
@@ -115,12 +125,12 @@ static void cmd_bar0(void)
 static void cmd_identify(void)
 {
     bf_nvme_ctrl_t *ctrl = NULL;
-    (void)bf_nvme_ctrl_create(&ctrl);
+    TOOL_CHECK(bf_nvme_ctrl_create(&ctrl));
 
     bf_nvme_id_ctrl_t id_c;
     bf_nvme_id_ns_t id_ns;
-    (void)bf_nvme_ctrl_exec_identify_ctrl(ctrl, &id_c);
-    (void)bf_nvme_ctrl_exec_identify_ns(ctrl, 1U, &id_ns);
+    BF_IGNORE_STATUS(bf_nvme_ctrl_exec_identify_ctrl(ctrl, &id_c));
+    BF_IGNORE_STATUS(bf_nvme_ctrl_exec_identify_ns(ctrl, 1U, &id_ns));
 
     printf("================================================================================\n");
     printf("          DECODED NVMe 2.0 IDENTIFY DATA STRUCTURES (4096 BYTES EACH)           \n");
@@ -167,7 +177,7 @@ static void cmd_dma(void)
         uint64_t prp2 = 0ULL;
         size_t prp_count = 0U;
 
-        (void)bf_nvme_build_prp(base_paddr, bytes, &prp1, &prp2, prp_list, 512U, &prp_count);
+        BF_IGNORE_STATUS(bf_nvme_build_prp(base_paddr, bytes, &prp1, &prp2, prp_list, 512U, &prp_count));
 
         printf("Transfer Size: %zu bytes (%zu KiB, %zu Pages)\n", bytes, bytes / 1024U, bytes / 4096U);
         printf("  PRP1 Address : 0x%016" PRIx64 " (Page 0)\n", prp1);
@@ -209,8 +219,8 @@ static void cmd_bench(void)
     (void)clock_gettime(CLOCK_MONOTONIC, &t0);
 
     for (uint32_t i = 0; i < iterations; i++) {
-        (void)bf_nvme_build_prp(0x20000000ULL + (uint64_t)(i * 4096ULL),
-                                65536U, &prp1, &prp2, prp_list, 64U, &count);
+        BF_IGNORE_STATUS(bf_nvme_build_prp(0x20000000ULL + (uint64_t)(i * 4096ULL),
+                                65536U, &prp1, &prp2, prp_list, 64U, &count));
     }
 
     (void)clock_gettime(CLOCK_MONOTONIC, &t1);
@@ -227,8 +237,8 @@ static void cmd_bench(void)
 
     /* Doorbell batching comparison */
     bf_nvme_ctrl_t *ctrl = NULL;
-    (void)bf_nvme_ctrl_create(&ctrl);
-    (void)bf_nvme_ctrl_create_io_qp(ctrl, 1U, 64U);
+    TOOL_CHECK(bf_nvme_ctrl_create(&ctrl));
+    TOOL_CHECK(bf_nvme_ctrl_create_io_qp(ctrl, 1U, 64U));
 
     uint32_t batch_size = 16U;
     uint32_t total_ios = 64000U;
