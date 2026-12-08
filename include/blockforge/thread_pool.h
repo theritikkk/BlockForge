@@ -27,8 +27,7 @@ typedef struct bf_thread_pool bf_thread_pool_t;
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_thread_pool_create(uint32_t num_threads,
-                                  uint32_t queue_capacity,
+bf_status_t bf_thread_pool_create(uint32_t num_threads, uint32_t queue_capacity,
                                   bf_thread_pool_t **out_pool);
 
 /**

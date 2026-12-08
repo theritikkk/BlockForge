@@ -56,12 +56,12 @@ static void fifo_destroy(bf_scheduler_t *sched)
 }
 
 static const bf_scheduler_ops_t s_fifo_ops = {
-    .name     = "FIFO",
-    .insert   = fifo_insert,
-    .next     = fifo_next,
+    .name = "FIFO",
+    .insert = fifo_insert,
+    .next = fifo_next,
     .has_work = fifo_has_work,
-    .size     = fifo_size,
-    .destroy  = fifo_destroy,
+    .size = fifo_size,
+    .destroy = fifo_destroy,
 };
 
 bf_status_t bf_sched_fifo_create(uint32_t capacity, bf_scheduler_t **out_sched)
@@ -90,7 +90,7 @@ bf_status_t bf_sched_fifo_create(uint32_t capacity, bf_scheduler_t **out_sched)
         return BF_ERR_NO_MEM;
     }
 
-    sched->ops  = &s_fifo_ops;
+    sched->ops = &s_fifo_ops;
     sched->priv = fifo;
 
     *out_sched = sched;

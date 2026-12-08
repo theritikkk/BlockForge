@@ -1,0 +1,27 @@
+---
+# BlockForge C style: 4-space indent, 100 columns, function braces on their
+# own line, control-flow braces on the same line, right-aligned pointers.
+# CI checks this with clang-format 18 (Ubuntu 24.04): run `make format`.
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+UseTab: Never
+BreakBeforeBraces: Linux
+PointerAlignment: Right
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AlignConsecutiveMacros: AcrossComments
+AlignConsecutiveDeclarations: None
+AlignTrailingComments: true
+AlignEscapedNewlines: Left
+IndentCaseLabels: false
+SortIncludes: Never
+ReflowComments: false
+SpaceAfterCStyleCast: false
+KeepEmptyLinesAtTheStartOfBlocks: false
+MaxEmptyLinesToKeep: 1
+...

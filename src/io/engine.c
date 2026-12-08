@@ -10,11 +10,11 @@
 #include "blockforge/scheduler.h"
 
 struct bf_engine {
-    bf_block_device_t  *dev;
+    bf_block_device_t *dev;
     bf_request_queue_t *sub_q;
     bf_request_queue_t *comp_q;
-    bf_scheduler_t     *sched;
-    uint64_t            next_req_id;
+    bf_scheduler_t *sched;
+    uint64_t next_req_id;
 };
 
 static inline uint64_t get_monotonic_ns(void)
@@ -52,8 +52,8 @@ bf_status_t bf_engine_create(bf_block_device_t *dev, uint32_t queue_depth, bf_en
         return st;
     }
 
-    engine->dev         = dev;
-    engine->sched       = NULL;
+    engine->dev = dev;
+    engine->sched = NULL;
     engine->next_req_id = 1ULL;
 
     *out_engine = engine;
@@ -84,9 +84,9 @@ bf_status_t bf_engine_submit(bf_engine_t *engine, bf_request_t *req)
 
     uint64_t now_ns = get_monotonic_ns();
 
-    req->id             = engine->next_req_id++;
+    req->id = engine->next_req_id++;
     req->submit_time_ns = now_ns;
-    req->state          = BF_REQ_STATE_QUEUED;
+    req->state = BF_REQ_STATE_QUEUED;
 
     bf_status_t st = BF_STATUS_OK;
     if (engine->sched != NULL) {
@@ -97,7 +97,7 @@ bf_status_t bf_engine_submit(bf_engine_t *engine, bf_request_t *req)
 
     if (st != BF_STATUS_OK) {
         /* Backpressure or error: restore init state */
-        req->state          = BF_REQ_STATE_INIT;
+        req->state = BF_REQ_STATE_INIT;
         req->submit_time_ns = 0ULL;
         return st;
     }
@@ -134,7 +134,8 @@ bf_status_t bf_engine_process(bf_engine_t *engine, uint32_t max_batch, uint32_t 
      * Backpressure: only dispatch while the completion queue has room, so every
      * finished request stays reapable. The caller reaps and calls again.
      */
-    while (processed < limit && engine_has_work(engine) && !bf_request_queue_is_full(engine->comp_q)) {
+    while (processed < limit && engine_has_work(engine) &&
+           !bf_request_queue_is_full(engine->comp_q)) {
         bf_request_t *req = NULL;
         bf_status_t st = engine_fetch_next(engine, &req);
         if (st != BF_STATUS_OK || req == NULL) {
@@ -159,9 +160,9 @@ bf_status_t bf_engine_process(bf_engine_t *engine, uint32_t max_batch, uint32_t 
             break;
         }
 
-        req->status           = op_status;
+        req->status = op_status;
         req->complete_time_ns = get_monotonic_ns();
-        req->state            = (op_status == BF_STATUS_OK) ? BF_REQ_STATE_COMPLETED : BF_REQ_STATE_FAILED;
+        req->state = (op_status == BF_STATUS_OK) ? BF_REQ_STATE_COMPLETED : BF_REQ_STATE_FAILED;
 
         if (req->callback != NULL) {
             req->callback(req, req->user_data);
@@ -204,8 +205,8 @@ bf_status_t bf_engine_cancel_all(bf_engine_t *engine, uint32_t *out_canceled)
             break;
         }
 
-        req->state            = BF_REQ_STATE_CANCELED;
-        req->status           = BF_ERR_INTERNAL;
+        req->state = BF_REQ_STATE_CANCELED;
+        req->status = BF_ERR_INTERNAL;
         req->complete_time_ns = get_monotonic_ns();
 
         if (req->callback != NULL) {

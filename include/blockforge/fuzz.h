@@ -24,16 +24,16 @@ extern "C" {
 #endif
 
 typedef enum bf_fuzz_mutation_strategy {
-    BF_FUZZ_MUT_BIT_FLIP       = 0, /**< Flip 1-4 bits in buffer */
-    BF_FUZZ_MUT_BYTE_RANDOM    = 1, /**< Replace byte with random value */
-    BF_FUZZ_MUT_BYTE_BOUNDARY  = 2, /**< Replace with 0x00, 0xFF, 0x7F, 0x80 */
-    BF_FUZZ_MUT_INT_BOUNDARY   = 3, /**< Inject 0, 1, -1, INT32_MAX, UINT64_MAX */
-    BF_FUZZ_MUT_BYTE_SWAP      = 4, /**< Swap two adjacent or random bytes */
-    BF_FUZZ_MUT_TRUNCATE       = 5  /**< Truncate or shrink buffer */
+    BF_FUZZ_MUT_BIT_FLIP = 0,      /**< Flip 1-4 bits in buffer */
+    BF_FUZZ_MUT_BYTE_RANDOM = 1,   /**< Replace byte with random value */
+    BF_FUZZ_MUT_BYTE_BOUNDARY = 2, /**< Replace with 0x00, 0xFF, 0x7F, 0x80 */
+    BF_FUZZ_MUT_INT_BOUNDARY = 3,  /**< Inject 0, 1, -1, INT32_MAX, UINT64_MAX */
+    BF_FUZZ_MUT_BYTE_SWAP = 4,     /**< Swap two adjacent or random bytes */
+    BF_FUZZ_MUT_TRUNCATE = 5       /**< Truncate or shrink buffer */
 } bf_fuzz_mutation_strategy_t;
 
 typedef struct bf_fuzz_mutator {
-    uint64_t state;         /**< PRNG state (xorshift64star) */
+    uint64_t state; /**< PRNG state (xorshift64star) */
     uint64_t total_mutations;
 } bf_fuzz_mutator_t;
 
@@ -42,8 +42,8 @@ typedef struct bf_fuzz_stats {
     uint64_t crashes_detected;
     uint64_t errors_handled;
     uint64_t inputs_valid;
-    double   elapsed_sec;
-    double   iterations_per_sec;
+    double elapsed_sec;
+    double iterations_per_sec;
 } bf_fuzz_stats_t;
 
 /**
@@ -68,9 +68,7 @@ void bf_fuzz_mutate_buffer(bf_fuzz_mutator_t *mut, uint8_t *buf, size_t len);
 /**
  * @brief Generates a mutated WAL record in the destination buffer.
  */
-void bf_fuzz_gen_wal_record(bf_fuzz_mutator_t *mut,
-                            uint8_t *out_buf,
-                            size_t buf_cap,
+void bf_fuzz_gen_wal_record(bf_fuzz_mutator_t *mut, uint8_t *out_buf, size_t buf_cap,
                             size_t *out_len);
 
 /**
@@ -87,8 +85,7 @@ void bf_fuzz_gen_nvme_sqe(bf_fuzz_mutator_t *mut, bf_nvme_sqe_t *out_sqe);
  * @return BF_STATUS_OK if no unexpected crashes occurred.
  */
 BF_WARN_UNUSED
-bf_status_t bf_fuzz_run_wal_target(bf_fuzz_mutator_t *mut,
-                                   uint64_t iterations,
+bf_status_t bf_fuzz_run_wal_target(bf_fuzz_mutator_t *mut, uint64_t iterations,
                                    bf_fuzz_stats_t *out_stats);
 
 /**
@@ -100,8 +97,7 @@ bf_status_t bf_fuzz_run_wal_target(bf_fuzz_mutator_t *mut,
  * @return BF_STATUS_OK if no unexpected crashes occurred.
  */
 BF_WARN_UNUSED
-bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut,
-                                    uint64_t iterations,
+bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut, uint64_t iterations,
                                     bf_fuzz_stats_t *out_stats);
 
 /**
@@ -113,8 +109,7 @@ bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut,
  * @return BF_STATUS_OK if no unexpected crashes occurred.
  */
 BF_WARN_UNUSED
-bf_status_t bf_fuzz_run_argparse_target(bf_fuzz_mutator_t *mut,
-                                        uint64_t iterations,
+bf_status_t bf_fuzz_run_argparse_target(bf_fuzz_mutator_t *mut, uint64_t iterations,
                                         bf_fuzz_stats_t *out_stats);
 
 #ifdef __cplusplus

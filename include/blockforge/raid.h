@@ -46,34 +46,35 @@ typedef enum bf_raid_level {
  * @brief Health state of the RAID array.
  */
 typedef enum bf_raid_state {
-    BF_RAID_STATE_OPTIMAL     = 0, /**< All member disks online and healthy */
-    BF_RAID_STATE_DEGRADED    = 1, /**< 1 or 2 disks failed, array serving I/O via reconstruction */
-    BF_RAID_STATE_REBUILDING  = 2, /**< Replacement disk actively undergoing background rebuild */
-    BF_RAID_STATE_FAILED      = 3  /**< Failed disks exceed parity tolerance; I/O cannot proceed */
+    BF_RAID_STATE_OPTIMAL = 0,    /**< All member disks online and healthy */
+    BF_RAID_STATE_DEGRADED = 1,   /**< 1 or 2 disks failed, array serving I/O via reconstruction */
+    BF_RAID_STATE_REBUILDING = 2, /**< Replacement disk actively undergoing background rebuild */
+    BF_RAID_STATE_FAILED = 3      /**< Failed disks exceed parity tolerance; I/O cannot proceed */
 } bf_raid_state_t;
 
 /**
  * @brief Configuration parameters for creating a new RAID array.
  */
 typedef struct bf_raid_config {
-    bf_raid_level_t    level;            /**< RAID level (0, 1, 5, 6) */
-    uint32_t           chunk_size_bytes; /**< Chunk size in bytes (must be power of two >= 4096) */
-    uint32_t           num_disks;        /**< Total member disk count (>= 2 for RAID-0/1, >= 3 for RAID-5, >= 4 for RAID-6) */
+    bf_raid_level_t level;     /**< RAID level (0, 1, 5, 6) */
+    uint32_t chunk_size_bytes; /**< Chunk size in bytes (must be power of two >= 4096) */
+    uint32_t
+        num_disks; /**< Total member disk count (>= 2 for RAID-0/1, >= 3 for RAID-5, >= 4 for RAID-6) */
     bf_block_device_t *disks[BF_RAID_MAX_DISKS]; /**< Pointers to underlying member block devices */
-    bool               take_ownership;   /**< If true, destroying RAID will destroy member devices */
+    bool take_ownership; /**< If true, destroying RAID will destroy member devices */
 } bf_raid_config_t;
 
 /**
  * @brief Operational statistics and health telemetry.
  */
 typedef struct bf_raid_stats {
-    uint64_t read_ops;                  /**< Total logical read operations executed */
-    uint64_t write_ops;                 /**< Total logical write operations executed */
-    uint64_t degraded_reads;            /**< Read operations requiring on-the-fly reconstruction */
-    uint64_t degraded_writes;           /**< Write operations executed in degraded mode */
-    uint64_t reconstructed_bytes;       /**< Total bytes dynamically reconstructed during degraded I/O */
-    uint64_t scrub_parity_mismatches;   /**< Parity errors detected and corrected during scrubbing */
-    uint64_t rebuild_progress_pct;      /**< Current rebuild percentage (0 - 100) */
+    uint64_t read_ops;            /**< Total logical read operations executed */
+    uint64_t write_ops;           /**< Total logical write operations executed */
+    uint64_t degraded_reads;      /**< Read operations requiring on-the-fly reconstruction */
+    uint64_t degraded_writes;     /**< Write operations executed in degraded mode */
+    uint64_t reconstructed_bytes; /**< Total bytes dynamically reconstructed during degraded I/O */
+    uint64_t scrub_parity_mismatches; /**< Parity errors detected and corrected during scrubbing */
+    uint64_t rebuild_progress_pct;    /**< Current rebuild percentage (0 - 100) */
 } bf_raid_stats_t;
 
 /* ========================================================================== */
@@ -140,10 +141,8 @@ void bf_gf8_vec_mul_add(uint8_t *dst, const uint8_t *src, uint8_t coeff, size_t 
  * @return BF_STATUS_OK if non-singular system solved, BF_ERR_CORRUPT if singular.
  */
 BF_WARN_UNUSED
-bf_status_t bf_gf8_solve_2x2(uint8_t a11, uint8_t a12,
-                             uint8_t a21, uint8_t a22,
-                             uint8_t b1, uint8_t b2,
-                             uint8_t *x1, uint8_t *x2);
+bf_status_t bf_gf8_solve_2x2(uint8_t a11, uint8_t a12, uint8_t a21, uint8_t a22, uint8_t b1,
+                             uint8_t b2, uint8_t *x1, uint8_t *x2);
 
 /* ========================================================================== */
 /* RAID-6 Syndromic Calculation & Dual-Failure Recovery Functions             */
@@ -158,11 +157,8 @@ bf_status_t bf_gf8_solve_2x2(uint8_t a11, uint8_t a12,
  * @param p_syndrome Output buffer for P syndrome (bitwise XOR).
  * @param q_syndrome Output buffer for Q syndrome (Galois Field weighted sum).
  */
-void bf_raid6_calc_syndromes(const uint8_t *const *data_ptrs,
-                             size_t num_data,
-                             size_t block_size,
-                             uint8_t *p_syndrome,
-                             uint8_t *q_syndrome);
+void bf_raid6_calc_syndromes(const uint8_t *const *data_ptrs, size_t num_data, size_t block_size,
+                             uint8_t *p_syndrome, uint8_t *q_syndrome);
 
 /**
  * @brief Recovers two simultaneously failed disks in a RAID-6 stripe.
@@ -180,13 +176,9 @@ void bf_raid6_calc_syndromes(const uint8_t *const *data_ptrs,
  */
 BF_WARN_UNUSED
 bf_status_t bf_raid6_recover_two(const uint8_t *const *surviving_ptrs,
-                                 const size_t *surviving_indices,
-                                 size_t num_surviving,
-                                 size_t failed_idx1,
-                                 size_t failed_idx2,
-                                 size_t num_data,
-                                 size_t block_size,
-                                 uint8_t *out_recovered1,
+                                 const size_t *surviving_indices, size_t num_surviving,
+                                 size_t failed_idx1, size_t failed_idx2, size_t num_data,
+                                 size_t block_size, uint8_t *out_recovered1,
                                  uint8_t *out_recovered2);
 
 /* ========================================================================== */
@@ -202,8 +194,7 @@ bf_status_t bf_raid6_recover_two(const uint8_t *const *surviving_ptrs,
  * @return BF_STATUS_OK on success, BF_ERR_NO_MEM on allocation failure.
  */
 BF_WARN_UNUSED
-bf_status_t bf_ram_device_create(uint64_t size_bytes,
-                                 uint32_t block_size,
+bf_status_t bf_ram_device_create(uint64_t size_bytes, uint32_t block_size,
                                  bf_block_device_t **out_dev);
 
 /* ========================================================================== */
@@ -224,8 +215,7 @@ typedef struct bf_raid bf_raid_t;
  * @return BF_STATUS_OK on success, error code otherwise.
  */
 BF_WARN_UNUSED
-bf_status_t bf_raid_create(const bf_raid_config_t *cfg,
-                           bf_raid_t **out_raid,
+bf_status_t bf_raid_create(const bf_raid_config_t *cfg, bf_raid_t **out_raid,
                            bf_block_device_t **out_dev);
 
 /**
@@ -263,9 +253,7 @@ bf_status_t bf_raid_fail_disk(bf_raid_t *raid, uint32_t disk_idx);
  * @return BF_STATUS_OK on success, error code otherwise.
  */
 BF_WARN_UNUSED
-bf_status_t bf_raid_replace_disk(bf_raid_t *raid,
-                                 uint32_t disk_idx,
-                                 bf_block_device_t *new_dev);
+bf_status_t bf_raid_replace_disk(bf_raid_t *raid, uint32_t disk_idx, bf_block_device_t *new_dev);
 
 /**
  * @brief Initiates an asynchronous background rebuild onto a replaced spare drive.

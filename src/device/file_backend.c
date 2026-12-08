@@ -19,7 +19,8 @@ typedef struct bf_file_backend {
     char path[PATH_MAX];
 } bf_file_backend_t;
 
-static bf_status_t file_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf)
+static bf_status_t file_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                    void *buf)
 {
     bf_file_backend_t *backend = (bf_file_backend_t *)dev->backend_priv;
     if (backend == NULL || backend->fd < 0) {
@@ -53,7 +54,8 @@ static bf_status_t file_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32
     return BF_STATUS_OK;
 }
 
-static bf_status_t file_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+static bf_status_t file_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                     const void *buf)
 {
     bf_file_backend_t *backend = (bf_file_backend_t *)dev->backend_priv;
     if (backend == NULL || backend->fd < 0) {
@@ -147,18 +149,15 @@ static void file_destroy(bf_block_device_t *dev)
 }
 
 static const bf_block_device_ops_t s_file_ops = {
-    .read_blocks  = file_read_blocks,
+    .read_blocks = file_read_blocks,
     .write_blocks = file_write_blocks,
-    .flush        = file_flush,
-    .close        = file_close,
-    .destroy      = file_destroy,
+    .flush = file_flush,
+    .close = file_close,
+    .destroy = file_destroy,
 };
 
-bf_status_t bf_file_device_open(const char *path,
-                                uint64_t size_bytes,
-                                uint32_t block_size,
-                                uint32_t flags,
-                                bf_block_device_t **out_dev)
+bf_status_t bf_file_device_open(const char *path, uint64_t size_bytes, uint32_t block_size,
+                                uint32_t flags, bf_block_device_t **out_dev)
 {
     if (path == NULL || out_dev == NULL) {
         return BF_ERR_INVALID_ARG;

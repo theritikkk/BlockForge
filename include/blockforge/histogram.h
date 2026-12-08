@@ -71,9 +71,7 @@ uint64_t bf_histogram_percentile(const bf_histogram_t *hist, double percentile);
  * @param total_bytes Cumulative bytes transferred during the window.
  * @param out_stats Output structure receiving computed metrics.
  */
-void bf_histogram_snapshot(const bf_histogram_t *hist,
-                           uint64_t elapsed_ns,
-                           uint64_t total_bytes,
+void bf_histogram_snapshot(const bf_histogram_t *hist, uint64_t elapsed_ns, uint64_t total_bytes,
                            bf_latency_stats_t *out_stats);
 
 /**

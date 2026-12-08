@@ -265,7 +265,9 @@ static void test_embedded_http_server(void)
 
     if (connect(client_fd, (struct sockaddr *)&sin, sizeof(sin)) != 0) {
         if (errno == EPERM || errno == EACCES) {
-            printf("    [NOTE] Loopback network connect restricted by sandbox (errno=%d); skipping live HTTP socket test\n", errno);
+            printf("    [NOTE] Loopback network connect restricted by sandbox (errno=%d); skipping "
+                   "live HTTP socket test\n",
+                   errno);
             (void)close(client_fd);
             bf_metrics_server_stop(server);
             bf_metrics_registry_destroy(reg);

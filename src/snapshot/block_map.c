@@ -111,7 +111,8 @@ bf_status_t bf_block_map_set(bf_block_map_t *map, uint64_t lba, uint64_t phys_bl
 
     if (map->l1_table[l1_idx][l2_idx] == BF_BLOCK_UNMAPPED && phys_block != BF_BLOCK_UNMAPPED) {
         map->mapped_count++;
-    } else if (map->l1_table[l1_idx][l2_idx] != BF_BLOCK_UNMAPPED && phys_block == BF_BLOCK_UNMAPPED) {
+    } else if (map->l1_table[l1_idx][l2_idx] != BF_BLOCK_UNMAPPED &&
+               phys_block == BF_BLOCK_UNMAPPED) {
         if (map->mapped_count > 0) {
             map->mapped_count--;
         }

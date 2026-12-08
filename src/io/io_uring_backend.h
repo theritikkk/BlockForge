@@ -34,7 +34,8 @@ bf_async_sqe_t *bf_io_uring_get_sqe(bf_io_uring_engine_t *engine);
  * @brief Submits all queued SQEs to the Linux kernel.
  */
 BF_WARN_UNUSED
-bf_status_t bf_io_uring_submit(bf_io_uring_engine_t *engine, uint32_t wait_nr, uint32_t *out_submitted);
+bf_status_t bf_io_uring_submit(bf_io_uring_engine_t *engine, uint32_t wait_nr,
+                               uint32_t *out_submitted);
 
 /**
  * @brief Peeks the next CQE without blocking.
@@ -52,8 +53,7 @@ bf_status_t bf_io_uring_wait_cqe(bf_io_uring_engine_t *engine, bf_async_cqe_t *o
  * @brief Blocks until a CQE is available or timeout expires.
  */
 BF_WARN_UNUSED
-bf_status_t bf_io_uring_wait_cqe_timeout(bf_io_uring_engine_t *engine,
-                                         bf_async_cqe_t *out_cqe,
+bf_status_t bf_io_uring_wait_cqe_timeout(bf_io_uring_engine_t *engine, bf_async_cqe_t *out_cqe,
                                          uint32_t timeout_ms);
 
 /**

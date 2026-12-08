@@ -18,27 +18,28 @@ extern "C" {
  * @brief Detailed operating system resource and hardware performance report.
  */
 typedef struct bf_perf_report {
-    uint64_t elapsed_ns;                  /**< Total real wall-clock elapsed time in nanoseconds */
-    uint64_t user_time_ns;                /**< User CPU time in nanoseconds */
-    uint64_t system_time_ns;              /**< Kernel / System CPU time in nanoseconds */
-    double   cpu_utilization_pct;         /**< Combined CPU utilization percentage (0.0% to 100.0% * cores) */
-    uint64_t voluntary_context_switches;   /**< Involuntary context switches (timeslice exhaustion) */
-    uint64_t involuntary_context_switches; /**< Voluntary context switches (I/O sleep, mutex wait) */
-    uint64_t minor_page_faults;           /**< Soft page faults resolved from page cache */
-    uint64_t major_page_faults;           /**< Hard page faults requiring disk I/O */
-    uint64_t max_rss_kb;                  /**< Peak Resident Set Size in Kilobytes */
+    uint64_t elapsed_ns;        /**< Total real wall-clock elapsed time in nanoseconds */
+    uint64_t user_time_ns;      /**< User CPU time in nanoseconds */
+    uint64_t system_time_ns;    /**< Kernel / System CPU time in nanoseconds */
+    double cpu_utilization_pct; /**< Combined CPU utilization percentage (0.0% to 100.0% * cores) */
+    uint64_t voluntary_context_switches; /**< Involuntary context switches (timeslice exhaustion) */
+    uint64_t
+        involuntary_context_switches; /**< Voluntary context switches (I/O sleep, mutex wait) */
+    uint64_t minor_page_faults;       /**< Soft page faults resolved from page cache */
+    uint64_t major_page_faults;       /**< Hard page faults requiring disk I/O */
+    uint64_t max_rss_kb;              /**< Peak Resident Set Size in Kilobytes */
 
     /* Hardware PMU counters (Linux perf_event_open) */
-    bool     has_hardware_counters;       /**< true if Linux PMU counters were active */
-    uint64_t cpu_cycles;                  /**< Hardware CPU cycles */
-    uint64_t instructions;                /**< Instructions retired */
-    double   ipc;                         /**< Instructions Per Cycle */
-    uint64_t cache_references;            /**< Cache references */
-    uint64_t cache_misses;                /**< Cache misses */
-    double   cache_miss_pct;              /**< Cache miss rate % */
-    uint64_t branch_instructions;         /**< Branch instructions executed */
-    uint64_t branch_misses;               /**< Branch mispredictions */
-    double   branch_miss_pct;             /**< Branch misprediction rate % */
+    bool has_hardware_counters;   /**< true if Linux PMU counters were active */
+    uint64_t cpu_cycles;          /**< Hardware CPU cycles */
+    uint64_t instructions;        /**< Instructions retired */
+    double ipc;                   /**< Instructions Per Cycle */
+    uint64_t cache_references;    /**< Cache references */
+    uint64_t cache_misses;        /**< Cache misses */
+    double cache_miss_pct;        /**< Cache miss rate % */
+    uint64_t branch_instructions; /**< Branch instructions executed */
+    uint64_t branch_misses;       /**< Branch mispredictions */
+    double branch_miss_pct;       /**< Branch misprediction rate % */
 } bf_perf_report_t;
 
 typedef struct bf_perf_profiler bf_perf_profiler_t;

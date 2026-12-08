@@ -35,8 +35,8 @@
 
 typedef struct bf_mock_stream_reader {
     bf_nvme_of_pkt_queue_t *q;
-    bf_nvme_of_packet_t    *curr_pkt;
-    uint32_t                curr_offset;
+    bf_nvme_of_packet_t *curr_pkt;
+    uint32_t curr_offset;
 } bf_mock_stream_reader_t;
 
 static void mock_reader_init(bf_mock_stream_reader_t *reader, bf_nvme_of_pkt_queue_t *q)
@@ -139,7 +139,8 @@ static bf_status_t mock_queue_push(bf_nvme_of_pkt_queue_t *q, const void *data, 
     return BF_STATUS_OK;
 }
 
-static bf_status_t mock_stream_read(bf_mock_stream_reader_t *reader, void *out_buf, size_t total_len)
+static bf_status_t mock_stream_read(bf_mock_stream_reader_t *reader, void *out_buf,
+                                    size_t total_len)
 {
     uint8_t *dst = (uint8_t *)out_buf;
     size_t remaining = total_len;
@@ -193,7 +194,8 @@ bf_status_t bf_nvme_of_mock_channel_create(bf_nvme_of_mock_channel_t **out_chan)
         return BF_ERR_INVALID_ARG;
     }
 
-    bf_nvme_of_mock_channel_t *chan = (bf_nvme_of_mock_channel_t *)malloc(sizeof(bf_nvme_of_mock_channel_t));
+    bf_nvme_of_mock_channel_t *chan =
+        (bf_nvme_of_mock_channel_t *)malloc(sizeof(bf_nvme_of_mock_channel_t));
     if (chan == NULL) {
         return BF_ERR_NO_MEM;
     }
@@ -269,9 +271,9 @@ static bf_status_t sock_recv_all(int fd, void *buf, size_t len)
 /* ========================================================================== */
 
 typedef struct bf_transport_conn {
-    int                      sock_fd;
+    int sock_fd;
     bf_mock_stream_reader_t *mock_rx;
-    bf_nvme_of_pkt_queue_t  *mock_tx;
+    bf_nvme_of_pkt_queue_t *mock_tx;
 } bf_transport_conn_t;
 
 static bf_status_t transport_send(const bf_transport_conn_t *conn, const void *buf, size_t len)
@@ -301,10 +303,10 @@ static bf_status_t transport_recv(const bf_transport_conn_t *conn, void *buf, si
 /* ========================================================================== */
 
 typedef struct bf_target_session {
-    bf_transport_conn_t       conn;
-    bf_nvme_emu_ctrl_t       *ctrl;
-    pthread_t                 thread;
-    atomic_bool               active;
+    bf_transport_conn_t conn;
+    bf_nvme_emu_ctrl_t *ctrl;
+    pthread_t thread;
+    atomic_bool active;
     struct bf_nvme_of_target *target;
 } bf_target_session_t;
 
@@ -362,8 +364,8 @@ static void *target_session_worker(void *arg)
 
             /* In-capsule payload check */
             uint32_t payload_len = (hdr.plen > sizeof(bf_nvme_of_capsule_cmd_pdu_t))
-                                     ? (hdr.plen - (uint32_t)sizeof(bf_nvme_of_capsule_cmd_pdu_t))
-                                     : 0;
+                                       ? (hdr.plen - (uint32_t)sizeof(bf_nvme_of_capsule_cmd_pdu_t))
+                                       : 0;
             uint8_t *payload_buf = NULL;
             if (payload_len > 0) {
                 payload_buf = (uint8_t *)malloc(payload_len);
@@ -428,7 +430,8 @@ static void *target_session_worker(void *arg)
                     bf_nvme_of_c2h_data_pdu_t c2h;
                     memset(&c2h, 0, sizeof(c2h));
                     c2h.hdr.pdu_type = BF_NVME_OF_PDU_TYPE_C2H_DATA;
-                    c2h.hdr.flags = (uint8_t)(BF_NVME_OF_HDR_FLAG_LAST | BF_NVME_OF_HDR_FLAG_SUCCESS);
+                    c2h.hdr.flags =
+                        (uint8_t)(BF_NVME_OF_HDR_FLAG_LAST | BF_NVME_OF_HDR_FLAG_SUCCESS);
                     c2h.hdr.hlen = sizeof(bf_nvme_of_c2h_data_pdu_t);
                     c2h.hdr.pdo = sizeof(bf_nvme_of_c2h_data_pdu_t);
                     c2h.hdr.plen = (uint32_t)(sizeof(bf_nvme_of_c2h_data_pdu_t) + read_bytes);
@@ -492,12 +495,13 @@ static void *target_session_worker(void *arg)
         } else {
             /* Discard unhandled PDU payload if any */
             uint32_t discard_len = (hdr.plen > sizeof(bf_nvme_of_pdu_hdr_t))
-                                     ? (hdr.plen - (uint32_t)sizeof(bf_nvme_of_pdu_hdr_t))
-                                     : 0;
+                                       ? (hdr.plen - (uint32_t)sizeof(bf_nvme_of_pdu_hdr_t))
+                                       : 0;
             if (discard_len > 0) {
                 uint8_t discard_buf[128];
                 while (discard_len > 0) {
-                    size_t chunk = (discard_len < sizeof(discard_buf)) ? discard_len : sizeof(discard_buf);
+                    size_t chunk =
+                        (discard_len < sizeof(discard_buf)) ? discard_len : sizeof(discard_buf);
                     st = transport_recv(conn, discard_buf, chunk);
                     if (st != BF_STATUS_OK) {
                         break;
@@ -517,24 +521,24 @@ static void *target_session_worker(void *arg)
 /* ========================================================================== */
 
 struct bf_nvme_of_target {
-    pthread_mutex_t     lock;
-    atomic_bool         running;
-    char                listen_addr[64];
-    uint16_t            port;
-    atomic_int          listen_fd;
+    pthread_mutex_t lock;
+    atomic_bool running;
+    char listen_addr[64];
+    uint16_t port;
+    atomic_int listen_fd;
     bf_nvme_emu_ctrl_t *ctrl;
-    bool                owns_ctrl;
+    bool owns_ctrl;
 
     /* Mock Sessions */
     bf_target_session_t mock_sessions[BF_NVME_OF_MAX_MOCK_CLIENTS];
     bf_mock_stream_reader_t mock_readers[BF_NVME_OF_MAX_MOCK_CLIENTS];
-    size_t              mock_count;
+    size_t mock_count;
 
     /* TCP Listener */
-    pthread_t           listener_thread;
-    atomic_bool         listener_active;
+    pthread_t listener_thread;
+    atomic_bool listener_active;
     bf_target_session_t tcp_sessions[BF_NVME_OF_MAX_TCP_CLIENTS];
-    size_t              tcp_count;
+    size_t tcp_count;
 };
 
 static void *target_listener_worker(void *arg)
@@ -589,8 +593,7 @@ static void *target_listener_worker(void *arg)
     return NULL;
 }
 
-bf_status_t bf_nvme_of_target_create(bf_nvme_of_target_t **out_target,
-                                     const char *listen_addr,
+bf_status_t bf_nvme_of_target_create(bf_nvme_of_target_t **out_target, const char *listen_addr,
                                      uint16_t port)
 {
     if (out_target == NULL) {
@@ -623,8 +626,7 @@ bf_status_t bf_nvme_of_target_create(bf_nvme_of_target_t **out_target,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_of_target_bind_ctrl(bf_nvme_of_target_t *target,
-                                        bf_nvme_emu_ctrl_t *ctrl)
+bf_status_t bf_nvme_of_target_bind_ctrl(bf_nvme_of_target_t *target, bf_nvme_emu_ctrl_t *ctrl)
 {
     if (target == NULL || ctrl == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -690,7 +692,8 @@ bf_status_t bf_nvme_of_target_start(bf_nvme_of_target_t *target)
     /* Start any already attached mock sessions */
     for (size_t i = 0; i < target->mock_count; i++) {
         if (atomic_load(&target->mock_sessions[i].active)) {
-            pthread_create(&target->mock_sessions[i].thread, NULL, target_session_worker, &target->mock_sessions[i]);
+            pthread_create(&target->mock_sessions[i].thread, NULL, target_session_worker,
+                           &target->mock_sessions[i]);
         }
     }
 
@@ -743,7 +746,8 @@ bf_status_t bf_nvme_of_target_stop(bf_nvme_of_target_t *target)
     /* Stop mock sessions */
     for (size_t i = 0; i < target->mock_count; i++) {
         atomic_store(&target->mock_sessions[i].active, false);
-        if (target->mock_sessions[i].conn.mock_rx != NULL && target->mock_sessions[i].conn.mock_rx->q != NULL) {
+        if (target->mock_sessions[i].conn.mock_rx != NULL &&
+            target->mock_sessions[i].conn.mock_rx->q != NULL) {
             mock_queue_close(target->mock_sessions[i].conn.mock_rx->q);
         }
     }
@@ -798,13 +802,13 @@ void bf_nvme_of_target_destroy(bf_nvme_of_target_t *target)
 /* ========================================================================== */
 
 struct bf_nvme_of_initiator {
-    pthread_mutex_t            lock;
-    int                        sock_fd;
+    pthread_mutex_t lock;
+    int sock_fd;
     bf_nvme_of_mock_channel_t *mock_chan;
-    bf_mock_stream_reader_t    mock_reader;
-    bool                       connected;
-    uint16_t                   cmd_counter;
-    bf_nvme_of_stats_t         stats;
+    bf_mock_stream_reader_t mock_reader;
+    bool connected;
+    uint16_t cmd_counter;
+    bf_nvme_of_stats_t stats;
 };
 
 static uint64_t get_time_ns(void)
@@ -848,7 +852,8 @@ static bf_status_t initiator_perform_handshake(bf_nvme_of_initiator_t *init)
         return st;
     }
 
-    if (icresp.hdr.pdu_type != BF_NVME_OF_PDU_TYPE_IC_RESP || icresp.pfv != BF_NVME_OF_PFV_CURRENT) {
+    if (icresp.hdr.pdu_type != BF_NVME_OF_PDU_TYPE_IC_RESP ||
+        icresp.pfv != BF_NVME_OF_PFV_CURRENT) {
         return BF_ERR_CORRUPT;
     }
 
@@ -856,8 +861,7 @@ static bf_status_t initiator_perform_handshake(bf_nvme_of_initiator_t *init)
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_of_initiator_connect_tcp(bf_nvme_of_initiator_t **out_init,
-                                             const char *host,
+bf_status_t bf_nvme_of_initiator_connect_tcp(bf_nvme_of_initiator_t **out_init, const char *host,
                                              uint16_t port)
 {
     if (out_init == NULL || host == NULL) {
@@ -886,7 +890,8 @@ bf_status_t bf_nvme_of_initiator_connect_tcp(bf_nvme_of_initiator_t **out_init,
         return BF_ERR_IO;
     }
 
-    bf_nvme_of_initiator_t *init = (bf_nvme_of_initiator_t *)calloc(1, sizeof(bf_nvme_of_initiator_t));
+    bf_nvme_of_initiator_t *init =
+        (bf_nvme_of_initiator_t *)calloc(1, sizeof(bf_nvme_of_initiator_t));
     if (init == NULL) {
         close(fd);
         return BF_ERR_NO_MEM;
@@ -915,7 +920,8 @@ bf_status_t bf_nvme_of_initiator_connect_mock(bf_nvme_of_initiator_t **out_init,
         return BF_ERR_INVALID_ARG;
     }
 
-    bf_nvme_of_initiator_t *init = (bf_nvme_of_initiator_t *)calloc(1, sizeof(bf_nvme_of_initiator_t));
+    bf_nvme_of_initiator_t *init =
+        (bf_nvme_of_initiator_t *)calloc(1, sizeof(bf_nvme_of_initiator_t));
     if (init == NULL) {
         return BF_ERR_NO_MEM;
     }
@@ -937,12 +943,9 @@ bf_status_t bf_nvme_of_initiator_connect_mock(bf_nvme_of_initiator_t **out_init,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_of_initiator_submit_cmd(bf_nvme_of_initiator_t *init,
-                                            const bf_nvme_sqe_t *sqe,
-                                            const void *in_capsule_data,
-                                            size_t in_capsule_len,
-                                            bf_nvme_cqe_t *out_cqe,
-                                            void *out_data,
+bf_status_t bf_nvme_of_initiator_submit_cmd(bf_nvme_of_initiator_t *init, const bf_nvme_sqe_t *sqe,
+                                            const void *in_capsule_data, size_t in_capsule_len,
+                                            bf_nvme_cqe_t *out_cqe, void *out_data,
                                             size_t *out_data_len)
 {
     if (init == NULL || sqe == NULL || out_cqe == NULL) {
@@ -1025,7 +1028,8 @@ bf_status_t bf_nvme_of_initiator_submit_cmd(bf_nvme_of_initiator_t *init,
                 uint8_t discard_buf[256];
                 uint32_t rem_payload = payload_bytes;
                 while (rem_payload > 0) {
-                    size_t c = (rem_payload < sizeof(discard_buf)) ? rem_payload : sizeof(discard_buf);
+                    size_t c =
+                        (rem_payload < sizeof(discard_buf)) ? rem_payload : sizeof(discard_buf);
                     transport_recv(&conn, discard_buf, c);
                     rem_payload -= (uint32_t)c;
                 }
@@ -1070,11 +1074,8 @@ bf_status_t bf_nvme_of_initiator_submit_cmd(bf_nvme_of_initiator_t *init,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_of_initiator_write_blocks(bf_nvme_of_initiator_t *init,
-                                              uint32_t nsid,
-                                              uint64_t slba,
-                                              uint32_t num_blocks,
-                                              const void *buf)
+bf_status_t bf_nvme_of_initiator_write_blocks(bf_nvme_of_initiator_t *init, uint32_t nsid,
+                                              uint64_t slba, uint32_t num_blocks, const void *buf)
 {
     if (init == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -1099,7 +1100,8 @@ bf_status_t bf_nvme_of_initiator_write_blocks(bf_nvme_of_initiator_t *init,
 
     bf_nvme_cqe_t cqe;
     memset(&cqe, 0, sizeof(cqe));
-    bf_status_t st = bf_nvme_of_initiator_submit_cmd(init, &sqe, buf, payload_len, &cqe, NULL, NULL);
+    bf_status_t st =
+        bf_nvme_of_initiator_submit_cmd(init, &sqe, buf, payload_len, &cqe, NULL, NULL);
     if (st != BF_STATUS_OK) {
         return st;
     }
@@ -1111,11 +1113,8 @@ bf_status_t bf_nvme_of_initiator_write_blocks(bf_nvme_of_initiator_t *init,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_of_initiator_read_blocks(bf_nvme_of_initiator_t *init,
-                                             uint32_t nsid,
-                                             uint64_t slba,
-                                             uint32_t num_blocks,
-                                             void *buf)
+bf_status_t bf_nvme_of_initiator_read_blocks(bf_nvme_of_initiator_t *init, uint32_t nsid,
+                                             uint64_t slba, uint32_t num_blocks, void *buf)
 {
     if (init == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;

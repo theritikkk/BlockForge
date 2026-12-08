@@ -20,8 +20,8 @@ typedef struct bf_metrics_server bf_metrics_server_t;
  * @brief Configuration for embedded metrics server.
  */
 typedef struct bf_metrics_server_config {
-    uint16_t port;                   /**< Port to listen on (0 for OS ephemeral assignment) */
-    const char *bind_addr;           /**< Bind address (e.g. "127.0.0.1", NULL defaults to 127.0.0.1) */
+    uint16_t port;         /**< Port to listen on (0 for OS ephemeral assignment) */
+    const char *bind_addr; /**< Bind address (e.g. "127.0.0.1", NULL defaults to 127.0.0.1) */
     bf_metrics_registry_t *registry; /**< Registry to scrape (NULL uses global registry) */
 } bf_metrics_server_config_t;
 

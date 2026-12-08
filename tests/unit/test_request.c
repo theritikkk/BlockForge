@@ -42,7 +42,8 @@ static void test_request_primitives(void)
 
     /* Invalid arguments */
     ASSERT_EQ(bf_request_init(NULL, BF_OP_READ, 0, 1, dummy_buf, NULL, NULL), BF_ERR_INVALID_ARG);
-    ASSERT_EQ(bf_request_init(&req, (bf_op_type_t)99, 0, 1, dummy_buf, NULL, NULL), BF_ERR_INVALID_ARG);
+    ASSERT_EQ(bf_request_init(&req, (bf_op_type_t)99, 0, 1, dummy_buf, NULL, NULL),
+              BF_ERR_INVALID_ARG);
     ASSERT_EQ(bf_request_init(&req, BF_OP_READ, 0, 1, NULL, NULL, NULL), BF_ERR_INVALID_ARG);
     ASSERT_EQ(bf_request_init(&req, BF_OP_READ, 0, 0, dummy_buf, NULL, NULL), BF_ERR_INVALID_ARG);
 
@@ -161,11 +162,8 @@ static void test_engine_end_to_end(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_ENGINE_IMG,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_ENGINE_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_engine_t *engine = NULL;
     ASSERT_OK(bf_engine_create(dev, 16U, &engine));
@@ -179,7 +177,7 @@ static void test_engine_end_to_end(void)
     memset(wbuf, 0x5A, block_size * 2U);
     memset(rbuf, 0, block_size * 2U);
 
-    cb_context_t cb_ctx = { .call_count = 0, .last_req_id = 0 };
+    cb_context_t cb_ctx = {.call_count = 0, .last_req_id = 0};
 
     /* 1. Submit write request */
     bf_request_t w_req;
@@ -240,7 +238,8 @@ static void test_engine_cancellation(void)
     cleanup_engine_file();
 
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_ENGINE_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_ENGINE_IMG, 64ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_engine_t *engine = NULL;
     ASSERT_OK(bf_engine_create(dev, 8U, &engine));

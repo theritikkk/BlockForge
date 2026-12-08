@@ -20,8 +20,8 @@ extern "C" {
 #endif
 
 #define BF_SHUTDOWN_PRIO_HIGH   100
-#define BF_SHUTDOWN_PRIO_NORMAL  50
-#define BF_SHUTDOWN_PRIO_LOW     10
+#define BF_SHUTDOWN_PRIO_NORMAL 50
+#define BF_SHUTDOWN_PRIO_LOW    10
 
 typedef void (*bf_shutdown_cb_t)(void *user_data);
 

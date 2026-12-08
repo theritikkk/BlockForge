@@ -9,9 +9,9 @@
 
 typedef struct bf_clock_context {
     bf_page_t **ring;
-    uint32_t    capacity;
-    uint32_t    hand;
-    uint32_t    count;
+    uint32_t capacity;
+    uint32_t hand;
+    uint32_t count;
 } bf_clock_context_t;
 
 static void clock_insert(bf_eviction_policy_t *p, bf_page_t *page)
@@ -113,12 +113,12 @@ static void clock_destroy(bf_eviction_policy_t *p)
 }
 
 static const bf_eviction_ops_t s_clock_ops = {
-    .name          = "Clock",
-    .insert        = clock_insert,
-    .touch         = clock_touch,
-    .remove        = clock_remove,
+    .name = "Clock",
+    .insert = clock_insert,
+    .touch = clock_touch,
+    .remove = clock_remove,
     .select_victim = clock_select_victim,
-    .destroy       = clock_destroy,
+    .destroy = clock_destroy,
 };
 
 bf_status_t bf_evict_clock_create(uint32_t capacity, bf_eviction_policy_t **out_policy)
@@ -141,8 +141,8 @@ bf_status_t bf_evict_clock_create(uint32_t capacity, bf_eviction_policy_t **out_
     }
 
     clock->capacity = capacity;
-    clock->hand     = 0U;
-    clock->count    = 0U;
+    clock->hand = 0U;
+    clock->count = 0U;
 
     bf_eviction_policy_t *p = (bf_eviction_policy_t *)calloc(1U, sizeof(bf_eviction_policy_t));
     if (p == NULL) {
@@ -151,7 +151,7 @@ bf_status_t bf_evict_clock_create(uint32_t capacity, bf_eviction_policy_t **out_
         return BF_ERR_NO_MEM;
     }
 
-    p->ops  = &s_clock_ops;
+    p->ops = &s_clock_ops;
     p->priv = clock;
 
     *out_policy = p;

@@ -31,14 +31,14 @@ typedef enum bf_async_backend {
 } bf_async_backend_t;
 
 typedef enum bf_async_op {
-    BF_ASYNC_OP_NOP = 0,             /**< No-operation */
-    BF_ASYNC_OP_READ = 1,            /**< Direct/vectored read */
-    BF_ASYNC_OP_WRITE = 2,           /**< Direct/vectored write */
-    BF_ASYNC_OP_FSYNC = 3            /**< File sync to media */
+    BF_ASYNC_OP_NOP = 0,   /**< No-operation */
+    BF_ASYNC_OP_READ = 1,  /**< Direct/vectored read */
+    BF_ASYNC_OP_WRITE = 2, /**< Direct/vectored write */
+    BF_ASYNC_OP_FSYNC = 3  /**< File sync to media */
 } bf_async_op_t;
 
-#define BF_ASYNC_F_SQPOLL (1U << 0)   /**< Request kernel polling thread (io_uring) */
-#define BF_ASYNC_F_IOPOLL (1U << 1)   /**< Request polling for block driver completions */
+#define BF_ASYNC_F_SQPOLL (1U << 0) /**< Request kernel polling thread (io_uring) */
+#define BF_ASYNC_F_IOPOLL (1U << 1) /**< Request polling for block driver completions */
 
 /* ========================================================================== */
 /* SQE & CQE Data Structures                                                  */
@@ -48,34 +48,34 @@ typedef enum bf_async_op {
  * @brief Submission Queue Entry (SQE).
  */
 typedef struct bf_async_sqe {
-    uint8_t opcode;                   /**< bf_async_op_t opcode */
-    uint8_t flags;                    /**< Submission flags */
-    int16_t ioprio;                   /**< I/O priority */
-    int32_t fd;                       /**< Target file descriptor */
-    uint64_t offset;                  /**< File offset in bytes */
-    void *buf;                        /**< Data payload buffer */
-    uint32_t len;                     /**< Transfer length in bytes */
-    uint32_t op_flags;                /**< Operation-specific flags (e.g. sync flags) */
-    uint64_t user_data;               /**< Application cookie returned in CQE */
+    uint8_t opcode;     /**< bf_async_op_t opcode */
+    uint8_t flags;      /**< Submission flags */
+    int16_t ioprio;     /**< I/O priority */
+    int32_t fd;         /**< Target file descriptor */
+    uint64_t offset;    /**< File offset in bytes */
+    void *buf;          /**< Data payload buffer */
+    uint32_t len;       /**< Transfer length in bytes */
+    uint32_t op_flags;  /**< Operation-specific flags (e.g. sync flags) */
+    uint64_t user_data; /**< Application cookie returned in CQE */
 } bf_async_sqe_t;
 
 /**
  * @brief Completion Queue Entry (CQE).
  */
 typedef struct bf_async_cqe {
-    uint64_t user_data;               /**< Identifier matched from SQE user_data */
-    int32_t res;                      /**< Bytes transferred (>= 0) or negative error code (< 0) */
-    uint32_t flags;                   /**< Completion status flags */
+    uint64_t user_data; /**< Identifier matched from SQE user_data */
+    int32_t res;        /**< Bytes transferred (>= 0) or negative error code (< 0) */
+    uint32_t flags;     /**< Completion status flags */
 } bf_async_cqe_t;
 
 /**
  * @brief Engine configuration parameters.
  */
 typedef struct bf_async_config {
-    uint32_t entries;                 /**< Ring depth (must be power of two, >= 2) */
-    bf_async_backend_t backend;       /**< Requested backend type */
-    uint32_t num_workers;             /**< Thread pool workers (if threadpool backend used) */
-    uint32_t flags;                   /**< BF_ASYNC_F_* configuration flags */
+    uint32_t entries;           /**< Ring depth (must be power of two, >= 2) */
+    bf_async_backend_t backend; /**< Requested backend type */
+    uint32_t num_workers;       /**< Thread pool workers (if threadpool backend used) */
+    uint32_t flags;             /**< BF_ASYNC_F_* configuration flags */
 } bf_async_config_t;
 
 typedef struct bf_async bf_async_t;
@@ -103,22 +103,14 @@ bf_async_sqe_t *bf_async_get_sqe(bf_async_t *async);
 /**
  * @brief Prepares a read operation in an allocated SQE.
  */
-void bf_async_prep_read(bf_async_sqe_t *sqe,
-                        int fd,
-                        void *buf,
-                        uint32_t len,
-                        uint64_t offset,
+void bf_async_prep_read(bf_async_sqe_t *sqe, int fd, void *buf, uint32_t len, uint64_t offset,
                         uint64_t user_data);
 
 /**
  * @brief Prepares a write operation in an allocated SQE.
  */
-void bf_async_prep_write(bf_async_sqe_t *sqe,
-                         int fd,
-                         const void *buf,
-                         uint32_t len,
-                         uint64_t offset,
-                         uint64_t user_data);
+void bf_async_prep_write(bf_async_sqe_t *sqe, int fd, const void *buf, uint32_t len,
+                         uint64_t offset, uint64_t user_data);
 
 /**
  * @brief Prepares an fsync operation in an allocated SQE.
@@ -184,7 +176,8 @@ bf_status_t bf_async_wait_cqe(bf_async_t *async, bf_async_cqe_t *out_cqe);
  * @return BF_STATUS_OK on success, BF_ERR_TIMEOUT on timeout, or error status code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_async_wait_cqe_timeout(bf_async_t *async, bf_async_cqe_t *out_cqe, uint32_t timeout_ms);
+bf_status_t bf_async_wait_cqe_timeout(bf_async_t *async, bf_async_cqe_t *out_cqe,
+                                      uint32_t timeout_ms);
 
 /**
  * @brief Marks the current CQE as consumed, advancing the completion ring head.

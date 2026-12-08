@@ -60,12 +60,12 @@ extern "C" {
 #define IOSQE_ASYNC_BIT         4
 #define IOSQE_BUFFER_SELECT_BIT 5
 
-#define IOSQE_FIXED_FILE        (1U << IOSQE_FIXED_FILE_BIT)
-#define IOSQE_IO_DRAIN          (1U << IOSQE_IO_DRAIN_BIT)
-#define IOSQE_IO_LINK           (1U << IOSQE_IO_LINK_BIT)
-#define IOSQE_IO_HARDLINK       (1U << IOSQE_IO_HARDLINK_BIT)
-#define IOSQE_ASYNC             (1U << IOSQE_ASYNC_BIT)
-#define IOSQE_BUFFER_SELECT     (1U << IOSQE_BUFFER_SELECT_BIT)
+#define IOSQE_FIXED_FILE    (1U << IOSQE_FIXED_FILE_BIT)
+#define IOSQE_IO_DRAIN      (1U << IOSQE_IO_DRAIN_BIT)
+#define IOSQE_IO_LINK       (1U << IOSQE_IO_LINK_BIT)
+#define IOSQE_IO_HARDLINK   (1U << IOSQE_IO_HARDLINK_BIT)
+#define IOSQE_ASYNC         (1U << IOSQE_ASYNC_BIT)
+#define IOSQE_BUFFER_SELECT (1U << IOSQE_BUFFER_SELECT_BIT)
 
 enum bf_io_uring_op {
     IORING_OP_NOP = 0,
@@ -99,16 +99,16 @@ enum bf_io_uring_op {
 /* Setup & Enter Flags                                                        */
 /* ========================================================================== */
 
-#define IORING_SETUP_IOPOLL     (1U << 0)
-#define IORING_SETUP_SQPOLL     (1U << 1)
-#define IORING_SETUP_SQ_AFF     (1U << 2)
-#define IORING_SETUP_CQSIZE     (1U << 3)
-#define IORING_SETUP_CLAMP      (1U << 4)
-#define IORING_SETUP_ATTACH_WQ  (1U << 5)
+#define IORING_SETUP_IOPOLL    (1U << 0)
+#define IORING_SETUP_SQPOLL    (1U << 1)
+#define IORING_SETUP_SQ_AFF    (1U << 2)
+#define IORING_SETUP_CQSIZE    (1U << 3)
+#define IORING_SETUP_CLAMP     (1U << 4)
+#define IORING_SETUP_ATTACH_WQ (1U << 5)
 
-#define IORING_ENTER_GETEVENTS  (1U << 0)
-#define IORING_ENTER_SQ_WAKEUP  (1U << 1)
-#define IORING_ENTER_SQ_WAIT    (1U << 2)
+#define IORING_ENTER_GETEVENTS (1U << 0)
+#define IORING_ENTER_SQ_WAKEUP (1U << 1)
+#define IORING_ENTER_SQ_WAIT   (1U << 2)
 
 #define IORING_FEAT_SINGLE_MMAP     (1U << 0)
 #define IORING_FEAT_NODROP          (1U << 1)
@@ -117,10 +117,10 @@ enum bf_io_uring_op {
 #define IORING_FEAT_CUR_PERSONALITY (1U << 4)
 #define IORING_FEAT_FAST_POLL       (1U << 5)
 
-#define IORING_CQE_F_BUFFER         (1U << 0)
-#define IORING_CQE_F_MORE           (1U << 1)
+#define IORING_CQE_F_BUFFER (1U << 0)
+#define IORING_CQE_F_MORE   (1U << 1)
 
-#define IORING_FSYNC_DATASYNC       (1U << 0)
+#define IORING_FSYNC_DATASYNC (1U << 0)
 
 /* ========================================================================== */
 /* io_uring Ring Data Structures                                              */
@@ -131,10 +131,10 @@ enum bf_io_uring_op {
  * Exactly 64 bytes layout matching Linux kernel UAPI.
  */
 struct io_uring_sqe {
-    uint8_t  opcode;
-    uint8_t  flags;
+    uint8_t opcode;
+    uint8_t flags;
     uint16_t ioprio;
-    int32_t  fd;
+    int32_t fd;
     union {
         uint64_t off;
         uint64_t addr2;
@@ -159,7 +159,7 @@ struct io_uring_sqe {
         uint16_t buf_group;
     };
     uint16_t personality;
-    int32_t  splice_fd_in;
+    int32_t splice_fd_in;
     uint64_t __pad2[2];
 };
 
@@ -171,7 +171,7 @@ _Static_assert(sizeof(struct io_uring_sqe) == 64, "struct io_uring_sqe must be e
  */
 struct io_uring_cqe {
     uint64_t user_data;
-    int32_t  res;
+    int32_t res;
     uint32_t flags;
 };
 

@@ -16,9 +16,7 @@
 /* 1. struct bio & bio_vec Operations                                         */
 /* ========================================================================== */
 
-bf_status_t bf_bio_create(uint64_t sector,
-                          uint32_t opf,
-                          uint16_t max_vecs,
+bf_status_t bf_bio_create(uint64_t sector, uint32_t opf, uint16_t max_vecs,
                           bf_kernel_bio_t **out_bio)
 {
     if (out_bio == NULL || max_vecs == 0U) {
@@ -48,10 +46,7 @@ bf_status_t bf_bio_create(uint64_t sector,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_bio_add_page(bf_kernel_bio_t *bio,
-                            void *page_addr,
-                            uint32_t len,
-                            uint32_t offset)
+bf_status_t bf_bio_add_page(bf_kernel_bio_t *bio, void *page_addr, uint32_t len, uint32_t offset)
 {
     if (bio == NULL || page_addr == NULL || len == 0U) {
         return BF_ERR_INVALID_ARG;
@@ -72,9 +67,7 @@ bf_status_t bf_bio_add_page(bf_kernel_bio_t *bio,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_bio_split(bf_kernel_bio_t *bio,
-                         uint32_t split_bytes,
-                         bf_kernel_bio_t **out_split)
+bf_status_t bf_bio_split(bf_kernel_bio_t *bio, uint32_t split_bytes, bf_kernel_bio_t **out_split)
 {
     if (bio == NULL || out_split == NULL || split_bytes == 0U || split_bytes >= bio->bi_size) {
         return BF_ERR_INVALID_ARG;
@@ -176,40 +169,38 @@ void bf_bio_destroy(bf_kernel_bio_t *bio)
 /* ========================================================================== */
 
 typedef struct bf_blk_mq_ctx {
-    uint32_t             cpu_id;
-    uint32_t             hctx_idx;
-    uint32_t             queued_count;
+    uint32_t cpu_id;
+    uint32_t hctx_idx;
+    uint32_t queued_count;
     bf_kernel_request_t *staged_rq;
 } bf_blk_mq_ctx_t;
 
 typedef struct bf_blk_mq_hw_ctx {
-    uint32_t             hctx_idx;
-    uint32_t             queue_depth;
-    uint32_t             dispatched_count;
-    uint32_t             sq_head;
-    uint32_t             sq_tail;
-    uint32_t             cq_head;
-    uint32_t             cq_tail;
-    uint8_t              controller_phase;
-    uint8_t              host_expected_phase;
-    bf_nvme_sqe_t       *sq_ring;
-    bf_nvme_cqe_t       *cq_ring;
+    uint32_t hctx_idx;
+    uint32_t queue_depth;
+    uint32_t dispatched_count;
+    uint32_t sq_head;
+    uint32_t sq_tail;
+    uint32_t cq_head;
+    uint32_t cq_tail;
+    uint8_t controller_phase;
+    uint8_t host_expected_phase;
+    bf_nvme_sqe_t *sq_ring;
+    bf_nvme_cqe_t *cq_ring;
     bf_kernel_request_t *pending_reqs;
 } bf_blk_mq_hw_ctx_t;
 
 struct bf_blk_mq_sim {
-    uint32_t             nr_cpus;
-    uint32_t             nr_hw_queues;
-    uint32_t             queue_depth;
-    uint32_t             next_tag;
-    bf_blk_mq_ctx_t     *ctx_array;
-    bf_blk_mq_hw_ctx_t  *hctx_array;
+    uint32_t nr_cpus;
+    uint32_t nr_hw_queues;
+    uint32_t queue_depth;
+    uint32_t next_tag;
+    bf_blk_mq_ctx_t *ctx_array;
+    bf_blk_mq_hw_ctx_t *hctx_array;
     bf_kernel_request_t *requests_by_tag;
 };
 
-bf_status_t bf_blk_mq_sim_create(uint32_t nr_cpus,
-                                 uint32_t nr_hw_queues,
-                                 uint32_t queue_depth,
+bf_status_t bf_blk_mq_sim_create(uint32_t nr_cpus, uint32_t nr_hw_queues, uint32_t queue_depth,
                                  bf_blk_mq_sim_t **out_sim)
 {
     if (out_sim == NULL || nr_cpus == 0U || nr_hw_queues == 0U || queue_depth == 0U) {
@@ -228,8 +219,8 @@ bf_status_t bf_blk_mq_sim_create(uint32_t nr_cpus,
 
     sim->ctx_array = (bf_blk_mq_ctx_t *)calloc(nr_cpus, sizeof(bf_blk_mq_ctx_t));
     sim->hctx_array = (bf_blk_mq_hw_ctx_t *)calloc(nr_hw_queues, sizeof(bf_blk_mq_hw_ctx_t));
-    sim->requests_by_tag = (bf_kernel_request_t *)calloc(queue_depth * nr_hw_queues + 1U,
-                                                         sizeof(bf_kernel_request_t));
+    sim->requests_by_tag =
+        (bf_kernel_request_t *)calloc(queue_depth * nr_hw_queues + 1U, sizeof(bf_kernel_request_t));
 
     if (sim->ctx_array == NULL || sim->hctx_array == NULL || sim->requests_by_tag == NULL) {
         bf_blk_mq_sim_destroy(sim);
@@ -252,7 +243,8 @@ bf_status_t bf_blk_mq_sim_create(uint32_t nr_cpus,
 
         hctx->sq_ring = (bf_nvme_sqe_t *)calloc(queue_depth, sizeof(bf_nvme_sqe_t));
         hctx->cq_ring = (bf_nvme_cqe_t *)calloc(queue_depth, sizeof(bf_nvme_cqe_t));
-        hctx->pending_reqs = (bf_kernel_request_t *)calloc(queue_depth, sizeof(bf_kernel_request_t));
+        hctx->pending_reqs =
+            (bf_kernel_request_t *)calloc(queue_depth, sizeof(bf_kernel_request_t));
 
         if (hctx->sq_ring == NULL || hctx->cq_ring == NULL || hctx->pending_reqs == NULL) {
             bf_blk_mq_sim_destroy(sim);
@@ -264,9 +256,7 @@ bf_status_t bf_blk_mq_sim_create(uint32_t nr_cpus,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_blk_mq_sim_submit(bf_blk_mq_sim_t *sim,
-                                 uint32_t cpu_id,
-                                 bf_kernel_bio_t *bio,
+bf_status_t bf_blk_mq_sim_submit(bf_blk_mq_sim_t *sim, uint32_t cpu_id, bf_kernel_bio_t *bio,
                                  uint32_t *out_tag)
 {
     if (sim == NULL || bio == NULL || cpu_id >= sim->nr_cpus) {
@@ -303,9 +293,7 @@ bf_status_t bf_blk_mq_sim_submit(bf_blk_mq_sim_t *sim,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_blk_mq_sim_dispatch(bf_blk_mq_sim_t *sim,
-                                   uint32_t hctx_idx,
-                                   bf_nvme_sqe_t *out_sqe)
+bf_status_t bf_blk_mq_sim_dispatch(bf_blk_mq_sim_t *sim, uint32_t hctx_idx, bf_nvme_sqe_t *out_sqe)
 {
     if (sim == NULL || hctx_idx >= sim->nr_hw_queues) {
         return BF_ERR_INVALID_ARG;
@@ -335,7 +323,8 @@ bf_status_t bf_blk_mq_sim_dispatch(bf_blk_mq_sim_t *sim,
     sqe->opcode = (uint8_t)((req->bi_opf & BF_REQ_OP_WRITE) ? 0x01U : 0x02U);
     sqe->command_id = (uint16_t)req->tag;
     sqe->nsid = 1U;
-    sqe->slba = req->sector / (BF_PAGE_SIZE / BF_SECTOR_SIZE); /* Convert 512B sectors to 4KB blocks */
+    sqe->slba =
+        req->sector / (BF_PAGE_SIZE / BF_SECTOR_SIZE); /* Convert 512B sectors to 4KB blocks */
     uint32_t num_blocks = (uint32_t)(((uint64_t)req->nr_sectors * BF_SECTOR_SIZE) / BF_PAGE_SIZE);
     sqe->length = (uint16_t)((num_blocks > 0U) ? (num_blocks - 1U) : 0U);
 
@@ -363,9 +352,7 @@ bf_status_t bf_blk_mq_sim_dispatch(bf_blk_mq_sim_t *sim,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_sim_complete(bf_blk_mq_sim_t *sim,
-                                 uint32_t hctx_idx,
-                                 uint16_t command_id,
+bf_status_t bf_nvme_sim_complete(bf_blk_mq_sim_t *sim, uint32_t hctx_idx, uint16_t command_id,
                                  bf_nvme_cqe_t *out_cqe)
 {
     if (sim == NULL || hctx_idx >= sim->nr_hw_queues) {
@@ -409,9 +396,7 @@ bf_status_t bf_nvme_sim_complete(bf_blk_mq_sim_t *sim,
     return BF_STATUS_OK;
 }
 
-bool bf_nvme_sim_poll_cqe(bf_blk_mq_sim_t *sim,
-                          uint32_t hctx_idx,
-                          bf_nvme_cqe_t *out_cqe)
+bool bf_nvme_sim_poll_cqe(bf_blk_mq_sim_t *sim, uint32_t hctx_idx, bf_nvme_cqe_t *out_cqe)
 {
     if (sim == NULL || hctx_idx >= sim->nr_hw_queues) {
         return false;
@@ -471,39 +456,27 @@ void bf_linux_internals_inspect_layouts(void)
     printf("        LINUX STORAGE INTERNALS: DATA STRUCTURE MEMORY LAYOUT & SIZES           \n");
     printf("================================================================================\n");
 
-    printf("| %-28s | %10s | %10s | %18s |\n",
-           "Kernel Structure", "Size (B)", "Align (B)", "Cachelines (64B)");
+    printf("| %-28s | %10s | %10s | %18s |\n", "Kernel Structure", "Size (B)", "Align (B)",
+           "Cachelines (64B)");
     printf("|------------------------------|------------|------------|--------------------|\n");
 
-    printf("| %-28s | %10zu | %10zu | %18.2f |\n",
-           "struct bio_vec (bf_bvec_t)",
-           sizeof(bf_kernel_bvec_t),
-           alignof(bf_kernel_bvec_t),
+    printf("| %-28s | %10zu | %10zu | %18.2f |\n", "struct bio_vec (bf_bvec_t)",
+           sizeof(bf_kernel_bvec_t), alignof(bf_kernel_bvec_t),
            (double)sizeof(bf_kernel_bvec_t) / 64.0);
 
-    printf("| %-28s | %10zu | %10zu | %18.2f |\n",
-           "struct bio (bf_kernel_bio_t)",
-           sizeof(bf_kernel_bio_t),
-           alignof(bf_kernel_bio_t),
+    printf("| %-28s | %10zu | %10zu | %18.2f |\n", "struct bio (bf_kernel_bio_t)",
+           sizeof(bf_kernel_bio_t), alignof(bf_kernel_bio_t),
            (double)sizeof(bf_kernel_bio_t) / 64.0);
 
-    printf("| %-28s | %10zu | %10zu | %18.2f |\n",
-           "struct request (bf_request_t)",
-           sizeof(bf_kernel_request_t),
-           alignof(bf_kernel_request_t),
+    printf("| %-28s | %10zu | %10zu | %18.2f |\n", "struct request (bf_request_t)",
+           sizeof(bf_kernel_request_t), alignof(bf_kernel_request_t),
            (double)sizeof(bf_kernel_request_t) / 64.0);
 
-    printf("| %-28s | %10zu | %10zu | %18.2f |\n",
-           "NVMe SQE (bf_nvme_sqe_t)",
-           sizeof(bf_nvme_sqe_t),
-           alignof(bf_nvme_sqe_t),
-           (double)sizeof(bf_nvme_sqe_t) / 64.0);
+    printf("| %-28s | %10zu | %10zu | %18.2f |\n", "NVMe SQE (bf_nvme_sqe_t)",
+           sizeof(bf_nvme_sqe_t), alignof(bf_nvme_sqe_t), (double)sizeof(bf_nvme_sqe_t) / 64.0);
 
-    printf("| %-28s | %10zu | %10zu | %18.2f |\n",
-           "NVMe CQE (bf_nvme_cqe_t)",
-           sizeof(bf_nvme_cqe_t),
-           alignof(bf_nvme_cqe_t),
-           (double)sizeof(bf_nvme_cqe_t) / 64.0);
+    printf("| %-28s | %10zu | %10zu | %18.2f |\n", "NVMe CQE (bf_nvme_cqe_t)",
+           sizeof(bf_nvme_cqe_t), alignof(bf_nvme_cqe_t), (double)sizeof(bf_nvme_cqe_t) / 64.0);
 
     printf("================================================================================\n\n");
 
@@ -531,6 +504,8 @@ void bf_linux_internals_inspect_layouts(void)
     printf("  [0x%02zx] sq_head     (2 Bytes)\n", offsetof(bf_nvme_cqe_t, sq_head));
     printf("  [0x%02zx] sq_id       (2 Bytes)\n", offsetof(bf_nvme_cqe_t, sq_id));
     printf("  [0x%02zx] command_id  (2 Bytes)\n", offsetof(bf_nvme_cqe_t, command_id));
-    printf("  [0x%02zx] status      (2 Bytes, bit 0 = Phase Tag)\n", offsetof(bf_nvme_cqe_t, status));
-    printf("  Total Size: %zu Bytes (Exactly 1/4th CPU Cacheline, 4 CQEs per Cacheline)\n\n", sizeof(bf_nvme_cqe_t));
+    printf("  [0x%02zx] status      (2 Bytes, bit 0 = Phase Tag)\n",
+           offsetof(bf_nvme_cqe_t, status));
+    printf("  Total Size: %zu Bytes (Exactly 1/4th CPU Cacheline, 4 CQEs per Cacheline)\n\n",
+           sizeof(bf_nvme_cqe_t));
 }

@@ -115,8 +115,10 @@ static void test_buffer_pool_double_free_and_validation(void)
     bf_buffer_pool_t *bad_pool = NULL;
     ASSERT_EQ(bf_buffer_pool_create(0, 4096, 4096, &bad_pool), BF_ERR_INVALID_ARG);
     ASSERT_EQ(bf_buffer_pool_create(4, 0, 4096, &bad_pool), BF_ERR_INVALID_ARG);
-    ASSERT_EQ(bf_buffer_pool_create(4, 4096, 1000, &bad_pool), BF_ERR_INVALID_ARG); /* Not power of 2 */
-    ASSERT_EQ(bf_buffer_pool_create(4, 5000, 4096, &bad_pool), BF_ERR_ALIGNMENT);     /* 5000 not multiple of 4096 */
+    ASSERT_EQ(bf_buffer_pool_create(4, 4096, 1000, &bad_pool),
+              BF_ERR_INVALID_ARG); /* Not power of 2 */
+    ASSERT_EQ(bf_buffer_pool_create(4, 5000, 4096, &bad_pool),
+              BF_ERR_ALIGNMENT); /* 5000 not multiple of 4096 */
 }
 
 /* ========================================================================== */
@@ -125,7 +127,7 @@ static void test_buffer_pool_double_free_and_validation(void)
 
 typedef struct test_item {
     uint64_t id;
-    char     name[64];
+    char name[64];
 } test_item_t;
 
 static void item_ctor(void *obj, void *user_data)
@@ -139,14 +141,8 @@ static void test_slab_cache_alloc_free(void)
 {
     bf_slab_cache_t *cache = NULL;
     /* 72-byte struct with 64-byte alignment => padded to 128 bytes */
-    ASSERT_EQ(bf_slab_cache_create("test_item_cache",
-                                   sizeof(test_item_t),
-                                   (size_t)BF_CACHE_LINE_SIZE,
-                                   16,
-                                   item_ctor,
-                                   NULL,
-                                   NULL,
-                                   &cache),
+    ASSERT_EQ(bf_slab_cache_create("test_item_cache", sizeof(test_item_t),
+                                   (size_t)BF_CACHE_LINE_SIZE, 16, item_ctor, NULL, NULL, &cache),
               BF_STATUS_OK);
     ASSERT_NOT_NULL(cache);
 
@@ -195,14 +191,8 @@ static void test_slab_cache_dynamic_growth_and_reap(void)
     const size_t OBJS_PER_SLAB = 8;
     const size_t TOTAL_ALLOCS = 64; /* Requires 8 slabs */
 
-    ASSERT_EQ(bf_slab_cache_create("growth_cache",
-                                   32,
-                                   (size_t)BF_CACHE_LINE_SIZE,
-                                   OBJS_PER_SLAB,
-                                   NULL,
-                                   NULL,
-                                   NULL,
-                                   &cache),
+    ASSERT_EQ(bf_slab_cache_create("growth_cache", 32, (size_t)BF_CACHE_LINE_SIZE, OBJS_PER_SLAB,
+                                   NULL, NULL, NULL, &cache),
               BF_STATUS_OK);
     ASSERT_NOT_NULL(cache);
 

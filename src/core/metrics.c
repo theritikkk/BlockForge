@@ -33,7 +33,7 @@ struct bf_metrics_registry {
     _Atomic uint64_t cache_hits;
     _Atomic uint64_t cache_misses;
     _Atomic uint64_t cache_evictions;
-    _Atomic int64_t  cache_dirty_pages;
+    _Atomic int64_t cache_dirty_pages;
 
     /* WAL */
     _Atomic uint64_t wal_records;
@@ -298,19 +298,13 @@ const bf_histogram_t *bf_metrics_get_write_hist(const bf_metrics_registry_t *reg
     return reg ? reg->write_lat_hist : NULL;
 }
 
-static const double s_prom_buckets_sec[] = {
-    0.000001, 0.000005, 0.000010, 0.000025, 0.000050,
-    0.000100, 0.000250, 0.000500, 0.001000, 0.002500,
-    0.005000, 0.010000, 0.025000, 0.050000, 0.100000,
-    0.250000, 0.500000, 1.000000, 5.000000
-};
+static const double s_prom_buckets_sec[] = {0.000001, 0.000005, 0.000010, 0.000025, 0.000050,
+                                            0.000100, 0.000250, 0.000500, 0.001000, 0.002500,
+                                            0.005000, 0.010000, 0.025000, 0.050000, 0.100000,
+                                            0.250000, 0.500000, 1.000000, 5.000000};
 
-static int append_histogram_prom(char *buf,
-                                 size_t buf_sz,
-                                 size_t *offset,
-                                 const char *name,
-                                 const char *op_label,
-                                 const bf_histogram_t *hist)
+static int append_histogram_prom(char *buf, size_t buf_sz, size_t *offset, const char *name,
+                                 const char *op_label, const bf_histogram_t *hist)
 {
     size_t off = *offset;
     size_t num_buckets = sizeof(s_prom_buckets_sec) / sizeof(s_prom_buckets_sec[0]);
@@ -321,8 +315,8 @@ static int append_histogram_prom(char *buf,
         uint64_t count_le = bf_histogram_count_le(hist, thresh_ns);
 
         int written = snprintf(buf + off, (buf_sz > off) ? (buf_sz - off) : 0U,
-                               "%s_bucket{op=\"%s\",le=\"%.6f\"} %" PRIu64 "\n",
-                               name, op_label, b_sec, count_le);
+                               "%s_bucket{op=\"%s\",le=\"%.6f\"} %" PRIu64 "\n", name, op_label,
+                               b_sec, count_le);
         if (written < 0 || (size_t)written >= (buf_sz - off)) {
             return -1;
         }
@@ -333,13 +327,12 @@ static int append_histogram_prom(char *buf,
     uint64_t total_sum_ns = atomic_load_explicit(&hist->sum_ns, memory_order_relaxed);
     double sum_sec = (double)total_sum_ns / 1000000000.0;
 
-    int written = snprintf(buf + off, (buf_sz > off) ? (buf_sz - off) : 0U,
-                           "%s_bucket{op=\"%s\",le=\"+Inf\"} %" PRIu64 "\n"
-                           "%s_sum{op=\"%s\"} %.6f\n"
-                           "%s_count{op=\"%s\"} %" PRIu64 "\n",
-                           name, op_label, total_count,
-                           name, op_label, sum_sec,
-                           name, op_label, total_count);
+    int written =
+        snprintf(buf + off, (buf_sz > off) ? (buf_sz - off) : 0U,
+                 "%s_bucket{op=\"%s\",le=\"+Inf\"} %" PRIu64 "\n"
+                 "%s_sum{op=\"%s\"} %.6f\n"
+                 "%s_count{op=\"%s\"} %" PRIu64 "\n",
+                 name, op_label, total_count, name, op_label, sum_sec, name, op_label, total_count);
     if (written < 0 || (size_t)written >= (buf_sz - off)) {
         return -1;
     }
@@ -349,9 +342,7 @@ static int append_histogram_prom(char *buf,
     return 0;
 }
 
-bf_status_t bf_metrics_export_prometheus(const bf_metrics_registry_t *reg,
-                                         char *buf,
-                                         size_t buf_sz,
+bf_status_t bf_metrics_export_prometheus(const bf_metrics_registry_t *reg, char *buf, size_t buf_sz,
                                          size_t *out_written)
 {
     if (reg == NULL || buf == NULL || buf_sz == 0U) {
@@ -360,12 +351,13 @@ bf_status_t bf_metrics_export_prometheus(const bf_metrics_registry_t *reg,
 
     size_t off = 0U;
 
-    #define EMIT_LINE(...) do { \
+#define EMIT_LINE(...)                                                                   \
+    do {                                                                                 \
         int _w = snprintf(buf + off, (buf_sz > off) ? (buf_sz - off) : 0U, __VA_ARGS__); \
-        if (_w < 0 || (size_t)_w >= (buf_sz - off)) { \
-            return BF_ERR_NO_MEM; \
-        } \
-        off += (size_t)_w; \
+        if (_w < 0 || (size_t)_w >= (buf_sz - off)) {                                    \
+            return BF_ERR_NO_MEM;                                                        \
+        }                                                                                \
+        off += (size_t)_w;                                                               \
     } while (0)
 
     /* I/O Ops Total */
@@ -460,14 +452,16 @@ bf_status_t bf_metrics_export_prometheus(const bf_metrics_registry_t *reg,
     EMIT_LINE("# HELP bf_io_latency_seconds Block I/O request latency in seconds.\n");
     EMIT_LINE("# TYPE bf_io_latency_seconds histogram\n");
 
-    if (append_histogram_prom(buf, buf_sz, &off, "bf_io_latency_seconds", "read", reg->read_lat_hist) != 0) {
+    if (append_histogram_prom(buf, buf_sz, &off, "bf_io_latency_seconds", "read",
+                              reg->read_lat_hist) != 0) {
         return BF_ERR_NO_MEM;
     }
-    if (append_histogram_prom(buf, buf_sz, &off, "bf_io_latency_seconds", "write", reg->write_lat_hist) != 0) {
+    if (append_histogram_prom(buf, buf_sz, &off, "bf_io_latency_seconds", "write",
+                              reg->write_lat_hist) != 0) {
         return BF_ERR_NO_MEM;
     }
 
-    #undef EMIT_LINE
+#undef EMIT_LINE
 
     if (out_written != NULL) {
         *out_written = off;

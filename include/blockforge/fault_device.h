@@ -14,21 +14,23 @@ extern "C" {
 #endif
 
 typedef enum bf_fault_mode {
-    BF_FAULT_NONE                = 0, /**< Transparent pass-through */
+    BF_FAULT_NONE = 0,                /**< Transparent pass-through */
     BF_FAULT_FAIL_AFTER_N_WRITES = 1, /**< Returns BF_ERR_IO on writes once write_limit reached */
-    BF_FAULT_DROP_AFTER_N_WRITES = 2, /**< Returns BF_STATUS_OK but silently drops writes after limit */
-    BF_FAULT_CORRUPT_PAYLOAD     = 3, /**< Flips bits in payload before dispatching to underlying storage */
-    BF_FAULT_TORN_WRITE          = 4, /**< Injects partial/corrupted write on the N-th write operation */
-    BF_FAULT_FAIL_FLUSH          = 5  /**< Returns BF_ERR_IO on flush() calls */
+    BF_FAULT_DROP_AFTER_N_WRITES =
+        2, /**< Returns BF_STATUS_OK but silently drops writes after limit */
+    BF_FAULT_CORRUPT_PAYLOAD =
+        3,                   /**< Flips bits in payload before dispatching to underlying storage */
+    BF_FAULT_TORN_WRITE = 4, /**< Injects partial/corrupted write on the N-th write operation */
+    BF_FAULT_FAIL_FLUSH = 5  /**< Returns BF_ERR_IO on flush() calls */
 } bf_fault_mode_t;
 
 typedef struct bf_fault_config {
     bf_fault_mode_t mode;
-    uint64_t        write_limit;         /**< Number of writes allowed before fault triggers */
-    uint32_t        corrupt_byte_offset; /**< Byte offset within block to apply corruption */
-    uint8_t         corrupt_xor_mask;    /**< XOR mask for bit flipping (default 0xFF) */
-    uint64_t        target_lba_start;    /**< Optional start LBA filter (0 = all) */
-    uint64_t        target_lba_end;      /**< Optional end LBA filter (UINT64_MAX = all) */
+    uint64_t write_limit;         /**< Number of writes allowed before fault triggers */
+    uint32_t corrupt_byte_offset; /**< Byte offset within block to apply corruption */
+    uint8_t corrupt_xor_mask;     /**< XOR mask for bit flipping (default 0xFF) */
+    uint64_t target_lba_start;    /**< Optional start LBA filter (0 = all) */
+    uint64_t target_lba_end;      /**< Optional end LBA filter (UINT64_MAX = all) */
 } bf_fault_config_t;
 
 typedef struct bf_fault_stats {

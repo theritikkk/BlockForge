@@ -17,13 +17,13 @@ extern "C" {
 /* ========================================================================== */
 
 typedef struct bf_buffer_pool_stats {
-    size_t   total_buffers;    /**< Total capacity in buffer slots */
-    size_t   buffer_size;      /**< Size of each buffer in bytes */
-    size_t   allocated_count;  /**< Number of currently checked-out buffers */
-    size_t   peak_allocated;   /**< High-water mark of concurrent allocations */
-    uint64_t total_alloc_ops;  /**< Cumulative successful allocation operations */
-    uint64_t total_free_ops;   /**< Cumulative successful release operations */
-    uint64_t alloc_failures;   /**< Count of allocation attempts when pool was empty */
+    size_t total_buffers;     /**< Total capacity in buffer slots */
+    size_t buffer_size;       /**< Size of each buffer in bytes */
+    size_t allocated_count;   /**< Number of currently checked-out buffers */
+    size_t peak_allocated;    /**< High-water mark of concurrent allocations */
+    uint64_t total_alloc_ops; /**< Cumulative successful allocation operations */
+    uint64_t total_free_ops;  /**< Cumulative successful release operations */
+    uint64_t alloc_failures;  /**< Count of allocation attempts when pool was empty */
 } bf_buffer_pool_stats_t;
 
 /* Opaque buffer pool handle */
@@ -48,9 +48,7 @@ typedef struct bf_buffer_pool bf_buffer_pool_t;
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_buffer_pool_create(size_t total_buffers,
-                                  size_t buffer_size,
-                                  size_t alignment,
+bf_status_t bf_buffer_pool_create(size_t total_buffers, size_t buffer_size, size_t alignment,
                                   bf_buffer_pool_t **out_pool);
 
 /**

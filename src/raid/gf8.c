@@ -135,10 +135,8 @@ void bf_gf8_vec_mul_add(uint8_t *dst, const uint8_t *src, uint8_t coeff, size_t 
     }
 }
 
-bf_status_t bf_gf8_solve_2x2(uint8_t a11, uint8_t a12,
-                             uint8_t a21, uint8_t a22,
-                             uint8_t b1, uint8_t b2,
-                             uint8_t *x1, uint8_t *x2)
+bf_status_t bf_gf8_solve_2x2(uint8_t a11, uint8_t a12, uint8_t a21, uint8_t a22, uint8_t b1,
+                             uint8_t b2, uint8_t *x1, uint8_t *x2)
 {
     if (x1 == NULL || x2 == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -172,11 +170,8 @@ bf_status_t bf_gf8_solve_2x2(uint8_t a11, uint8_t a12,
 /* RAID-6 Syndromic Calculation & Dual Recovery                               */
 /* ========================================================================== */
 
-void bf_raid6_calc_syndromes(const uint8_t *const *data_ptrs,
-                             size_t num_data,
-                             size_t block_size,
-                             uint8_t *p_syndrome,
-                             uint8_t *q_syndrome)
+void bf_raid6_calc_syndromes(const uint8_t *const *data_ptrs, size_t num_data, size_t block_size,
+                             uint8_t *p_syndrome, uint8_t *q_syndrome)
 {
     bf_gf8_init();
 
@@ -200,17 +195,13 @@ void bf_raid6_calc_syndromes(const uint8_t *const *data_ptrs,
 }
 
 bf_status_t bf_raid6_recover_two(const uint8_t *const *surviving_ptrs,
-                                 const size_t *surviving_indices,
-                                 size_t num_surviving,
-                                 size_t failed_idx1,
-                                 size_t failed_idx2,
-                                 size_t num_data,
-                                 size_t block_size,
-                                 uint8_t *out_recovered1,
+                                 const size_t *surviving_indices, size_t num_surviving,
+                                 size_t failed_idx1, size_t failed_idx2, size_t num_data,
+                                 size_t block_size, uint8_t *out_recovered1,
                                  uint8_t *out_recovered2)
 {
-    if (surviving_ptrs == NULL || surviving_indices == NULL ||
-        out_recovered1 == NULL || out_recovered2 == NULL) {
+    if (surviving_ptrs == NULL || surviving_indices == NULL || out_recovered1 == NULL ||
+        out_recovered2 == NULL) {
         return BF_ERR_INVALID_ARG;
     }
 

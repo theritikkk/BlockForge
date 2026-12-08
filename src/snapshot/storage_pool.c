@@ -31,7 +31,7 @@ static inline void bitmap_set(uint8_t *bitmap, uint64_t index)
 
 static inline void bitmap_clear(uint8_t *bitmap, uint64_t index)
 {
-    bitmap[index >> 3U] &= (uint8_t)~(1U << (index & 7U));
+    bitmap[index >> 3U] &= (uint8_t) ~(1U << (index & 7U));
 }
 
 /* ========================================================================== */
@@ -40,8 +40,8 @@ static inline void bitmap_clear(uint8_t *bitmap, uint64_t index)
 
 bf_status_t bf_pool_create(const bf_pool_config_t *cfg, bf_storage_pool_t **out_pool)
 {
-    if (cfg == NULL || out_pool == NULL || cfg->dev == NULL ||
-        cfg->block_size == 0 || cfg->total_physical_blocks == 0) {
+    if (cfg == NULL || out_pool == NULL || cfg->dev == NULL || cfg->block_size == 0 ||
+        cfg->total_physical_blocks == 0) {
         return BF_ERR_INVALID_ARG;
     }
 
@@ -110,13 +110,14 @@ bf_status_t bf_pool_get_stats(const bf_storage_pool_t *pool, bf_pool_stats_t *ou
     out_stats->total_blocks = pool->total_physical_blocks;
     out_stats->allocated_blocks = pool->allocated_blocks;
     out_stats->free_blocks = (pool->total_physical_blocks >= pool->allocated_blocks)
-                             ? (pool->total_physical_blocks - pool->allocated_blocks)
-                             : 0;
+                                 ? (pool->total_physical_blocks - pool->allocated_blocks)
+                                 : 0;
     out_stats->shared_blocks = shared;
     out_stats->cow_allocations = pool->cow_allocations;
-    out_stats->overcommit_ratio = (pool->total_physical_blocks > 0)
-                                  ? ((double)pool->total_virt_provisioned / (double)pool->total_physical_blocks)
-                                  : 0.0;
+    out_stats->overcommit_ratio =
+        (pool->total_physical_blocks > 0)
+            ? ((double)pool->total_virt_provisioned / (double)pool->total_physical_blocks)
+            : 0.0;
 
     pthread_mutex_unlock(&non_const->lock);
     return BF_STATUS_OK;
@@ -275,7 +276,8 @@ bf_status_t bf_pool_write_block(bf_storage_pool_t *pool, uint64_t phys_block, co
 
 void bf_pool_register_virtual(bf_storage_pool_t *pool, uint64_t virt_blocks)
 {
-    if (pool == NULL) return;
+    if (pool == NULL)
+        return;
     pthread_mutex_lock(&pool->lock);
     pool->total_virt_provisioned += virt_blocks;
     pthread_mutex_unlock(&pool->lock);
@@ -283,7 +285,8 @@ void bf_pool_register_virtual(bf_storage_pool_t *pool, uint64_t virt_blocks)
 
 void bf_pool_unregister_virtual(bf_storage_pool_t *pool, uint64_t virt_blocks)
 {
-    if (pool == NULL) return;
+    if (pool == NULL)
+        return;
     pthread_mutex_lock(&pool->lock);
     if (pool->total_virt_provisioned >= virt_blocks) {
         pool->total_virt_provisioned -= virt_blocks;
@@ -295,7 +298,8 @@ void bf_pool_unregister_virtual(bf_storage_pool_t *pool, uint64_t virt_blocks)
 
 void bf_pool_record_cow(bf_storage_pool_t *pool)
 {
-    if (pool == NULL) return;
+    if (pool == NULL)
+        return;
     pthread_mutex_lock(&pool->lock);
     pool->cow_allocations++;
     pthread_mutex_unlock(&pool->lock);

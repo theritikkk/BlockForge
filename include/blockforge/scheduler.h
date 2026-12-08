@@ -21,9 +21,9 @@ typedef struct bf_scheduler_ops {
     const char *name;
     bf_status_t (*insert)(bf_scheduler_t *sched, bf_request_t *req);
     bf_status_t (*next)(bf_scheduler_t *sched, bf_request_t **out_req);
-    bool        (*has_work)(const bf_scheduler_t *sched);
-    uint32_t    (*size)(const bf_scheduler_t *sched);
-    void        (*destroy)(bf_scheduler_t *sched);
+    bool (*has_work)(const bf_scheduler_t *sched);
+    uint32_t (*size)(const bf_scheduler_t *sched);
+    void (*destroy)(bf_scheduler_t *sched);
 } bf_scheduler_ops_t;
 
 /**
@@ -31,7 +31,7 @@ typedef struct bf_scheduler_ops {
  */
 struct bf_scheduler {
     const bf_scheduler_ops_t *ops;
-    void                     *priv;
+    void *priv;
 };
 
 /* ========================================================================== */
@@ -73,10 +73,8 @@ bf_status_t bf_sched_fifo_create(uint32_t capacity, bf_scheduler_t **out_sched);
  * @param out_sched Output pointer receiving newly allocated scheduler.
  */
 BF_WARN_UNUSED
-bf_status_t bf_sched_deadline_create(uint32_t capacity,
-                                     uint64_t read_expire_ns,
-                                     uint64_t write_expire_ns,
-                                     uint32_t write_starve_limit,
+bf_status_t bf_sched_deadline_create(uint32_t capacity, uint64_t read_expire_ns,
+                                     uint64_t write_expire_ns, uint32_t write_starve_limit,
                                      bf_scheduler_t **out_sched);
 
 /**

@@ -21,7 +21,7 @@ typedef struct bf_eviction_ops {
 
 struct bf_eviction_policy {
     const bf_eviction_ops_t *ops;
-    void                    *priv;
+    void *priv;
 };
 
 bf_status_t bf_evict_lru_create(uint32_t capacity, bf_eviction_policy_t **out_policy);

@@ -21,14 +21,14 @@
 extern "C" {
 #endif
 
-#define BF_VDEV_NAME              "blockforge0"
-#define BF_VDEV_PATH              "/dev/blockforge0"
-#define BF_VDEV_DEFAULT_SIZE_MB   64ULL
-#define BF_VDEV_SECTOR_SIZE       512ULL
-#define BF_VDEV_PHYS_BLOCK_SIZE   4096ULL
-#define BF_VDEV_HW_QUEUES         4U
-#define BF_VDEV_QUEUE_DEPTH       64U
-#define BF_MBR_SIGNATURE          0xAA55U
+#define BF_VDEV_NAME                "blockforge0"
+#define BF_VDEV_PATH                "/dev/blockforge0"
+#define BF_VDEV_DEFAULT_SIZE_MB     64ULL
+#define BF_VDEV_SECTOR_SIZE         512ULL
+#define BF_VDEV_PHYS_BLOCK_SIZE     4096ULL
+#define BF_VDEV_HW_QUEUES           4U
+#define BF_VDEV_QUEUE_DEPTH         64U
+#define BF_MBR_SIGNATURE            0xAA55U
 #define BF_MBR_PARTITION_TYPE_LINUX 0x83U
 
 /**
@@ -40,36 +40,36 @@ typedef struct bf_virtual_bdev bf_virtual_bdev_t;
  * @brief Block device geometry and hardware queue topology.
  */
 typedef struct bf_bdev_geometry {
-    uint64_t total_sectors;         /**< Total addressable 512-byte sectors */
-    uint64_t capacity_bytes;        /**< Total device capacity in bytes */
-    uint32_t logical_block_size;    /**< Logical sector size (512) */
-    uint32_t physical_block_size;   /**< Physical sector size (4096) */
-    uint32_t hw_queues;             /**< Number of blk-mq hardware queues (4) */
-    uint32_t queue_depth;           /**< Hardware queue depth per queue (64) */
-    char     device_name[32];       /**< Device node name string */
+    uint64_t total_sectors;       /**< Total addressable 512-byte sectors */
+    uint64_t capacity_bytes;      /**< Total device capacity in bytes */
+    uint32_t logical_block_size;  /**< Logical sector size (512) */
+    uint32_t physical_block_size; /**< Physical sector size (4096) */
+    uint32_t hw_queues;           /**< Number of blk-mq hardware queues (4) */
+    uint32_t queue_depth;         /**< Hardware queue depth per queue (64) */
+    char device_name[32];         /**< Device node name string */
 } bf_bdev_geometry_t;
 
 /**
  * @brief Block device operational metrics and telemetry.
  */
 typedef struct bf_bdev_stats {
-    uint64_t read_ops;              /**< Total read operations completed */
-    uint64_t write_ops;             /**< Total write operations completed */
-    uint64_t discard_ops;           /**< Total discard/TRIM operations */
-    uint64_t flush_ops;             /**< Total cache flush/barrier operations */
-    uint64_t read_bytes;            /**< Total bytes read */
-    uint64_t write_bytes;           /**< Total bytes written */
-    uint64_t avg_latency_ns;        /**< Average end-to-end operation latency */
+    uint64_t read_ops;       /**< Total read operations completed */
+    uint64_t write_ops;      /**< Total write operations completed */
+    uint64_t discard_ops;    /**< Total discard/TRIM operations */
+    uint64_t flush_ops;      /**< Total cache flush/barrier operations */
+    uint64_t read_bytes;     /**< Total bytes read */
+    uint64_t write_bytes;    /**< Total bytes written */
+    uint64_t avg_latency_ns; /**< Average end-to-end operation latency */
 } bf_bdev_stats_t;
 
 /**
  * @brief MBR Partition entry descriptor.
  */
 typedef struct bf_bdev_partition {
-    uint8_t  status;                /**< Boot indicator (0x80 = active/bootable, 0x00 = normal) */
-    uint8_t  partition_type;        /**< Filesystem partition type (e.g. 0x83 = Linux native) */
-    uint32_t lba_start;             /**< Starting LBA sector */
-    uint32_t num_sectors;           /**< Total sectors allocated to partition */
+    uint8_t status;         /**< Boot indicator (0x80 = active/bootable, 0x00 = normal) */
+    uint8_t partition_type; /**< Filesystem partition type (e.g. 0x83 = Linux native) */
+    uint32_t lba_start;     /**< Starting LBA sector */
+    uint32_t num_sectors;   /**< Total sectors allocated to partition */
 } bf_bdev_partition_t;
 
 /**
@@ -105,8 +105,8 @@ bf_status_t bf_virtual_bdev_close(bf_virtual_bdev_t *dev);
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_virtual_bdev_read(bf_virtual_bdev_t *dev, uint64_t sector,
-                                 uint32_t num_sectors, void *buf);
+bf_status_t bf_virtual_bdev_read(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t num_sectors,
+                                 void *buf);
 
 /**
  * @brief Writes contiguous 512-byte sectors to the block device.
@@ -118,8 +118,8 @@ bf_status_t bf_virtual_bdev_read(bf_virtual_bdev_t *dev, uint64_t sector,
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_virtual_bdev_write(bf_virtual_bdev_t *dev, uint64_t sector,
-                                  uint32_t num_sectors, const void *buf);
+bf_status_t bf_virtual_bdev_write(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t num_sectors,
+                                  const void *buf);
 
 /**
  * @brief Issues a DISCARD / TRIM command to erase/zero a sector range.
@@ -130,8 +130,7 @@ bf_status_t bf_virtual_bdev_write(bf_virtual_bdev_t *dev, uint64_t sector,
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_virtual_bdev_discard(bf_virtual_bdev_t *dev, uint64_t sector,
-                                    uint32_t num_sectors);
+bf_status_t bf_virtual_bdev_discard(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t num_sectors);
 
 /**
  * @brief Issues a cache flush barrier to ensure all dirty data is committed.
@@ -150,8 +149,7 @@ bf_status_t bf_virtual_bdev_flush(bf_virtual_bdev_t *dev);
  * @return BF_STATUS_OK on success, or error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_virtual_bdev_get_geometry(const bf_virtual_bdev_t *dev,
-                                         bf_bdev_geometry_t *out_geo);
+bf_status_t bf_virtual_bdev_get_geometry(const bf_virtual_bdev_t *dev, bf_bdev_geometry_t *out_geo);
 
 /**
  * @brief Queries current runtime metrics and operation counters.
@@ -161,8 +159,7 @@ bf_status_t bf_virtual_bdev_get_geometry(const bf_virtual_bdev_t *dev,
  * @return BF_STATUS_OK on success, or error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_virtual_bdev_get_stats(const bf_virtual_bdev_t *dev,
-                                      bf_bdev_stats_t *out_stats);
+bf_status_t bf_virtual_bdev_get_stats(const bf_virtual_bdev_t *dev, bf_bdev_stats_t *out_stats);
 
 /**
  * @brief Resets all operational performance counters to zero.

@@ -10,11 +10,11 @@
 
 struct bf_request_queue {
     bf_request_t **entries;
-    uint32_t       capacity;
-    uint32_t       mask;
-    uint32_t       head;
-    uint32_t       tail;
-    uint32_t       count;
+    uint32_t capacity;
+    uint32_t mask;
+    uint32_t head;
+    uint32_t tail;
+    uint32_t count;
 };
 
 bf_status_t bf_request_queue_create(uint32_t capacity, bf_request_queue_t **out_q)
@@ -41,10 +41,10 @@ bf_status_t bf_request_queue_create(uint32_t capacity, bf_request_queue_t **out_
     }
 
     q->capacity = capacity;
-    q->mask     = capacity - 1U;
-    q->head     = 0U;
-    q->tail     = 0U;
-    q->count    = 0U;
+    q->mask = capacity - 1U;
+    q->head = 0U;
+    q->tail = 0U;
+    q->count = 0U;
 
     *out_q = q;
     return BF_STATUS_OK;

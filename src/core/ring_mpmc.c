@@ -18,22 +18,22 @@
 typedef _Atomic uint32_t bf_mpmc_pos_t;
 
 typedef struct bf_mpmc_cell {
-    bf_mpmc_pos_t        sequence;
-    void                *data;
+    bf_mpmc_pos_t sequence;
+    void *data;
 } bf_mpmc_cell_t;
 
 struct bf_mpmc_ring {
-    bf_mpmc_cell_t       *buffer;
-    uint32_t              capacity;
-    uint32_t              mask;
+    bf_mpmc_cell_t *buffer;
+    uint32_t capacity;
+    uint32_t mask;
 
     /* Producer index - isolated on a 64-byte cache line */
     BF_CACHE_ALIGNED
-    bf_mpmc_pos_t         enqueue_pos;
+    bf_mpmc_pos_t enqueue_pos;
 
     /* Consumer index - isolated on a 64-byte cache line */
     BF_CACHE_ALIGNED
-    bf_mpmc_pos_t         dequeue_pos;
+    bf_mpmc_pos_t dequeue_pos;
 };
 
 bf_status_t bf_mpmc_create(uint32_t capacity, bf_mpmc_ring_t **out_ring)
@@ -154,8 +154,10 @@ uint32_t bf_mpmc_size(const bf_mpmc_ring_t *ring)
         return 0U;
     }
 
-    uint32_t enq = (uint32_t)atomic_load_explicit((bf_mpmc_pos_t *)&ring->enqueue_pos, memory_order_relaxed);
-    uint32_t deq = (uint32_t)atomic_load_explicit((bf_mpmc_pos_t *)&ring->dequeue_pos, memory_order_relaxed);
+    uint32_t enq =
+        (uint32_t)atomic_load_explicit((bf_mpmc_pos_t *)&ring->enqueue_pos, memory_order_relaxed);
+    uint32_t deq =
+        (uint32_t)atomic_load_explicit((bf_mpmc_pos_t *)&ring->dequeue_pos, memory_order_relaxed);
 
     return (enq >= deq) ? (enq - deq) : 0U;
 }

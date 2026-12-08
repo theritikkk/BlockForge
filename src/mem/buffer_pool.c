@@ -10,20 +10,18 @@
 #include <string.h>
 
 struct bf_buffer_pool {
-    uint8_t                *arena;            /**< Contiguous page-aligned memory region */
-    size_t                  total_buffers;    /**< Total number of buffer slots */
-    size_t                  buffer_size;      /**< Size of each buffer in bytes */
-    size_t                  alignment;        /**< Alignment requirement in bytes */
-    uint32_t               *free_stack;       /**< Stack of free buffer slot indices */
-    size_t                  free_top;         /**< Number of available indices on the stack */
-    uint8_t                *allocated_bitmap; /**< Bit array tracking allocation state */
-    pthread_mutex_t         lock;             /**< Mutex protecting allocation operations */
-    bf_buffer_pool_stats_t  stats;            /**< Real-time metrics */
+    uint8_t *arena;               /**< Contiguous page-aligned memory region */
+    size_t total_buffers;         /**< Total number of buffer slots */
+    size_t buffer_size;           /**< Size of each buffer in bytes */
+    size_t alignment;             /**< Alignment requirement in bytes */
+    uint32_t *free_stack;         /**< Stack of free buffer slot indices */
+    size_t free_top;              /**< Number of available indices on the stack */
+    uint8_t *allocated_bitmap;    /**< Bit array tracking allocation state */
+    pthread_mutex_t lock;         /**< Mutex protecting allocation operations */
+    bf_buffer_pool_stats_t stats; /**< Real-time metrics */
 };
 
-bf_status_t bf_buffer_pool_create(size_t total_buffers,
-                                  size_t buffer_size,
-                                  size_t alignment,
+bf_status_t bf_buffer_pool_create(size_t total_buffers, size_t buffer_size, size_t alignment,
                                   bf_buffer_pool_t **out_pool)
 {
     if (out_pool == NULL || total_buffers == 0 || buffer_size == 0) {
@@ -179,7 +177,8 @@ bf_status_t bf_buffer_pool_free(bf_buffer_pool_t *pool, void *buf)
     }
 
     /* Clear allocated bit */
-    pool->allocated_bitmap[byte_idx] = (uint8_t)(pool->allocated_bitmap[byte_idx] & (uint8_t)~bit_mask);
+    pool->allocated_bitmap[byte_idx] =
+        (uint8_t)(pool->allocated_bitmap[byte_idx] & (uint8_t)~bit_mask);
 
     /* Push slot index back onto free stack */
     pool->free_stack[pool->free_top++] = slot;

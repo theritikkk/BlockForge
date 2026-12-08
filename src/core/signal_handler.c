@@ -17,23 +17,23 @@
 
 typedef struct cleanup_entry {
     bf_shutdown_cb_t cb;
-    void            *user_data;
-    int              priority;
+    void *user_data;
+    int priority;
 } cleanup_entry_t;
 
 static volatile sig_atomic_t g_shutdown_requested = 0;
 static volatile sig_atomic_t g_last_signal = 0;
-static int                   g_signal_pipe[2] = { -1, -1 };
+static int g_signal_pipe[2] = {-1, -1};
 
 static pthread_mutex_t g_cb_mutex = PTHREAD_MUTEX_INITIALIZER;
 static cleanup_entry_t g_cleanup_cbs[BF_MAX_CLEANUP_CBS];
-static size_t          g_num_cleanup_cbs = 0;
+static size_t g_num_cleanup_cbs = 0;
 
 static struct sigaction g_old_sigint;
 static struct sigaction g_old_sigterm;
 static struct sigaction g_old_sighup;
 static struct sigaction g_old_sigpipe;
-static bool             g_signals_installed = false;
+static bool g_signals_installed = false;
 
 /* ========================================================================== */
 /* Async-Signal-Safe Signal Handler                                           */

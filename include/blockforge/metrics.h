@@ -67,8 +67,8 @@ uint64_t bf_metrics_get_fsync_ops(const bf_metrics_registry_t *reg);
 uint64_t bf_metrics_get_read_bytes(const bf_metrics_registry_t *reg);
 uint64_t bf_metrics_get_write_bytes(const bf_metrics_registry_t *reg);
 uint64_t bf_metrics_get_io_errors(const bf_metrics_registry_t *reg);
-int64_t  bf_metrics_get_inflight(const bf_metrics_registry_t *reg);
-int64_t  bf_metrics_get_queue_depth(const bf_metrics_registry_t *reg);
+int64_t bf_metrics_get_inflight(const bf_metrics_registry_t *reg);
+int64_t bf_metrics_get_queue_depth(const bf_metrics_registry_t *reg);
 uint64_t bf_metrics_get_cache_hits(const bf_metrics_registry_t *reg);
 uint64_t bf_metrics_get_cache_misses(const bf_metrics_registry_t *reg);
 
@@ -85,9 +85,7 @@ const bf_histogram_t *bf_metrics_get_write_hist(const bf_metrics_registry_t *reg
  * @return BF_STATUS_OK on success, or BF_ERR_NO_MEM if buffer is too small.
  */
 BF_WARN_UNUSED
-bf_status_t bf_metrics_export_prometheus(const bf_metrics_registry_t *reg,
-                                         char *buf,
-                                         size_t buf_sz,
+bf_status_t bf_metrics_export_prometheus(const bf_metrics_registry_t *reg, char *buf, size_t buf_sz,
                                          size_t *out_written);
 
 /**

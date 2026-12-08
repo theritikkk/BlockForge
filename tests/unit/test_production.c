@@ -83,7 +83,9 @@ static void test_log_json_formatting(void)
     ASSERT_TRUE(strstr(buf, "{\"timestamp\":\"") != NULL);
     ASSERT_TRUE(strstr(buf, "\"level\":\"INFO\"") != NULL);
     ASSERT_TRUE(strstr(buf, "\"module\":\"telemetry\"") != NULL);
-    ASSERT_TRUE(strstr(buf, "\"msg\":\"Device \\\"/dev/nvme0n1\\\" online: test\\\\path\\nnewline\"") != NULL);
+    ASSERT_TRUE(
+        strstr(buf, "\"msg\":\"Device \\\"/dev/nvme0n1\\\" online: test\\\\path\\nnewline\"") !=
+        NULL);
 
     bf_log_destroy();
     fclose(mem);
@@ -104,18 +106,18 @@ static void test_argparse_flags_and_types(void)
     int64_t workers = 0;
     double threshold = 0.0;
 
-    ASSERT_EQ(bf_argparse_add_flag(&parser, 'v', "verbose", "Verbose mode", &verbose), BF_STATUS_OK);
-    ASSERT_EQ(bf_argparse_add_string(&parser, 'c', "config", "Config path", &config, false), BF_STATUS_OK);
-    ASSERT_EQ(bf_argparse_add_int(&parser, 'w', "workers", "Worker count", &workers, false), BF_STATUS_OK);
-    ASSERT_EQ(bf_argparse_add_double(&parser, 't', "thresh", "Threshold", &threshold, false), BF_STATUS_OK);
+    ASSERT_EQ(bf_argparse_add_flag(&parser, 'v', "verbose", "Verbose mode", &verbose),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_argparse_add_string(&parser, 'c', "config", "Config path", &config, false),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_argparse_add_int(&parser, 'w', "workers", "Worker count", &workers, false),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_argparse_add_double(&parser, 't', "thresh", "Threshold", &threshold, false),
+              BF_STATUS_OK);
 
     char *test_argv[] = {
-        (char *)"test_app",
-        (char *)"-v",
-        (char *)"-c", (char *)"/etc/blockforge.conf",
-        (char *)"--workers=16",
-        (char *)"--thresh", (char *)"98.5"
-    };
+        (char *)"test_app",     (char *)"-v",       (char *)"-c",  (char *)"/etc/blockforge.conf",
+        (char *)"--workers=16", (char *)"--thresh", (char *)"98.5"};
     int argc = sizeof(test_argv) / sizeof(test_argv[0]);
 
     int sub_idx = -1;
@@ -138,18 +140,19 @@ static void test_argparse_errors_and_help(void)
     bf_argparse_init(&parser, "test_app", "Unit Test Parser", "1.0");
 
     int64_t val = 0;
-    ASSERT_EQ(bf_argparse_add_int(&parser, 'n', "number", "Number option", &val, false), BF_STATUS_OK);
+    ASSERT_EQ(bf_argparse_add_int(&parser, 'n', "number", "Number option", &val, false),
+              BF_STATUS_OK);
 
     /* 1. Test Unknown Option */
-    char *argv_bad[] = { (char *)"test_app", (char *)"--unknown" };
+    char *argv_bad[] = {(char *)"test_app", (char *)"--unknown"};
     ASSERT_EQ(bf_argparse_parse(&parser, 2, argv_bad, NULL), BF_ERR_INVALID_ARG);
 
     /* 2. Test Invalid Number */
-    char *argv_not_int[] = { (char *)"test_app", (char *)"-n", (char *)"invalid_digits" };
+    char *argv_not_int[] = {(char *)"test_app", (char *)"-n", (char *)"invalid_digits"};
     ASSERT_EQ(bf_argparse_parse(&parser, 3, argv_not_int, NULL), BF_ERR_INVALID_ARG);
 
     /* 3. Test Help Flag */
-    char *argv_help[] = { (char *)"test_app", (char *)"--help" };
+    char *argv_help[] = {(char *)"test_app", (char *)"--help"};
     ASSERT_EQ(bf_argparse_parse(&parser, 2, argv_help, NULL), BF_STATUS_OK);
     ASSERT_TRUE(parser.help_requested);
 }
@@ -163,10 +166,11 @@ static void test_argparse_subcommands(void)
     bf_argparser_t parser;
     bf_argparse_init(&parser, "blockforge", "Subcommand Test", "2.0");
 
-    ASSERT_EQ(bf_argparse_add_subcommand(&parser, "server", "Run server daemon", NULL), BF_STATUS_OK);
+    ASSERT_EQ(bf_argparse_add_subcommand(&parser, "server", "Run server daemon", NULL),
+              BF_STATUS_OK);
     ASSERT_EQ(bf_argparse_add_subcommand(&parser, "bench", "Run benchmarks", NULL), BF_STATUS_OK);
 
-    char *argv_sub[] = { (char *)"blockforge", (char *)"bench", (char *)"--dummy" };
+    char *argv_sub[] = {(char *)"blockforge", (char *)"bench", (char *)"--dummy"};
     int sub_idx = -1;
     ASSERT_EQ(bf_argparse_parse(&parser, 3, argv_sub, &sub_idx), BF_STATUS_OK);
     ASSERT_EQ(sub_idx, 1); /* "bench" is index 1 */

@@ -16,7 +16,7 @@
 #include <unistd.h>
 
 struct bf_wal_healer {
-    char            wal_path[256];
+    char wal_path[256];
     pthread_mutex_t lock;
 };
 
@@ -48,18 +48,18 @@ bf_status_t bf_wal_healer_create(const char *wal_path, bf_wal_healer_t **out_hea
 }
 
 typedef struct tx_status {
-    uint64_t          tx_id;
-    bool              committed;
-    bool              aborted;
+    uint64_t tx_id;
+    bool committed;
+    bool aborted;
     struct tx_status *next;
 } tx_status_t;
 
 typedef struct candidate_write {
-    uint64_t                tx_id;
-    uint64_t                lsn;
-    off_t                   payload_file_offset;
-    uint32_t                payload_len;
-    uint32_t                payload_crc32;
+    uint64_t tx_id;
+    uint64_t lsn;
+    off_t payload_file_offset;
+    uint32_t payload_len;
+    uint32_t payload_crc32;
     struct candidate_write *next;
 } candidate_write_t;
 
@@ -86,7 +86,8 @@ bf_status_t bf_wal_heal_lookup(uint64_t lba, void *out_buf, void *user_ctx)
     }
 
     bf_wal_header_t header;
-    if (pread(fd, &header, sizeof(header), 0) != (ssize_t)sizeof(header) || header.magic != BF_WAL_MAGIC) {
+    if (pread(fd, &header, sizeof(header), 0) != (ssize_t)sizeof(header) ||
+        header.magic != BF_WAL_MAGIC) {
         (void)close(fd);
         pthread_mutex_unlock(&healer->lock);
         return BF_ERR_CORRUPT;

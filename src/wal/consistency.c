@@ -29,11 +29,11 @@ static uint32_t compute_record_header_crc(const bf_wal_record_header_t *rec)
 }
 
 typedef struct fsck_tx {
-    uint64_t         tx_id;
-    bool             committed;
-    bool             aborted;
-    uint32_t         write_count;
-    struct fsck_tx  *next;
+    uint64_t tx_id;
+    bool committed;
+    bool aborted;
+    uint32_t write_count;
+    struct fsck_tx *next;
 } fsck_tx_t;
 
 static fsck_tx_t *find_or_create_tx(fsck_tx_t **head, uint64_t tx_id)
@@ -142,7 +142,8 @@ bf_status_t bf_fsck_wal(const char *wal_path, bf_fsck_wal_report_t *out_report)
             }
 
             ssize_t pr = pread(fd, payload, rec.payload_len, offset + (off_t)sizeof(rec));
-            if (pr != (ssize_t)rec.payload_len || bf_crc32(payload, rec.payload_len) != rec.payload_crc32) {
+            if (pr != (ssize_t)rec.payload_len ||
+                bf_crc32(payload, rec.payload_len) != rec.payload_crc32) {
                 free(payload);
                 if (offset + (off_t)sizeof(rec) + (off_t)rec.payload_len >= st.st_size) {
                     out_report->torn_writes_detected++;
@@ -194,28 +195,25 @@ bf_status_t bf_fsck_wal(const char *wal_path, bf_fsck_wal_report_t *out_report)
 
     free_tx_list(tx_list);
 
-    out_report->is_clean = (out_report->header_valid &&
-                            out_report->records_corrupted == 0ULL &&
+    out_report->is_clean = (out_report->header_valid && out_report->records_corrupted == 0ULL &&
                             out_report->torn_writes_detected == 0ULL);
 
-    out_report->recovery_needed = (!out_report->is_clean ||
-                                   out_report->tx_incomplete > 0ULL ||
+    out_report->recovery_needed = (!out_report->is_clean || out_report->tx_incomplete > 0ULL ||
                                    out_report->records_valid > 0ULL);
 
     return BF_STATUS_OK;
 }
 
 typedef struct block_entry {
-    uint64_t             tx_id;
-    uint64_t             lba;
-    uint32_t             block_count;
-    uint32_t             payload_len;
-    uint8_t             *payload;
-    struct block_entry  *next;
+    uint64_t tx_id;
+    uint64_t lba;
+    uint32_t block_count;
+    uint32_t payload_len;
+    uint8_t *payload;
+    struct block_entry *next;
 } block_entry_t;
 
-bf_status_t bf_fsck_device(bf_block_device_t *dev,
-                           const char *wal_path,
+bf_status_t bf_fsck_device(bf_block_device_t *dev, const char *wal_path,
                            bf_fsck_device_report_t *out_report)
 {
     if (dev == NULL || wal_path == NULL || out_report == NULL) {
@@ -274,7 +272,8 @@ bf_status_t bf_fsck_device(bf_block_device_t *dev,
             }
 
             ssize_t pr = pread(fd, payload, rec.payload_len, offset + (off_t)sizeof(rec));
-            if (pr != (ssize_t)rec.payload_len || bf_crc32(payload, rec.payload_len) != rec.payload_crc32) {
+            if (pr != (ssize_t)rec.payload_len ||
+                bf_crc32(payload, rec.payload_len) != rec.payload_crc32) {
                 free(payload);
                 break;
             }
@@ -374,8 +373,8 @@ bf_status_t bf_fsck_device(bf_block_device_t *dev,
         blocks_head = nb;
     }
 
-    out_report->is_consistent = (out_report->missing_committed_writes == 0ULL &&
-                                 out_report->uncommitted_leaks == 0ULL);
+    out_report->is_consistent =
+        (out_report->missing_committed_writes == 0ULL && out_report->uncommitted_leaks == 0ULL);
 
     return BF_STATUS_OK;
 }
@@ -391,27 +390,33 @@ void bf_fsck_print_report(const bf_fsck_wal_report_t *wal_rep,
     if (wal_rep != NULL) {
         printf(" WAL Journal Audit:\n");
         printf("   Header Status:         %s\n", wal_rep->header_valid ? "VALID" : "CORRUPT");
-        printf("   Clean State:           %s\n", wal_rep->is_clean ? "CLEAN" : "DIRTY / ANOMALIES PRESENT");
+        printf("   Clean State:           %s\n",
+               wal_rep->is_clean ? "CLEAN" : "DIRTY / ANOMALIES PRESENT");
         printf("   Recovery Needed:       %s\n", wal_rep->recovery_needed ? "YES" : "NO");
         printf("   Total Records:         %llu\n", (unsigned long long)wal_rep->records_total);
         printf("   Valid Records:         %llu\n", (unsigned long long)wal_rep->records_valid);
         printf("   Corrupted Records:     %llu\n", (unsigned long long)wal_rep->records_corrupted);
-        printf("   Torn Writes Detected:  %llu\n", (unsigned long long)wal_rep->torn_writes_detected);
+        printf("   Torn Writes Detected:  %llu\n",
+               (unsigned long long)wal_rep->torn_writes_detected);
         printf("   Committed Tx:          %llu\n", (unsigned long long)wal_rep->tx_committed);
         printf("   Aborted Tx:            %llu\n", (unsigned long long)wal_rep->tx_aborted);
         printf("   Incomplete / Open Tx:  %llu\n", (unsigned long long)wal_rep->tx_incomplete);
         printf("   Latest LSN:            %llu\n", (unsigned long long)wal_rep->last_lsn);
         printf("   Checkpoint LSN:        %llu\n", (unsigned long long)wal_rep->checkpoint_lsn);
-        printf("--------------------------------------------------------------------------------\n");
+        printf(
+            "--------------------------------------------------------------------------------\n");
     }
 
     if (dev_rep != NULL) {
         printf(" Block Device Invariant Audit:\n");
-        printf("   Device Consistency:    %s\n", dev_rep->is_consistent ? "CONSISTENT" : "INCONSISTENT / RECOVERY REQUIRED");
+        printf("   Device Consistency:    %s\n",
+               dev_rep->is_consistent ? "CONSISTENT" : "INCONSISTENT / RECOVERY REQUIRED");
         printf("   Blocks Checked:        %llu\n", (unsigned long long)dev_rep->blocks_checked);
         printf("   Blocks Consistent:     %llu\n", (unsigned long long)dev_rep->blocks_consistent);
-        printf("   Missing Committed:     %llu\n", (unsigned long long)dev_rep->missing_committed_writes);
+        printf("   Missing Committed:     %llu\n",
+               (unsigned long long)dev_rep->missing_committed_writes);
         printf("   Uncommitted Leaks:     %llu\n", (unsigned long long)dev_rep->uncommitted_leaks);
-        printf("================================================================================\n\n");
+        printf(
+            "================================================================================\n\n");
     }
 }

@@ -177,7 +177,7 @@ static void test_raid1_mirroring(void)
 
 static void test_raid5_degraded_reconstruction(void)
 {
-    const uint32_t num_disks = 4; /* 3 Data + 1 Parity */
+    const uint32_t num_disks = 4;               /* 3 Data + 1 Parity */
     const uint64_t disk_size = 64ULL * 1024ULL; /* 16 blocks */
     const uint32_t block_size = 4096;
 
@@ -245,7 +245,7 @@ static void test_raid5_degraded_reconstruction(void)
 
 static void test_raid6_dual_failure_recovery(void)
 {
-    const uint32_t num_disks = 5; /* 3 Data + 2 Parity (P, Q) */
+    const uint32_t num_disks = 5;               /* 3 Data + 2 Parity (P, Q) */
     const uint64_t disk_size = 64ULL * 1024ULL; /* 16 blocks */
     const uint32_t block_size = 4096;
 
@@ -363,8 +363,8 @@ static void test_raid_rebuild_and_scrub(void)
 
 typedef struct raid_thread_arg {
     bf_block_device_t *bdev;
-    uint32_t           thread_id;
-    bool               success;
+    uint32_t thread_id;
+    bool success;
 } raid_thread_arg_t;
 
 static void *raid_concurrent_worker(void *arg)

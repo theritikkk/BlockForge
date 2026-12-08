@@ -10,17 +10,17 @@
 #include "eviction.h"
 
 struct bf_page_cache {
-    bf_block_device_t    *dev;
-    uint32_t              capacity;
-    uint32_t              count;
-    uint32_t              block_size;
-    bf_page_t            *pages;
-    uint8_t              *data_arena;
-    bf_page_t           **hash_buckets;
-    uint32_t              num_buckets;
-    uint32_t              bucket_mask;
+    bf_block_device_t *dev;
+    uint32_t capacity;
+    uint32_t count;
+    uint32_t block_size;
+    bf_page_t *pages;
+    uint8_t *data_arena;
+    bf_page_t **hash_buckets;
+    uint32_t num_buckets;
+    uint32_t bucket_mask;
     bf_eviction_policy_t *eviction;
-    bf_cache_stats_t      stats;
+    bf_cache_stats_t stats;
 };
 
 static inline uint32_t hash_lba(uint64_t lba, uint32_t mask)
@@ -92,20 +92,18 @@ static bf_status_t get_or_evict_page(bf_page_cache_t *cache, bf_page_t **out_pag
     hash_remove(cache, victim);
     cache->stats.evictions++;
 
-    victim->flags     = BF_PAGE_F_CLEAN;
+    victim->flags = BF_PAGE_F_CLEAN;
     victim->pin_count = 0U;
     victim->hash_next = NULL;
-    victim->lru_prev  = NULL;
-    victim->lru_next  = NULL;
+    victim->lru_prev = NULL;
+    victim->lru_next = NULL;
 
     *out_page = victim;
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_page_cache_create(bf_block_device_t *dev,
-                                 uint32_t capacity_pages,
-                                 bf_cache_policy_t policy,
-                                 bf_page_cache_t **out_cache)
+bf_status_t bf_page_cache_create(bf_block_device_t *dev, uint32_t capacity_pages,
+                                 bf_cache_policy_t policy, bf_page_cache_t **out_cache)
 {
     if (dev == NULL || out_cache == NULL || capacity_pages < 2U) {
         return BF_ERR_INVALID_ARG;
@@ -118,9 +116,9 @@ bf_status_t bf_page_cache_create(bf_block_device_t *dev,
         return BF_ERR_NO_MEM;
     }
 
-    cache->dev        = dev;
-    cache->capacity   = capacity_pages;
-    cache->count      = 0U;
+    cache->dev = dev;
+    cache->capacity = capacity_pages;
+    cache->count = 0U;
     cache->block_size = bf_dev_get_block_size(dev);
 
     /* Allocate page descriptors */
@@ -141,7 +139,7 @@ bf_status_t bf_page_cache_create(bf_block_device_t *dev,
 
     /* Slice contiguous arena into 4 KB page frames */
     for (uint32_t i = 0; i < capacity_pages; ++i) {
-        cache->pages[i].data  = cache->data_arena + ((size_t)i * (size_t)cache->block_size);
+        cache->pages[i].data = cache->data_arena + ((size_t)i * (size_t)cache->block_size);
         cache->pages[i].flags = BF_PAGE_F_CLEAN;
     }
 
@@ -150,8 +148,8 @@ bf_status_t bf_page_cache_create(bf_block_device_t *dev,
     while (buckets < capacity_pages * 2U) {
         buckets <<= 1U;
     }
-    cache->num_buckets  = buckets;
-    cache->bucket_mask  = buckets - 1U;
+    cache->num_buckets = buckets;
+    cache->bucket_mask = buckets - 1U;
     cache->hash_buckets = (bf_page_t **)calloc(buckets, sizeof(bf_page_t *));
     if (cache->hash_buckets == NULL) {
         free(cache->data_arena);
@@ -182,10 +180,7 @@ bf_status_t bf_page_cache_create(bf_block_device_t *dev,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_page_cache_read(bf_page_cache_t *cache,
-                               uint64_t lba,
-                               uint32_t num_blocks,
-                               void *buf)
+bf_status_t bf_page_cache_read(bf_page_cache_t *cache, uint64_t lba, uint32_t num_blocks, void *buf)
 {
     if (cache == NULL || buf == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -221,22 +216,21 @@ bf_status_t bf_page_cache_read(bf_page_cache_t *cache,
                 return st;
             }
 
-            new_page->lba   = curr_lba;
+            new_page->lba = curr_lba;
             new_page->flags = BF_PAGE_F_CLEAN;
 
             hash_insert(cache, new_page);
             cache->eviction->ops->insert(cache->eviction, new_page);
 
-            memcpy(dest + ((size_t)i * (size_t)cache->block_size), new_page->data, cache->block_size);
+            memcpy(dest + ((size_t)i * (size_t)cache->block_size), new_page->data,
+                   cache->block_size);
         }
     }
 
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_page_cache_write(bf_page_cache_t *cache,
-                                uint64_t lba,
-                                uint32_t num_blocks,
+bf_status_t bf_page_cache_write(bf_page_cache_t *cache, uint64_t lba, uint32_t num_blocks,
                                 const void *buf)
 {
     if (cache == NULL || buf == NULL) {
@@ -273,8 +267,9 @@ bf_status_t bf_page_cache_write(bf_page_cache_t *cache,
                 return st;
             }
 
-            new_page->lba   = curr_lba;
-            memcpy(new_page->data, src + ((size_t)i * (size_t)cache->block_size), cache->block_size);
+            new_page->lba = curr_lba;
+            memcpy(new_page->data, src + ((size_t)i * (size_t)cache->block_size),
+                   cache->block_size);
             new_page->flags = BF_PAGE_F_DIRTY;
             cache->stats.dirty_pages++;
 

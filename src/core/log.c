@@ -15,57 +15,79 @@
 #define BF_LOG_MSG_MAX 2048
 
 static pthread_mutex_t g_log_mutex = PTHREAD_MUTEX_INITIALIZER;
-static bf_log_level_t  g_log_level = BF_LOG_INFO;
+static bf_log_level_t g_log_level = BF_LOG_INFO;
 static bf_log_format_t g_log_format = BF_LOG_FORMAT_TEXT;
-static FILE           *g_custom_stream = NULL;
-static FILE           *g_file_sink = NULL;
-static bool            g_initialized = false;
+static FILE *g_custom_stream = NULL;
+static FILE *g_file_sink = NULL;
+static bool g_initialized = false;
 
 /* ANSI Color Escape Codes */
-#define COLOR_RESET   "\033[0m"
-#define COLOR_TRACE   "\033[36m"      /* Cyan */
-#define COLOR_DEBUG   "\033[34m"      /* Blue */
-#define COLOR_INFO    "\033[32m"      /* Green */
-#define COLOR_WARN    "\033[33m"      /* Yellow */
-#define COLOR_ERROR   "\033[31m"      /* Red */
-#define COLOR_FATAL   "\033[1;35m"    /* Bold Magenta */
+#define COLOR_RESET "\033[0m"
+#define COLOR_TRACE "\033[36m"   /* Cyan */
+#define COLOR_DEBUG "\033[34m"   /* Blue */
+#define COLOR_INFO  "\033[32m"   /* Green */
+#define COLOR_WARN  "\033[33m"   /* Yellow */
+#define COLOR_ERROR "\033[31m"   /* Red */
+#define COLOR_FATAL "\033[1;35m" /* Bold Magenta */
 
 static const char *level_color(bf_log_level_t level)
 {
     switch (level) {
-    case BF_LOG_TRACE: return COLOR_TRACE;
-    case BF_LOG_DEBUG: return COLOR_DEBUG;
-    case BF_LOG_INFO:  return COLOR_INFO;
-    case BF_LOG_WARN:  return COLOR_WARN;
-    case BF_LOG_ERROR: return COLOR_ERROR;
-    case BF_LOG_FATAL: return COLOR_FATAL;
-    default:           return COLOR_RESET;
+    case BF_LOG_TRACE:
+        return COLOR_TRACE;
+    case BF_LOG_DEBUG:
+        return COLOR_DEBUG;
+    case BF_LOG_INFO:
+        return COLOR_INFO;
+    case BF_LOG_WARN:
+        return COLOR_WARN;
+    case BF_LOG_ERROR:
+        return COLOR_ERROR;
+    case BF_LOG_FATAL:
+        return COLOR_FATAL;
+    default:
+        return COLOR_RESET;
     }
 }
 
 const char *bf_log_level_str(bf_log_level_t level)
 {
     switch (level) {
-    case BF_LOG_TRACE: return "TRACE";
-    case BF_LOG_DEBUG: return "DEBUG";
-    case BF_LOG_INFO:  return "INFO";
-    case BF_LOG_WARN:  return "WARN";
-    case BF_LOG_ERROR: return "ERROR";
-    case BF_LOG_FATAL: return "FATAL";
-    default:           return "UNKNOWN";
+    case BF_LOG_TRACE:
+        return "TRACE";
+    case BF_LOG_DEBUG:
+        return "DEBUG";
+    case BF_LOG_INFO:
+        return "INFO";
+    case BF_LOG_WARN:
+        return "WARN";
+    case BF_LOG_ERROR:
+        return "ERROR";
+    case BF_LOG_FATAL:
+        return "FATAL";
+    default:
+        return "UNKNOWN";
     }
 }
 
 bf_log_level_t bf_log_level_parse(const char *str)
 {
-    if (str == NULL) return BF_LOG_INFO;
-    if (strcasecmp(str, "trace") == 0) return BF_LOG_TRACE;
-    if (strcasecmp(str, "debug") == 0) return BF_LOG_DEBUG;
-    if (strcasecmp(str, "info") == 0)  return BF_LOG_INFO;
-    if (strcasecmp(str, "warn") == 0 || strcasecmp(str, "warning") == 0) return BF_LOG_WARN;
-    if (strcasecmp(str, "error") == 0) return BF_LOG_ERROR;
-    if (strcasecmp(str, "fatal") == 0) return BF_LOG_FATAL;
-    if (strcasecmp(str, "off") == 0)   return BF_LOG_OFF;
+    if (str == NULL)
+        return BF_LOG_INFO;
+    if (strcasecmp(str, "trace") == 0)
+        return BF_LOG_TRACE;
+    if (strcasecmp(str, "debug") == 0)
+        return BF_LOG_DEBUG;
+    if (strcasecmp(str, "info") == 0)
+        return BF_LOG_INFO;
+    if (strcasecmp(str, "warn") == 0 || strcasecmp(str, "warning") == 0)
+        return BF_LOG_WARN;
+    if (strcasecmp(str, "error") == 0)
+        return BF_LOG_ERROR;
+    if (strcasecmp(str, "fatal") == 0)
+        return BF_LOG_FATAL;
+    if (strcasecmp(str, "off") == 0)
+        return BF_LOG_OFF;
     return BF_LOG_INFO;
 }
 
@@ -183,12 +205,8 @@ static void escape_json_string(const char *src, char *dst, size_t dst_size)
     dst[out_idx] = '\0';
 }
 
-void bf_log_write_va(bf_log_level_t level,
-                     const char *module,
-                     const char *file,
-                     int line,
-                     const char *fmt,
-                     va_list args)
+void bf_log_write_va(bf_log_level_t level, const char *module, const char *file, int line,
+                     const char *fmt, va_list args)
 {
     pthread_mutex_lock(&g_log_mutex);
 
@@ -226,10 +244,9 @@ void bf_log_write_va(bf_log_level_t level,
                  "{\"timestamp\":\"%04d-%02d-%02dT%02d:%02d:%02d.%06uZ\","
                  "\"level\":\"%s\",\"module\":\"%s\",\"file\":\"%s\",\"line\":%d,"
                  "\"msg\":\"%s\"}\n",
-                 tm_buf.tm_year + 1900, tm_buf.tm_mon + 1, tm_buf.tm_mday,
-                 tm_buf.tm_hour, tm_buf.tm_min, tm_buf.tm_sec, usec,
-                 bf_log_level_str(level), module ? module : "root",
-                 base_file, line, escaped_msg);
+                 tm_buf.tm_year + 1900, tm_buf.tm_mon + 1, tm_buf.tm_mday, tm_buf.tm_hour,
+                 tm_buf.tm_min, tm_buf.tm_sec, usec, bf_log_level_str(level),
+                 module ? module : "root", base_file, line, escaped_msg);
 
         fputs(json_line, target);
         if (g_file_sink != NULL) {
@@ -247,11 +264,9 @@ void bf_log_write_va(bf_log_level_t level,
         char text_line[BF_LOG_MSG_MAX + 256];
         snprintf(text_line, sizeof(text_line),
                  "[%04d-%02d-%02d %02d:%02d:%02d.%06u] %s[%-5s]%s [%s] (%s:%d): %s\n",
-                 tm_buf.tm_year + 1900, tm_buf.tm_mon + 1, tm_buf.tm_mday,
-                 tm_buf.tm_hour, tm_buf.tm_min, tm_buf.tm_sec, usec,
-                 color, bf_log_level_str(level), reset,
-                 module ? module : "core",
-                 base_file, line, msg_buf);
+                 tm_buf.tm_year + 1900, tm_buf.tm_mon + 1, tm_buf.tm_mday, tm_buf.tm_hour,
+                 tm_buf.tm_min, tm_buf.tm_sec, usec, color, bf_log_level_str(level), reset,
+                 module ? module : "core", base_file, line, msg_buf);
 
         fputs(text_line, target);
         if (g_file_sink != NULL) {
@@ -259,11 +274,9 @@ void bf_log_write_va(bf_log_level_t level,
             char file_line[BF_LOG_MSG_MAX + 256];
             snprintf(file_line, sizeof(file_line),
                      "[%04d-%02d-%02d %02d:%02d:%02d.%06u] [%-5s] [%s] (%s:%d): %s\n",
-                     tm_buf.tm_year + 1900, tm_buf.tm_mon + 1, tm_buf.tm_mday,
-                     tm_buf.tm_hour, tm_buf.tm_min, tm_buf.tm_sec, usec,
-                     bf_log_level_str(level),
-                     module ? module : "core",
-                     base_file, line, msg_buf);
+                     tm_buf.tm_year + 1900, tm_buf.tm_mon + 1, tm_buf.tm_mday, tm_buf.tm_hour,
+                     tm_buf.tm_min, tm_buf.tm_sec, usec, bf_log_level_str(level),
+                     module ? module : "core", base_file, line, msg_buf);
             fputs(file_line, g_file_sink);
         }
     }
@@ -271,10 +284,7 @@ void bf_log_write_va(bf_log_level_t level,
     pthread_mutex_unlock(&g_log_mutex);
 }
 
-void bf_log_write(bf_log_level_t level,
-                  const char *module,
-                  const char *file,
-                  int line,
+void bf_log_write(bf_log_level_t level, const char *module, const char *file, int line,
                   const char *fmt, ...)
 {
     va_list args;

@@ -238,11 +238,7 @@ bf_async_sqe_t *bf_async_get_sqe(bf_async_t *async)
     return sqe;
 }
 
-void bf_async_prep_read(bf_async_sqe_t *sqe,
-                        int fd,
-                        void *buf,
-                        uint32_t len,
-                        uint64_t offset,
+void bf_async_prep_read(bf_async_sqe_t *sqe, int fd, void *buf, uint32_t len, uint64_t offset,
                         uint64_t user_data)
 {
     if (sqe == NULL) {
@@ -256,12 +252,8 @@ void bf_async_prep_read(bf_async_sqe_t *sqe,
     sqe->user_data = user_data;
 }
 
-void bf_async_prep_write(bf_async_sqe_t *sqe,
-                         int fd,
-                         const void *buf,
-                         uint32_t len,
-                         uint64_t offset,
-                         uint64_t user_data)
+void bf_async_prep_write(bf_async_sqe_t *sqe, int fd, const void *buf, uint32_t len,
+                         uint64_t offset, uint64_t user_data)
 {
     if (sqe == NULL) {
         return;
@@ -362,9 +354,8 @@ bf_status_t bf_async_submit_and_wait(bf_async_t *async, uint32_t wait_nr, uint32
         async->tasks[idx].sqe = async->sq_entries[idx];
 
         (void)atomic_fetch_add_explicit(&async->in_flight, 1U, memory_order_relaxed);
-        bf_status_t sub_st = bf_thread_pool_submit(async->thread_pool,
-                                                   async_worker_task,
-                                                   &async->tasks[idx]);
+        bf_status_t sub_st =
+            bf_thread_pool_submit(async->thread_pool, async_worker_task, &async->tasks[idx]);
         if (sub_st != BF_STATUS_OK) {
             (void)atomic_fetch_sub_explicit(&async->in_flight, 1U, memory_order_relaxed);
             uint32_t cq_idx = async->cq_tail & (async->cq_capacity - 1U);
@@ -440,7 +431,8 @@ bf_status_t bf_async_wait_cqe(bf_async_t *async, bf_async_cqe_t *out_cqe)
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_async_wait_cqe_timeout(bf_async_t *async, bf_async_cqe_t *out_cqe, uint32_t timeout_ms)
+bf_status_t bf_async_wait_cqe_timeout(bf_async_t *async, bf_async_cqe_t *out_cqe,
+                                      uint32_t timeout_ms)
 {
     if (async == NULL || out_cqe == NULL) {
         return BF_ERR_INVALID_ARG;

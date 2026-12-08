@@ -17,19 +17,19 @@ extern "C" {
 /* ========================================================================== */
 
 /** Create backing file/device if it does not already exist. */
-#define BF_DEV_F_CREATE    (1U << 0)
+#define BF_DEV_F_CREATE (1U << 0)
 
 /** Bypass kernel page cache using direct I/O (O_DIRECT / F_NOCACHE). */
-#define BF_DEV_F_DIRECT    (1U << 1)
+#define BF_DEV_F_DIRECT (1U << 1)
 
 /** Synchronous writes (O_SYNC / O_DSYNC semantics). */
-#define BF_DEV_F_SYNC      (1U << 2)
+#define BF_DEV_F_SYNC (1U << 2)
 
 /** Open device in read-only mode (all writes return error). */
-#define BF_DEV_F_READONLY  (1U << 3)
+#define BF_DEV_F_READONLY (1U << 3)
 
 /** Truncate existing device image to zero bytes on open if creating. */
-#define BF_DEV_F_TRUNC     (1U << 4)
+#define BF_DEV_F_TRUNC (1U << 4)
 
 /* ========================================================================== */
 /* Block Device Data Structures                                               */
@@ -42,10 +42,12 @@ typedef struct bf_block_device bf_block_device_t;
  */
 typedef struct bf_block_device_ops {
     /** Reads contiguous blocks from the device starting at LBA. */
-    bf_status_t (*read_blocks)(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf);
+    bf_status_t (*read_blocks)(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                               void *buf);
 
     /** Writes contiguous blocks to the device starting at LBA. */
-    bf_status_t (*write_blocks)(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf);
+    bf_status_t (*write_blocks)(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                const void *buf);
 
     /** Flushes any in-flight or volatile dirty data to persistent storage. */
     bf_status_t (*flush)(bf_block_device_t *dev);
@@ -61,12 +63,12 @@ typedef struct bf_block_device_ops {
  * @brief Common block device abstraction.
  */
 struct bf_block_device {
-    const bf_block_device_ops_t *ops;  /**< Backend operation dispatch table */
-    uint64_t total_blocks;             /**< Total capacity in logical blocks */
-    uint32_t block_size;               /**< Logical block size in bytes (e.g. 4096) */
-    uint32_t flags;                    /**< Open flags (BF_DEV_F_*) */
-    bool is_open;                      /**< Device open status */
-    void *backend_priv;                /**< Backend private context pointer */
+    const bf_block_device_ops_t *ops; /**< Backend operation dispatch table */
+    uint64_t total_blocks;            /**< Total capacity in logical blocks */
+    uint32_t block_size;              /**< Logical block size in bytes (e.g. 4096) */
+    uint32_t flags;                   /**< Open flags (BF_DEV_F_*) */
+    bool is_open;                     /**< Device open status */
+    void *backend_priv;               /**< Backend private context pointer */
 };
 
 /* ========================================================================== */
@@ -82,7 +84,8 @@ struct bf_block_device {
  * @return BF_STATUS_OK on success, or error status code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_dev_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf);
+bf_status_t bf_dev_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                               void *buf);
 
 /**
  * @brief Writes contiguous blocks to the device.
@@ -93,7 +96,8 @@ bf_status_t bf_dev_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t nu
  * @return BF_STATUS_OK on success, or error status code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_dev_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf);
+bf_status_t bf_dev_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                const void *buf);
 
 /**
  * @brief Flushes all dirty data and metadata to persistent media.
@@ -140,11 +144,8 @@ bool bf_dev_is_open(const bf_block_device_t *dev);
  * @return BF_STATUS_OK on success, or error status code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_file_device_open(const char *path,
-                                uint64_t size_bytes,
-                                uint32_t block_size,
-                                uint32_t flags,
-                                bf_block_device_t **out_dev);
+bf_status_t bf_file_device_open(const char *path, uint64_t size_bytes, uint32_t block_size,
+                                uint32_t flags, bf_block_device_t **out_dev);
 
 /**
  * @brief Retrieves the underlying OS file descriptor for a file-backed device.

@@ -28,7 +28,8 @@ static const bf_block_device_ops_t s_clone_ops;
 /* Thin Volume Operations Table Implementation                                */
 /* ========================================================================== */
 
-static bf_status_t thin_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf)
+static bf_status_t thin_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                    void *buf)
 {
     if (dev == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -75,7 +76,8 @@ static bf_status_t thin_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32
     return BF_STATUS_OK;
 }
 
-static bf_status_t thin_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+static bf_status_t thin_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                     const void *buf)
 {
     if (dev == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -184,10 +186,11 @@ static bf_status_t thin_write_blocks(bf_block_device_t *dev, uint64_t lba, uint3
 
 static bf_status_t thin_flush(bf_block_device_t *dev)
 {
-    if (dev == NULL) return BF_ERR_INVALID_ARG;
+    if (dev == NULL)
+        return BF_ERR_INVALID_ARG;
     bf_thin_volume_t *vol = (bf_thin_volume_t *)dev->backend_priv;
-    if (vol->pool != NULL && vol->pool->dev != NULL &&
-        vol->pool->dev->ops != NULL && vol->pool->dev->ops->flush != NULL) {
+    if (vol->pool != NULL && vol->pool->dev != NULL && vol->pool->dev->ops != NULL &&
+        vol->pool->dev->ops->flush != NULL) {
         return vol->pool->dev->ops->flush(vol->pool->dev);
     }
     return BF_STATUS_OK;
@@ -195,31 +198,32 @@ static bf_status_t thin_flush(bf_block_device_t *dev)
 
 static bf_status_t thin_close(bf_block_device_t *dev)
 {
-    if (dev == NULL) return BF_ERR_INVALID_ARG;
+    if (dev == NULL)
+        return BF_ERR_INVALID_ARG;
     dev->is_open = false;
     return BF_STATUS_OK;
 }
 
 static void thin_destroy(bf_block_device_t *dev)
 {
-    if (dev == NULL) return;
+    if (dev == NULL)
+        return;
     bf_thin_volume_destroy((bf_thin_volume_t *)dev->backend_priv);
 }
 
 static const bf_block_device_ops_t s_thin_volume_ops = {
-    .read_blocks  = thin_read_blocks,
+    .read_blocks = thin_read_blocks,
     .write_blocks = thin_write_blocks,
-    .flush        = thin_flush,
-    .close        = thin_close,
-    .destroy      = thin_destroy,
+    .flush = thin_flush,
+    .close = thin_close,
+    .destroy = thin_destroy,
 };
 
 /* ========================================================================== */
 /* Public Thin Volume APIs                                                    */
 /* ========================================================================== */
 
-bf_status_t bf_thin_volume_create(bf_storage_pool_t *pool,
-                                  const bf_volume_config_t *cfg,
+bf_status_t bf_thin_volume_create(bf_storage_pool_t *pool, const bf_volume_config_t *cfg,
                                   bf_thin_volume_t **out_vol)
 {
     if (pool == NULL || cfg == NULL || out_vol == NULL || cfg->virtual_blocks == 0) {
@@ -305,7 +309,8 @@ bf_status_t bf_thin_volume_discard(bf_thin_volume_t *vol, uint64_t lba, uint32_t
 
 void bf_thin_volume_destroy(bf_thin_volume_t *vol)
 {
-    if (vol == NULL) return;
+    if (vol == NULL)
+        return;
 
     pthread_mutex_lock(&vol->lock);
     bf_pool_unregister_virtual(vol->pool, vol->bdev.total_blocks);
@@ -321,7 +326,8 @@ void bf_thin_volume_destroy(bf_thin_volume_t *vol)
 /* Snapshot Operations Table Implementation                                   */
 /* ========================================================================== */
 
-static bf_status_t snap_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf)
+static bf_status_t snap_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                    void *buf)
 {
     if (dev == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -365,9 +371,13 @@ static bf_status_t snap_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32
     return BF_STATUS_OK;
 }
 
-static bf_status_t snap_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+static bf_status_t snap_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                     const void *buf)
 {
-    (void)dev; (void)lba; (void)num_blocks; (void)buf;
+    (void)dev;
+    (void)lba;
+    (void)num_blocks;
+    (void)buf;
     return BF_ERR_UNSUPPORTED; /* Snapshots are strictly read-only */
 }
 
@@ -379,23 +389,25 @@ static bf_status_t snap_flush(bf_block_device_t *dev)
 
 static bf_status_t snap_close(bf_block_device_t *dev)
 {
-    if (dev == NULL) return BF_ERR_INVALID_ARG;
+    if (dev == NULL)
+        return BF_ERR_INVALID_ARG;
     dev->is_open = false;
     return BF_STATUS_OK;
 }
 
 static void snap_destroy(bf_block_device_t *dev)
 {
-    if (dev == NULL) return;
+    if (dev == NULL)
+        return;
     bf_snapshot_destroy((bf_snapshot_t *)dev->backend_priv);
 }
 
 static const bf_block_device_ops_t s_snapshot_ops = {
-    .read_blocks  = snap_read_blocks,
+    .read_blocks = snap_read_blocks,
     .write_blocks = snap_write_blocks,
-    .flush        = snap_flush,
-    .close        = snap_close,
-    .destroy      = snap_destroy,
+    .flush = snap_flush,
+    .close = snap_close,
+    .destroy = snap_destroy,
 };
 
 /* ========================================================================== */
@@ -511,10 +523,8 @@ bf_status_t bf_snapshot_rollback(bf_thin_volume_t *vol, const bf_snapshot_t *sna
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_snapshot_diff(const bf_snapshot_t *snap1,
-                             const bf_snapshot_t *snap2,
-                             uint64_t **out_changed_lbas,
-                             size_t *out_count)
+bf_status_t bf_snapshot_diff(const bf_snapshot_t *snap1, const bf_snapshot_t *snap2,
+                             uint64_t **out_changed_lbas, size_t *out_count)
 {
     if (snap1 == NULL || snap2 == NULL || out_changed_lbas == NULL || out_count == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -571,7 +581,8 @@ bf_status_t bf_snapshot_diff(const bf_snapshot_t *snap1,
 
 void bf_snapshot_destroy(bf_snapshot_t *snap)
 {
-    if (snap == NULL) return;
+    if (snap == NULL)
+        return;
 
     pthread_mutex_lock(&snap->lock);
     bf_block_map_destroy(snap->map, snap->pool);
@@ -586,7 +597,8 @@ void bf_snapshot_destroy(bf_snapshot_t *snap)
 /* Clone Operations Table Implementation                                      */
 /* ========================================================================== */
 
-static bf_status_t clone_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf)
+static bf_status_t clone_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                     void *buf)
 {
     if (dev == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -632,7 +644,8 @@ static bf_status_t clone_read_blocks(bf_block_device_t *dev, uint64_t lba, uint3
     return BF_STATUS_OK;
 }
 
-static bf_status_t clone_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+static bf_status_t clone_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                      const void *buf)
 {
     if (dev == NULL || buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -740,10 +753,11 @@ static bf_status_t clone_write_blocks(bf_block_device_t *dev, uint64_t lba, uint
 
 static bf_status_t clone_flush(bf_block_device_t *dev)
 {
-    if (dev == NULL) return BF_ERR_INVALID_ARG;
+    if (dev == NULL)
+        return BF_ERR_INVALID_ARG;
     bf_clone_t *clone = (bf_clone_t *)dev->backend_priv;
-    if (clone->pool != NULL && clone->pool->dev != NULL &&
-        clone->pool->dev->ops != NULL && clone->pool->dev->ops->flush != NULL) {
+    if (clone->pool != NULL && clone->pool->dev != NULL && clone->pool->dev->ops != NULL &&
+        clone->pool->dev->ops->flush != NULL) {
         return clone->pool->dev->ops->flush(clone->pool->dev);
     }
     return BF_STATUS_OK;
@@ -751,32 +765,32 @@ static bf_status_t clone_flush(bf_block_device_t *dev)
 
 static bf_status_t clone_close(bf_block_device_t *dev)
 {
-    if (dev == NULL) return BF_ERR_INVALID_ARG;
+    if (dev == NULL)
+        return BF_ERR_INVALID_ARG;
     dev->is_open = false;
     return BF_STATUS_OK;
 }
 
 static void clone_destroy(bf_block_device_t *dev)
 {
-    if (dev == NULL) return;
+    if (dev == NULL)
+        return;
     bf_clone_destroy((bf_clone_t *)dev->backend_priv);
 }
 
 static const bf_block_device_ops_t s_clone_ops = {
-    .read_blocks  = clone_read_blocks,
+    .read_blocks = clone_read_blocks,
     .write_blocks = clone_write_blocks,
-    .flush        = clone_flush,
-    .close        = clone_close,
-    .destroy      = clone_destroy,
+    .flush = clone_flush,
+    .close = clone_close,
+    .destroy = clone_destroy,
 };
 
 /* ========================================================================== */
 /* Public Clone APIs                                                          */
 /* ========================================================================== */
 
-bf_status_t bf_clone_create(bf_storage_pool_t *pool,
-                            const bf_snapshot_t *snap,
-                            const char *name,
+bf_status_t bf_clone_create(bf_storage_pool_t *pool, const bf_snapshot_t *snap, const char *name,
                             bf_clone_t **out_clone)
 {
     if (pool == NULL || snap == NULL || out_clone == NULL) {
@@ -864,7 +878,8 @@ bf_status_t bf_clone_get_stats(const bf_clone_t *clone, bf_volume_stats_t *out_s
 
 void bf_clone_destroy(bf_clone_t *clone)
 {
-    if (clone == NULL) return;
+    if (clone == NULL)
+        return;
 
     pthread_mutex_lock(&clone->lock);
     bf_pool_unregister_virtual(clone->pool, clone->bdev.total_blocks);

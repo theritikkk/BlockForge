@@ -25,7 +25,8 @@ typedef struct bf_scheduler bf_scheduler_t;
  * @return BF_STATUS_OK on success, or error status code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_engine_create(bf_block_device_t *dev, uint32_t queue_depth, bf_engine_t **out_engine);
+bf_status_t bf_engine_create(bf_block_device_t *dev, uint32_t queue_depth,
+                             bf_engine_t **out_engine);
 
 /**
  * @brief Submits a request to the engine submission queue.

@@ -114,7 +114,8 @@ static void test_wal_crash_recovery_committed(void)
 
     /* 1. Create target block device of 32 blocks (128 KB) */
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DEV_FILE, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_DEV_FILE, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     /* Initialize target blocks to zero */
     void *zero_buf = NULL;
@@ -195,7 +196,8 @@ static void test_wal_crash_recovery_uncommitted_rollback(void)
     cleanup_test_files();
 
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DEV_FILE, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_DEV_FILE, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     void *zero_buf = NULL;
     void *data_buf = NULL;
@@ -267,7 +269,8 @@ static void test_wal_torn_write_and_checkpoint(void)
     cleanup_test_files();
 
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DEV_FILE, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_DEV_FILE, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_wal_t *wal = NULL;
     ASSERT_OK(bf_wal_open(TEST_WAL_FILE, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));

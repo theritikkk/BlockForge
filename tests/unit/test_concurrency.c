@@ -86,8 +86,8 @@ static void test_spsc_single_thread(void)
 
 typedef struct spsc_thread_ctx {
     bf_spsc_ring_t *ring;
-    uint32_t        count;
-    bool            order_ok;
+    uint32_t count;
+    bool order_ok;
 } spsc_thread_ctx_t;
 
 static void *spsc_producer_fn(void *arg)
@@ -150,10 +150,10 @@ static void test_spsc_concurrent_threads(void)
 #define MPMC_TOTAL_OPS      (MPMC_NUM_THREADS * MPMC_OPS_PER_THREAD)
 
 typedef struct mpmc_bench_ctx {
-    bf_mpmc_ring_t      *ring;
+    bf_mpmc_ring_t *ring;
     atomic_uint_fast64_t sum_received;
     atomic_uint_fast32_t items_received;
-    atomic_bool          producers_done;
+    atomic_bool producers_done;
 } mpmc_bench_ctx_t;
 
 static void *mpmc_producer_worker(void *arg)
@@ -176,12 +176,14 @@ static void *mpmc_consumer_worker(void *arg)
         bf_status_t st = bf_mpmc_dequeue(ctx->ring, &val);
         if (st == BF_STATUS_OK) {
             atomic_fetch_add_explicit(&ctx->sum_received, (uintptr_t)val, memory_order_relaxed);
-            uint32_t prev = (uint32_t)atomic_fetch_add_explicit(&ctx->items_received, 1U, memory_order_relaxed);
+            uint32_t prev =
+                (uint32_t)atomic_fetch_add_explicit(&ctx->items_received, 1U, memory_order_relaxed);
             if (prev + 1U == MPMC_TOTAL_OPS) {
                 break;
             }
         } else {
-            if (atomic_load_explicit(&ctx->items_received, memory_order_relaxed) >= MPMC_TOTAL_OPS) {
+            if (atomic_load_explicit(&ctx->items_received, memory_order_relaxed) >=
+                MPMC_TOTAL_OPS) {
                 break;
             }
             sched_yield();
@@ -240,7 +242,7 @@ static void test_mpmc_concurrent_threads(void)
 
 typedef struct pool_task_arg {
     atomic_uint_fast64_t *counter;
-    uint64_t              val;
+    uint64_t val;
 } pool_task_arg_t;
 
 static void increment_task_fn(void *arg)
@@ -284,14 +286,14 @@ static void test_thread_pool_lifecycle(void)
 /* Test 5: Concurrent Storage I/O Tasks Dispatched via Thread Pool            */
 /* ========================================================================== */
 
-#define TEST_CONCUR_IMG "test_concur_io.img"
+#define TEST_CONCUR_IMG    "test_concur_io.img"
 #define TEST_CONCUR_BLOCKS 64ULL
 
 typedef struct io_worker_task {
     bf_block_device_t *dev;
-    uint64_t           lba;
-    uint8_t            pattern;
-    bool               success;
+    uint64_t lba;
+    uint8_t pattern;
+    bool success;
 } io_worker_task_t;
 
 static void block_write_task(void *arg)
@@ -328,7 +330,9 @@ static void test_thread_pool_io_tasks(void)
 {
     bf_block_device_t *dev = NULL;
     const uint64_t size_bytes = TEST_CONCUR_BLOCKS * 4096ULL;
-    ASSERT_EQ(bf_file_device_open(TEST_CONCUR_IMG, size_bytes, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev), BF_STATUS_OK);
+    ASSERT_EQ(bf_file_device_open(TEST_CONCUR_IMG, size_bytes, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev),
+              BF_STATUS_OK);
 
     bf_thread_pool_t *pool = NULL;
     ASSERT_EQ(bf_thread_pool_create(4, 64, &pool), BF_STATUS_OK);

@@ -176,11 +176,13 @@ static void test_kernel_client_sysfs_read_write(void)
     ASSERT_TRUE(strstr(buf, "active") != NULL || strstr(buf, "idle") != NULL);
 
     /* Test read commands_total */
-    ASSERT_EQ(bf_kernel_client_read_sysfs(client, "commands_total", buf, sizeof(buf)), BF_STATUS_OK);
+    ASSERT_EQ(bf_kernel_client_read_sysfs(client, "commands_total", buf, sizeof(buf)),
+              BF_STATUS_OK);
     ASSERT_TRUE(strlen(buf) > 0U);
 
     /* Test read unknown attribute */
-    ASSERT_EQ(bf_kernel_client_read_sysfs(client, "invalid_nonexistent", buf, sizeof(buf)), BF_ERR_NOT_FOUND);
+    ASSERT_EQ(bf_kernel_client_read_sysfs(client, "invalid_nonexistent", buf, sizeof(buf)),
+              BF_ERR_NOT_FOUND);
 
     /* Test write debug_level */
     ASSERT_EQ(bf_kernel_client_write_sysfs(client, "debug_level", "5"), BF_STATUS_OK);
@@ -188,7 +190,8 @@ static void test_kernel_client_sysfs_read_write(void)
     ASSERT_TRUE(strstr(buf, "5") != NULL);
 
     /* Test write invalid value to debug_level */
-    ASSERT_EQ(bf_kernel_client_write_sysfs(client, "debug_level", "invalid_non_numeric"), BF_ERR_INVALID_ARG);
+    ASSERT_EQ(bf_kernel_client_write_sysfs(client, "debug_level", "invalid_non_numeric"),
+              BF_ERR_INVALID_ARG);
 
     /* Test write to read-only attribute */
     ASSERT_EQ(bf_kernel_client_write_sysfs(client, "version", "2.0.0"), BF_ERR_UNSUPPORTED);

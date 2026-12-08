@@ -26,7 +26,8 @@ static void test_cache_hit_miss(void)
     const uint64_t size_bytes = 64ULL * 1024ULL; /* 16 blocks */
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     void *buf = NULL;
     ASSERT_EQ(posix_memalign(&buf, block_size, block_size), 0);
@@ -79,7 +80,8 @@ static void test_cache_write_allocate_and_sync(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_page_cache_t *cache = NULL;
     ASSERT_OK(bf_page_cache_create(dev, 4U, BF_CACHE_POLICY_LRU, &cache));
@@ -134,7 +136,8 @@ static void test_lru_eviction_order(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     /* Capacity = 3 pages */
     bf_page_cache_t *cache = NULL;
@@ -186,7 +189,8 @@ static void test_clock_eviction_policy(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     /* Capacity = 3 pages with Clock policy */
     bf_page_cache_t *cache = NULL;
@@ -224,7 +228,8 @@ static void test_dirty_eviction_writeback(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CACHE_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     /* Small cache: capacity = 2 pages */
     bf_page_cache_t *cache = NULL;

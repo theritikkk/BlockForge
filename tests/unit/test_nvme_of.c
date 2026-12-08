@@ -214,8 +214,8 @@ static void test_zns_sequential_write_over_fabric(void)
 
 typedef struct client_thread_arg {
     bf_nvme_of_mock_channel_t *mock_chan;
-    uint32_t                   client_id;
-    bool                       success;
+    uint32_t client_id;
+    bool success;
 } client_thread_arg_t;
 
 static void *client_worker_fn(void *arg)

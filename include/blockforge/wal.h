@@ -18,19 +18,19 @@ extern "C" {
 /* WAL Constants & Record Geometry                                            */
 /* ========================================================================== */
 
-#define BF_WAL_MAGIC        0x57414C30424C4B46ULL /* "WAL0BLKF" in ASCII */
-#define BF_WAL_VERSION      1U
-#define BF_WAL_HEADER_SIZE  4096U
+#define BF_WAL_MAGIC       0x57414C30424C4B46ULL /* "WAL0BLKF" in ASCII */
+#define BF_WAL_VERSION     1U
+#define BF_WAL_HEADER_SIZE 4096U
 
-#define BF_WAL_F_CREATE     0x01U
-#define BF_WAL_F_TRUNC      0x02U
-#define BF_WAL_F_SYNC       0x04U
+#define BF_WAL_F_CREATE 0x01U
+#define BF_WAL_F_TRUNC  0x02U
+#define BF_WAL_F_SYNC   0x04U
 
 typedef enum bf_wal_record_type {
-    BF_WAL_REC_TX_BEGIN   = 1, /**< Transaction begin marker */
+    BF_WAL_REC_TX_BEGIN = 1,   /**< Transaction begin marker */
     BF_WAL_REC_DATA_WRITE = 2, /**< Data block payload record */
-    BF_WAL_REC_TX_COMMIT  = 3, /**< Transaction commit marker */
-    BF_WAL_REC_TX_ABORT   = 4, /**< Transaction abort marker */
+    BF_WAL_REC_TX_COMMIT = 3,  /**< Transaction commit marker */
+    BF_WAL_REC_TX_ABORT = 4,   /**< Transaction abort marker */
     BF_WAL_REC_CHECKPOINT = 5  /**< Durable checkpoint marker */
 } bf_wal_record_type_t;
 
@@ -38,29 +38,29 @@ typedef enum bf_wal_record_type {
  * @brief 4096-byte page-aligned WAL file header stored at offset 0.
  */
 typedef struct bf_wal_header {
-    uint64_t magic;              /**< BF_WAL_MAGIC */
-    uint32_t version;            /**< BF_WAL_VERSION */
-    uint32_t block_size;         /**< Block alignment (4096) */
-    uint64_t created_at_ns;      /**< Monotonic creation timestamp */
-    uint64_t checkpoint_lsn;     /**< LSN of the latest durable checkpoint */
-    uint64_t checkpoint_offset;  /**< File byte offset of the latest checkpoint */
-    uint32_t header_crc32;       /**< CRC32 of header fields (with header_crc32 = 0) */
-    uint8_t  padding[4052];      /**< Padded to exactly 4096 bytes */
+    uint64_t magic;             /**< BF_WAL_MAGIC */
+    uint32_t version;           /**< BF_WAL_VERSION */
+    uint32_t block_size;        /**< Block alignment (4096) */
+    uint64_t created_at_ns;     /**< Monotonic creation timestamp */
+    uint64_t checkpoint_lsn;    /**< LSN of the latest durable checkpoint */
+    uint64_t checkpoint_offset; /**< File byte offset of the latest checkpoint */
+    uint32_t header_crc32;      /**< CRC32 of header fields (with header_crc32 = 0) */
+    uint8_t padding[4052];      /**< Padded to exactly 4096 bytes */
 } BF_PACKED bf_wal_header_t;
 
 /**
  * @brief Fixed-size header preceding each log record on disk.
  */
 typedef struct bf_wal_record_header {
-    uint64_t lsn;                /**< Monotonically increasing Log Sequence Number */
-    uint64_t prev_lsn;           /**< LSN of previous record in this tx (or 0) */
-    uint64_t tx_id;              /**< Transaction ID */
-    uint32_t type;               /**< bf_wal_record_type_t */
-    uint64_t target_lba;         /**< Target LBA for DATA_WRITE */
-    uint32_t block_count;        /**< Block count (0 for markers) */
-    uint32_t payload_len;        /**< Length in bytes of following payload */
-    uint32_t payload_crc32;      /**< CRC32 of payload (0 if no payload) */
-    uint32_t header_crc32;       /**< CRC32 of this record header (with header_crc32 = 0) */
+    uint64_t lsn;           /**< Monotonically increasing Log Sequence Number */
+    uint64_t prev_lsn;      /**< LSN of previous record in this tx (or 0) */
+    uint64_t tx_id;         /**< Transaction ID */
+    uint32_t type;          /**< bf_wal_record_type_t */
+    uint64_t target_lba;    /**< Target LBA for DATA_WRITE */
+    uint32_t block_count;   /**< Block count (0 for markers) */
+    uint32_t payload_len;   /**< Length in bytes of following payload */
+    uint32_t payload_crc32; /**< CRC32 of payload (0 if no payload) */
+    uint32_t header_crc32;  /**< CRC32 of this record header (with header_crc32 = 0) */
 } BF_PACKED bf_wal_record_header_t;
 
 /**
@@ -134,12 +134,8 @@ bf_status_t bf_wal_begin_tx(bf_wal_t *wal, uint64_t *out_tx_id, uint64_t *out_ls
  * @return BF_STATUS_OK on success, or error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_wal_log_write(bf_wal_t *wal,
-                             uint64_t tx_id,
-                             uint64_t lba,
-                             uint32_t block_count,
-                             const void *buf,
-                             uint64_t *out_lsn);
+bf_status_t bf_wal_log_write(bf_wal_t *wal, uint64_t tx_id, uint64_t lba, uint32_t block_count,
+                             const void *buf, uint64_t *out_lsn);
 
 /**
  * @brief Commits an active transaction in the WAL.
@@ -188,9 +184,7 @@ bf_status_t bf_wal_sync(bf_wal_t *wal);
  * @param[out] out_checkpoint_lsn Optional output pointer receiving checkpoint LSN.
  * @return BF_STATUS_OK on success, or error code.
  */
-bf_status_t bf_wal_checkpoint(bf_wal_t *wal,
-                              bf_block_device_t *dev,
-                              bf_page_cache_t *cache,
+bf_status_t bf_wal_checkpoint(bf_wal_t *wal, bf_block_device_t *dev, bf_page_cache_t *cache,
                               uint64_t *out_checkpoint_lsn);
 
 /**
@@ -207,8 +201,7 @@ bf_status_t bf_wal_checkpoint(bf_wal_t *wal,
  * @return BF_STATUS_OK on success, or error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_wal_recover(const char *wal_path,
-                           bf_block_device_t *target_dev,
+bf_status_t bf_wal_recover(const char *wal_path, bf_block_device_t *target_dev,
                            bf_wal_recovery_stats_t *out_stats);
 
 /**

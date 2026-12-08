@@ -25,19 +25,19 @@
 /* ========================================================================== */
 
 struct bf_virtual_bdev {
-    int                 fd;
-    bool                is_live;
-    uint64_t            capacity_bytes;
-    uint64_t            total_sectors;
-    uint32_t            logical_block_size;
-    uint32_t            physical_block_size;
-    uint32_t            hw_queues;
-    uint32_t            queue_depth;
-    char                path[128];
-    uint8_t            *backing_mem;
-    pthread_mutex_t     lock;
-    bf_bdev_stats_t     stats;
-    uint64_t            total_latency_ns;
+    int fd;
+    bool is_live;
+    uint64_t capacity_bytes;
+    uint64_t total_sectors;
+    uint32_t logical_block_size;
+    uint32_t physical_block_size;
+    uint32_t hw_queues;
+    uint32_t queue_depth;
+    char path[128];
+    uint8_t *backing_mem;
+    pthread_mutex_t lock;
+    bf_bdev_stats_t stats;
+    uint64_t total_latency_ns;
 };
 
 /* ========================================================================== */
@@ -137,8 +137,8 @@ bf_status_t bf_virtual_bdev_close(bf_virtual_bdev_t *dev)
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_virtual_bdev_read(bf_virtual_bdev_t *dev, uint64_t sector,
-                                 uint32_t num_sectors, void *buf)
+bf_status_t bf_virtual_bdev_read(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t num_sectors,
+                                 void *buf)
 {
     struct timespec ts_start, ts_end;
     uint64_t offset;
@@ -178,16 +178,16 @@ bf_status_t bf_virtual_bdev_read(bf_virtual_bdev_t *dev, uint64_t sector,
     dev->stats.read_bytes += (uint64_t)bytes;
     dev->total_latency_ns += elapsed_ns;
     if (dev->stats.read_ops + dev->stats.write_ops > 0ULL) {
-        dev->stats.avg_latency_ns = dev->total_latency_ns /
-            (dev->stats.read_ops + dev->stats.write_ops);
+        dev->stats.avg_latency_ns =
+            dev->total_latency_ns / (dev->stats.read_ops + dev->stats.write_ops);
     }
     (void)pthread_mutex_unlock(&dev->lock);
 
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_virtual_bdev_write(bf_virtual_bdev_t *dev, uint64_t sector,
-                                  uint32_t num_sectors, const void *buf)
+bf_status_t bf_virtual_bdev_write(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t num_sectors,
+                                  const void *buf)
 {
     struct timespec ts_start, ts_end;
     uint64_t offset;
@@ -227,16 +227,15 @@ bf_status_t bf_virtual_bdev_write(bf_virtual_bdev_t *dev, uint64_t sector,
     dev->stats.write_bytes += (uint64_t)bytes;
     dev->total_latency_ns += elapsed_ns;
     if (dev->stats.read_ops + dev->stats.write_ops > 0ULL) {
-        dev->stats.avg_latency_ns = dev->total_latency_ns /
-            (dev->stats.read_ops + dev->stats.write_ops);
+        dev->stats.avg_latency_ns =
+            dev->total_latency_ns / (dev->stats.read_ops + dev->stats.write_ops);
     }
     (void)pthread_mutex_unlock(&dev->lock);
 
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_virtual_bdev_discard(bf_virtual_bdev_t *dev, uint64_t sector,
-                                    uint32_t num_sectors)
+bf_status_t bf_virtual_bdev_discard(bf_virtual_bdev_t *dev, uint64_t sector, uint32_t num_sectors)
 {
     uint64_t offset;
     size_t bytes;
@@ -259,7 +258,8 @@ bf_status_t bf_virtual_bdev_discard(bf_virtual_bdev_t *dev, uint64_t sector,
         (void)memset(zero_buf, 0, sizeof(zero_buf));
 
         while (written < bytes) {
-            size_t chunk = (bytes - written > sizeof(zero_buf)) ? sizeof(zero_buf) : (bytes - written);
+            size_t chunk =
+                (bytes - written > sizeof(zero_buf)) ? sizeof(zero_buf) : (bytes - written);
             ssize_t n = pwrite(dev->fd, zero_buf, chunk, (off_t)(offset + (uint64_t)written));
             if (n < 0) {
                 return BF_ERR_IO;
@@ -300,8 +300,7 @@ bf_status_t bf_virtual_bdev_flush(bf_virtual_bdev_t *dev)
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_virtual_bdev_get_geometry(const bf_virtual_bdev_t *dev,
-                                         bf_bdev_geometry_t *out_geo)
+bf_status_t bf_virtual_bdev_get_geometry(const bf_virtual_bdev_t *dev, bf_bdev_geometry_t *out_geo)
 {
     if (dev == NULL || out_geo == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -319,8 +318,7 @@ bf_status_t bf_virtual_bdev_get_geometry(const bf_virtual_bdev_t *dev,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_virtual_bdev_get_stats(const bf_virtual_bdev_t *dev,
-                                      bf_bdev_stats_t *out_stats)
+bf_status_t bf_virtual_bdev_get_stats(const bf_virtual_bdev_t *dev, bf_bdev_stats_t *out_stats)
 {
     if (dev == NULL || out_stats == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -374,18 +372,18 @@ bf_status_t bf_virtual_bdev_write_mbr(bf_virtual_bdev_t *dev, uint32_t start_sec
 
     /* Partition Entry 0 is at offset 446 (0x1BE) */
     entry = &mbr_sector[446];
-    entry[0] = 0x80U;                       /* Active / Bootable */
-    entry[1] = 0x00U;                       /* Starting CHS head */
-    entry[2] = 0x01U;                       /* Starting CHS sector */
-    entry[3] = 0x01U;                       /* Starting CHS cylinder */
-    entry[4] = part_type;                   /* Partition type (e.g. 0x83 = Linux) */
-    entry[5] = 0xFEU;                       /* Ending CHS head */
-    entry[6] = 0xFFU;                       /* Ending CHS sector */
-    entry[7] = 0xFFU;                       /* Ending CHS cylinder */
+    entry[0] = 0x80U;     /* Active / Bootable */
+    entry[1] = 0x00U;     /* Starting CHS head */
+    entry[2] = 0x01U;     /* Starting CHS sector */
+    entry[3] = 0x01U;     /* Starting CHS cylinder */
+    entry[4] = part_type; /* Partition type (e.g. 0x83 = Linux) */
+    entry[5] = 0xFEU;     /* Ending CHS head */
+    entry[6] = 0xFFU;     /* Ending CHS sector */
+    entry[7] = 0xFFU;     /* Ending CHS cylinder */
 
     /* LBA Start (Little Endian uint32_t) */
-    entry[8]  = (uint8_t)(start_sector & 0xFFU);
-    entry[9]  = (uint8_t)((start_sector >> 8U) & 0xFFU);
+    entry[8] = (uint8_t)(start_sector & 0xFFU);
+    entry[9] = (uint8_t)((start_sector >> 8U) & 0xFFU);
     entry[10] = (uint8_t)((start_sector >> 16U) & 0xFFU);
     entry[11] = (uint8_t)((start_sector >> 24U) & 0xFFU);
 
@@ -427,14 +425,10 @@ bf_status_t bf_virtual_bdev_read_mbr(bf_virtual_bdev_t *dev, uint32_t part_index
     }
 
     entry = &mbr_sector[446U + (part_index * 16U)];
-    lba_start = (uint32_t)entry[8] |
-                ((uint32_t)entry[9] << 8U) |
-                ((uint32_t)entry[10] << 16U) |
+    lba_start = (uint32_t)entry[8] | ((uint32_t)entry[9] << 8U) | ((uint32_t)entry[10] << 16U) |
                 ((uint32_t)entry[11] << 24U);
 
-    num_sectors = (uint32_t)entry[12] |
-                  ((uint32_t)entry[13] << 8U) |
-                  ((uint32_t)entry[14] << 16U) |
+    num_sectors = (uint32_t)entry[12] | ((uint32_t)entry[13] << 8U) | ((uint32_t)entry[14] << 16U) |
                   ((uint32_t)entry[15] << 24U);
 
     out_part->status = entry[0];

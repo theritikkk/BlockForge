@@ -15,17 +15,17 @@
 /* ========================================================================== */
 
 typedef struct bf_nvme_ns {
-    bf_nvme_ns_info_t   info;
-    uint8_t            *storage;
+    bf_nvme_ns_info_t info;
+    uint8_t *storage;
     bf_nvme_zns_desc_t *zones;
-    uint32_t            open_count;
-    uint32_t            active_count;
+    uint32_t open_count;
+    uint32_t active_count;
 } bf_nvme_ns_t;
 
 struct bf_nvme_emu_ctrl {
     pthread_mutex_t lock;
-    uint32_t        num_ns;
-    bf_nvme_ns_t    namespaces[BF_NVME_MAX_NAMESPACES];
+    uint32_t num_ns;
+    bf_nvme_ns_t namespaces[BF_NVME_MAX_NAMESPACES];
 
     /* Telemetry & SMART State */
     uint64_t data_units_read;
@@ -35,10 +35,10 @@ struct bf_nvme_emu_ctrl {
     uint64_t bytes_read_accum;
     uint64_t bytes_written_accum;
     uint16_t temperature_kelvin;
-    uint8_t  avail_spare;
-    uint8_t  spare_thresh;
-    uint8_t  percent_used;
-    uint8_t  critical_warning;
+    uint8_t avail_spare;
+    uint8_t spare_thresh;
+    uint8_t percent_used;
+    uint8_t critical_warning;
     uint64_t power_on_hours;
     uint64_t power_cycles;
     uint64_t unsafe_shutdowns;
@@ -204,8 +204,7 @@ void bf_nvme_emu_ctrl_destroy(bf_nvme_emu_ctrl_t *ctrl)
 /* Namespace Inspection                                                       */
 /* ========================================================================== */
 
-bf_status_t bf_nvme_emu_get_ns_info(const bf_nvme_emu_ctrl_t *ctrl,
-                                    uint32_t nsid,
+bf_status_t bf_nvme_emu_get_ns_info(const bf_nvme_emu_ctrl_t *ctrl, uint32_t nsid,
                                     bf_nvme_ns_info_t *out_info)
 {
     if (ctrl == NULL || out_info == NULL) {
@@ -229,8 +228,7 @@ bf_status_t bf_nvme_emu_get_ns_info(const bf_nvme_emu_ctrl_t *ctrl,
 /* SMART / Health Telemetry Retrieval                                         */
 /* ========================================================================== */
 
-bf_status_t bf_nvme_emu_get_smart_log(const bf_nvme_emu_ctrl_t *ctrl,
-                                      bf_nvme_smart_log_t *out_log)
+bf_status_t bf_nvme_emu_get_smart_log(const bf_nvme_emu_ctrl_t *ctrl, bf_nvme_smart_log_t *out_log)
 {
     if (ctrl == NULL || out_log == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -266,11 +264,8 @@ bf_status_t bf_nvme_emu_get_smart_log(const bf_nvme_emu_ctrl_t *ctrl,
     return BF_STATUS_OK;
 }
 
-void bf_nvme_emu_inject_telemetry(bf_nvme_emu_ctrl_t *ctrl,
-                                  uint16_t temp_kelvin,
-                                  uint8_t percent_used,
-                                  uint8_t spare_pct,
-                                  uint8_t crit_warn)
+void bf_nvme_emu_inject_telemetry(bf_nvme_emu_ctrl_t *ctrl, uint16_t temp_kelvin,
+                                  uint8_t percent_used, uint8_t spare_pct, uint8_t crit_warn)
 {
     if (ctrl == NULL) {
         return;
@@ -289,11 +284,8 @@ void bf_nvme_emu_inject_telemetry(bf_nvme_emu_ctrl_t *ctrl,
 /* NVMe I/O Execution (Read, Write, Flush)                                    */
 /* ========================================================================== */
 
-bf_status_t bf_nvme_emu_read(bf_nvme_emu_ctrl_t *ctrl,
-                             uint32_t nsid,
-                             uint64_t slba,
-                             uint32_t num_blocks,
-                             void *out_buf)
+bf_status_t bf_nvme_emu_read(bf_nvme_emu_ctrl_t *ctrl, uint32_t nsid, uint64_t slba,
+                             uint32_t num_blocks, void *out_buf)
 {
     if (ctrl == NULL || out_buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -330,11 +322,8 @@ bf_status_t bf_nvme_emu_read(bf_nvme_emu_ctrl_t *ctrl,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_emu_write(bf_nvme_emu_ctrl_t *ctrl,
-                              uint32_t nsid,
-                              uint64_t slba,
-                              uint32_t num_blocks,
-                              const void *in_buf)
+bf_status_t bf_nvme_emu_write(bf_nvme_emu_ctrl_t *ctrl, uint32_t nsid, uint64_t slba,
+                              uint32_t num_blocks, const void *in_buf)
 {
     if (ctrl == NULL || in_buf == NULL || num_blocks == 0) {
         return BF_ERR_INVALID_ARG;
@@ -470,9 +459,7 @@ bf_status_t bf_nvme_emu_flush(bf_nvme_emu_ctrl_t *ctrl, uint32_t nsid)
 /* ZNS Zone Management Operations                                             */
 /* ========================================================================== */
 
-bf_status_t bf_nvme_emu_zone_mgmt_send(bf_nvme_emu_ctrl_t *ctrl,
-                                       uint32_t nsid,
-                                       uint64_t zslba,
+bf_status_t bf_nvme_emu_zone_mgmt_send(bf_nvme_emu_ctrl_t *ctrl, uint32_t nsid, uint64_t zslba,
                                        bf_zone_mgmt_send_action_t action)
 {
     if (ctrl == NULL) {
@@ -616,13 +603,9 @@ bf_status_t bf_nvme_emu_zone_mgmt_send(bf_nvme_emu_ctrl_t *ctrl,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_emu_report_zones(const bf_nvme_emu_ctrl_t *ctrl,
-                                     uint32_t nsid,
-                                     uint64_t slba,
-                                     bf_zone_report_opts_t opts,
-                                     bf_nvme_zns_desc_t *out_descs,
-                                     size_t max_descs,
-                                     size_t *out_count)
+bf_status_t bf_nvme_emu_report_zones(const bf_nvme_emu_ctrl_t *ctrl, uint32_t nsid, uint64_t slba,
+                                     bf_zone_report_opts_t opts, bf_nvme_zns_desc_t *out_descs,
+                                     size_t max_descs, size_t *out_count)
 {
     if (ctrl == NULL || out_descs == NULL || out_count == NULL || max_descs == 0) {
         return BF_ERR_INVALID_ARG;

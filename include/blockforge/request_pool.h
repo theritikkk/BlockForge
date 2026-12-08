@@ -26,8 +26,7 @@ typedef struct bf_request_pool bf_request_pool_t;
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_request_pool_create(size_t initial_requests,
-                                   bf_request_pool_t **out_pool);
+bf_status_t bf_request_pool_create(size_t initial_requests, bf_request_pool_t **out_pool);
 
 /**
  * @brief Allocates an initialized bf_request_t structure in O(1) time.

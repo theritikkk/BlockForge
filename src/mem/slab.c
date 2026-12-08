@@ -15,34 +15,34 @@
 /* ========================================================================== */
 
 typedef struct bf_slab {
-    uint8_t             *memory;       /**< Contiguous chunk of aligned memory */
-    size_t               in_use;       /**< Count of currently allocated objects in this slab */
-    uint32_t            *free_stack;   /**< Free slot indices */
-    size_t               free_top;     /**< Free stack head pointer */
-    uint8_t             *alloc_bitmap; /**< Bitmap detecting double-frees within this slab */
-    struct bf_slab      *prev;         /**< Previous slab in doubly-linked list */
-    struct bf_slab      *next;         /**< Next slab in doubly-linked list */
+    uint8_t *memory;       /**< Contiguous chunk of aligned memory */
+    size_t in_use;         /**< Count of currently allocated objects in this slab */
+    uint32_t *free_stack;  /**< Free slot indices */
+    size_t free_top;       /**< Free stack head pointer */
+    uint8_t *alloc_bitmap; /**< Bitmap detecting double-frees within this slab */
+    struct bf_slab *prev;  /**< Previous slab in doubly-linked list */
+    struct bf_slab *next;  /**< Next slab in doubly-linked list */
 } bf_slab_t;
 
 struct bf_slab_cache {
-    char                 name[32];
-    size_t               obj_size;
-    size_t               alignment;
-    size_t               slot_size;     /**< Object size rounded up to alignment */
-    size_t               objs_per_slab;
-    bf_obj_ctor_fn       ctor;
-    bf_obj_dtor_fn       dtor;
-    void                *user_data;
+    char name[32];
+    size_t obj_size;
+    size_t alignment;
+    size_t slot_size; /**< Object size rounded up to alignment */
+    size_t objs_per_slab;
+    bf_obj_ctor_fn ctor;
+    bf_obj_dtor_fn dtor;
+    void *user_data;
 
-    bf_slab_t           *slabs_empty;   /**< Slabs with in_use == 0 */
-    bf_slab_t           *slabs_partial; /**< Slabs with 0 < in_use < objs_per_slab */
-    bf_slab_t           *slabs_full;    /**< Slabs with in_use == objs_per_slab */
+    bf_slab_t *slabs_empty;   /**< Slabs with in_use == 0 */
+    bf_slab_t *slabs_partial; /**< Slabs with 0 < in_use < objs_per_slab */
+    bf_slab_t *slabs_full;    /**< Slabs with in_use == objs_per_slab */
 
-    size_t               empty_count;   /**< Number of currently cached empty slabs */
-    size_t               max_empty;     /**< Maximum empty slabs retained before reaping */
+    size_t empty_count; /**< Number of currently cached empty slabs */
+    size_t max_empty;   /**< Maximum empty slabs retained before reaping */
 
-    pthread_mutex_t      lock;          /**< Cache-wide synchronization lock */
-    bf_slab_stats_t      stats;         /**< Metrics */
+    pthread_mutex_t lock;  /**< Cache-wide synchronization lock */
+    bf_slab_stats_t stats; /**< Metrics */
 };
 
 /* ========================================================================== */
@@ -157,14 +157,9 @@ static void slab_destroy(bf_slab_cache_t *cache, bf_slab_t *slab)
 /* Public API Implementation                                                  */
 /* ========================================================================== */
 
-bf_status_t bf_slab_cache_create(const char *name,
-                                 size_t obj_size,
-                                 size_t alignment,
-                                 size_t objs_per_slab,
-                                 bf_obj_ctor_fn ctor,
-                                 bf_obj_dtor_fn dtor,
-                                 void *user_data,
-                                 bf_slab_cache_t **out_cache)
+bf_status_t bf_slab_cache_create(const char *name, size_t obj_size, size_t alignment,
+                                 size_t objs_per_slab, bf_obj_ctor_fn ctor, bf_obj_dtor_fn dtor,
+                                 void *user_data, bf_slab_cache_t **out_cache)
 {
     if (out_cache == NULL || obj_size == 0) {
         return BF_ERR_INVALID_ARG;
@@ -336,7 +331,8 @@ bf_status_t bf_slab_free(bf_slab_cache_t *cache, void *obj)
     }
 
     /* Clear allocation bit */
-    target_slab->alloc_bitmap[byte_idx] = (uint8_t)(target_slab->alloc_bitmap[byte_idx] & (uint8_t)~bit_mask);
+    target_slab->alloc_bitmap[byte_idx] =
+        (uint8_t)(target_slab->alloc_bitmap[byte_idx] & (uint8_t)~bit_mask);
 
     /* Return slot to slab free stack */
     target_slab->free_stack[target_slab->free_top++] = slot;
@@ -370,8 +366,7 @@ bf_status_t bf_slab_free(bf_slab_cache_t *cache, void *obj)
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_slab_cache_get_stats(const bf_slab_cache_t *cache,
-                                    bf_slab_stats_t *out_stats)
+bf_status_t bf_slab_cache_get_stats(const bf_slab_cache_t *cache, bf_slab_stats_t *out_stats)
 {
     if (cache == NULL || out_stats == NULL) {
         return BF_ERR_INVALID_ARG;

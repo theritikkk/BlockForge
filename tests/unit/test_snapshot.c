@@ -470,9 +470,9 @@ static void test_change_block_tracking_diff(void)
 #define OPS_PER_THREAD   30
 
 typedef struct thin_thread_arg {
-    bf_thin_volume_t  *vol;
-    uint32_t           thread_id;
-    bool               success;
+    bf_thin_volume_t *vol;
+    uint32_t thread_id;
+    bool success;
 } thin_thread_arg_t;
 
 static void *thin_concurrent_worker(void *arg)

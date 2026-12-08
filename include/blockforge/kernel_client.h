@@ -102,7 +102,8 @@ bf_status_t bf_kernel_client_submit_cmd(bf_kernel_client_t *client, bf_ioctl_cmd
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_kernel_client_register_ring(bf_kernel_client_t *client, const bf_ioctl_ring_cfg_t *cfg);
+bf_status_t bf_kernel_client_register_ring(bf_kernel_client_t *client,
+                                           const bf_ioctl_ring_cfg_t *cfg);
 
 /**
  * @brief Reads a sysfs attribute from the BlockForge driver.

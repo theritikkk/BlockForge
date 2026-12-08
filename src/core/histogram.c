@@ -75,14 +75,14 @@ void bf_histogram_record(bf_histogram_t *hist, uint64_t latency_ns)
     uint64_t cur_min = atomic_load_explicit(&hist->min_ns, memory_order_relaxed);
     while (latency_ns < cur_min &&
            !atomic_compare_exchange_weak_explicit(&hist->min_ns, &cur_min, latency_ns,
-                                                 memory_order_relaxed, memory_order_relaxed)) {
+                                                  memory_order_relaxed, memory_order_relaxed)) {
     }
 
     /* Atomic update of max_ns */
     uint64_t cur_max = atomic_load_explicit(&hist->max_ns, memory_order_relaxed);
     while (latency_ns > cur_max &&
            !atomic_compare_exchange_weak_explicit(&hist->max_ns, &cur_max, latency_ns,
-                                                 memory_order_relaxed, memory_order_relaxed)) {
+                                                  memory_order_relaxed, memory_order_relaxed)) {
     }
 }
 
@@ -177,7 +177,8 @@ uint64_t bf_histogram_count_le(const bf_histogram_t *hist, uint64_t threshold_ns
         total += atomic_load_explicit(&hist->buckets[i], memory_order_relaxed);
     }
 
-    uint64_t target_bucket_count = atomic_load_explicit(&hist->buckets[target_idx], memory_order_relaxed);
+    uint64_t target_bucket_count =
+        atomic_load_explicit(&hist->buckets[target_idx], memory_order_relaxed);
     if (target_bucket_count > 0ULL) {
         uint64_t lower = 0ULL;
         uint64_t upper = 0ULL;
@@ -203,9 +204,7 @@ uint64_t bf_histogram_count_le(const bf_histogram_t *hist, uint64_t threshold_ns
     return total;
 }
 
-void bf_histogram_snapshot(const bf_histogram_t *hist,
-                           uint64_t elapsed_ns,
-                           uint64_t total_bytes,
+void bf_histogram_snapshot(const bf_histogram_t *hist, uint64_t elapsed_ns, uint64_t total_bytes,
                            bf_latency_stats_t *out_stats)
 {
     if (hist == NULL || out_stats == NULL) {

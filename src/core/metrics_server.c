@@ -52,7 +52,8 @@ static void handle_client_request(int client_fd, const bf_metrics_registry_t *re
         size_t prom_cap = 65536U;
         char *prom_buf = (char *)malloc(prom_cap);
         if (prom_buf == NULL) {
-            const char *err500 = "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+            const char *err500 = "HTTP/1.1 500 Internal Server Error\r\nContent-Length: "
+                                 "0\r\nConnection: close\r\n\r\n";
             safe_send(client_fd, err500, strlen(err500));
             return;
         }
@@ -61,7 +62,8 @@ static void handle_client_request(int client_fd, const bf_metrics_registry_t *re
         bf_status_t status = bf_metrics_export_prometheus(reg, prom_buf, prom_cap, &written);
         if (status != BF_STATUS_OK) {
             free(prom_buf);
-            const char *err500 = "HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+            const char *err500 = "HTTP/1.1 500 Internal Server Error\r\nContent-Length: "
+                                 "0\r\nConnection: close\r\n\r\n";
             safe_send(client_fd, err500, strlen(err500));
             return;
         }

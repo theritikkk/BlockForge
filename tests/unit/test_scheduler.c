@@ -68,9 +68,9 @@ static void test_deadline_starvation_and_priority(void)
     bf_request_t w1, w2, r1, r2, r3;
     ASSERT_OK(bf_request_init(&w1, BF_OP_WRITE, 0, 1, dummy_buf, NULL, NULL));
     ASSERT_OK(bf_request_init(&w2, BF_OP_WRITE, 1, 1, dummy_buf, NULL, NULL));
-    ASSERT_OK(bf_request_init(&r1, BF_OP_READ,  2, 1, dummy_buf, NULL, NULL));
-    ASSERT_OK(bf_request_init(&r2, BF_OP_READ,  3, 1, dummy_buf, NULL, NULL));
-    ASSERT_OK(bf_request_init(&r3, BF_OP_READ,  4, 1, dummy_buf, NULL, NULL));
+    ASSERT_OK(bf_request_init(&r1, BF_OP_READ, 2, 1, dummy_buf, NULL, NULL));
+    ASSERT_OK(bf_request_init(&r2, BF_OP_READ, 3, 1, dummy_buf, NULL, NULL));
+    ASSERT_OK(bf_request_init(&r3, BF_OP_READ, 4, 1, dummy_buf, NULL, NULL));
 
     /* Insert writes first, then reads */
     ASSERT_OK(bf_sched_insert(sched, &w1));
@@ -129,7 +129,7 @@ static void test_scan_lba_sweep(void)
 
     char dummy_buf[4096];
     bf_request_t r[5];
-    uint64_t scrambled_lbas[5] = { 100ULL, 10ULL, 50ULL, 20ULL, 80ULL };
+    uint64_t scrambled_lbas[5] = {100ULL, 10ULL, 50ULL, 20ULL, 80ULL};
 
     for (size_t i = 0; i < 5; ++i) {
         ASSERT_OK(bf_request_init(&r[i], BF_OP_WRITE, scrambled_lbas[i], 1, dummy_buf, NULL, NULL));
@@ -139,7 +139,7 @@ static void test_scan_lba_sweep(void)
     ASSERT_EQ(bf_sched_size(sched), 5U);
 
     /* Sweep UP: starting at 0, should visit 10, 20, 50, 80, 100 */
-    uint64_t expected_up[5] = { 10ULL, 20ULL, 50ULL, 80ULL, 100ULL };
+    uint64_t expected_up[5] = {10ULL, 20ULL, 50ULL, 80ULL, 100ULL};
     for (size_t i = 0; i < 5; ++i) {
         bf_request_t *out = NULL;
         ASSERT_OK(bf_sched_next(sched, &out));
@@ -150,14 +150,15 @@ static void test_scan_lba_sweep(void)
 
     /* Now current_lba is 100. Insert requests behind current_lba: 15, 75, 30 */
     bf_request_t r_rev[3];
-    uint64_t behind_lbas[3] = { 15ULL, 75ULL, 30ULL };
+    uint64_t behind_lbas[3] = {15ULL, 75ULL, 30ULL};
     for (size_t i = 0; i < 3; ++i) {
-        ASSERT_OK(bf_request_init(&r_rev[i], BF_OP_WRITE, behind_lbas[i], 1, dummy_buf, NULL, NULL));
+        ASSERT_OK(
+            bf_request_init(&r_rev[i], BF_OP_WRITE, behind_lbas[i], 1, dummy_buf, NULL, NULL));
         ASSERT_OK(bf_sched_insert(sched, &r_rev[i]));
     }
 
     /* Direction should reverse to DOWN: visiting 75, 30, 15 */
-    uint64_t expected_down[3] = { 75ULL, 30ULL, 15ULL };
+    uint64_t expected_down[3] = {75ULL, 30ULL, 15ULL};
     for (size_t i = 0; i < 3; ++i) {
         bf_request_t *out = NULL;
         ASSERT_OK(bf_sched_next(sched, &out));
@@ -176,11 +177,8 @@ static void test_engine_scheduler_integration(void)
     const uint64_t size_bytes = 128ULL * 1024ULL; /* 32 blocks */
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_SCHED_IMG,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_SCHED_IMG, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_engine_t *engine = NULL;
     ASSERT_OK(bf_engine_create(dev, 16U, &engine));
@@ -196,7 +194,7 @@ static void test_engine_scheduler_integration(void)
 
     /* Submit scrambled writes */
     bf_request_t reqs[4];
-    uint64_t lbas[4] = { 12ULL, 3ULL, 9ULL, 1ULL };
+    uint64_t lbas[4] = {12ULL, 3ULL, 9ULL, 1ULL};
 
     for (size_t i = 0; i < 4; ++i) {
         ASSERT_OK(bf_request_init(&reqs[i], BF_OP_WRITE, lbas[i], 1, buf, NULL, NULL));
@@ -211,7 +209,7 @@ static void test_engine_scheduler_integration(void)
     ASSERT_EQ(bf_engine_get_completed_count(engine), 4U);
 
     /* Verify reaped order is sorted by SCAN: 1, 3, 9, 12 */
-    uint64_t expected[4] = { 1ULL, 3ULL, 9ULL, 12ULL };
+    uint64_t expected[4] = {1ULL, 3ULL, 9ULL, 12ULL};
     for (size_t i = 0; i < 4; ++i) {
         bf_request_t *reaped = NULL;
         ASSERT_OK(bf_engine_reap(engine, &reaped));

@@ -20,8 +20,7 @@ static void request_slot_ctor(void *obj, void *user_data)
     memset(req, 0, sizeof(bf_request_t));
 }
 
-bf_status_t bf_request_pool_create(size_t initial_requests,
-                                   bf_request_pool_t **out_pool)
+bf_status_t bf_request_pool_create(size_t initial_requests, bf_request_pool_t **out_pool)
 {
     if (out_pool == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -37,14 +36,9 @@ bf_status_t bf_request_pool_create(size_t initial_requests,
     }
 
     /* Enforce 64-byte CPU cache-line alignment */
-    bf_status_t status = bf_slab_cache_create("bf_request_pool",
-                                              sizeof(bf_request_t),
-                                              (size_t)BF_CACHE_LINE_SIZE,
-                                              initial_requests,
-                                              request_slot_ctor,
-                                              NULL,
-                                              NULL,
-                                              &pool->cache);
+    bf_status_t status =
+        bf_slab_cache_create("bf_request_pool", sizeof(bf_request_t), (size_t)BF_CACHE_LINE_SIZE,
+                             initial_requests, request_slot_ctor, NULL, NULL, &pool->cache);
     if (status != BF_STATUS_OK) {
         free(pool);
         return status;

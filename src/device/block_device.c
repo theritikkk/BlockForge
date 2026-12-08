@@ -41,7 +41,8 @@ bf_status_t bf_dev_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t nu
     return dev->ops->read_blocks(dev, lba, num_blocks, buf);
 }
 
-bf_status_t bf_dev_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+bf_status_t bf_dev_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                const void *buf)
 {
     if (dev == NULL || buf == NULL) {
         return BF_ERR_INVALID_ARG;

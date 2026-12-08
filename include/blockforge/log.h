@@ -23,11 +23,11 @@ extern "C" {
 typedef enum bf_log_level {
     BF_LOG_TRACE = 0,
     BF_LOG_DEBUG = 1,
-    BF_LOG_INFO  = 2,
-    BF_LOG_WARN  = 3,
+    BF_LOG_INFO = 2,
+    BF_LOG_WARN = 3,
     BF_LOG_ERROR = 4,
     BF_LOG_FATAL = 5,
-    BF_LOG_OFF   = 6
+    BF_LOG_OFF = 6
 } bf_log_level_t;
 
 typedef enum bf_log_format {
@@ -84,22 +84,14 @@ void bf_log_flush(void);
 /**
  * @brief Core formatted log entry writer.
  */
-void bf_log_write(bf_log_level_t level,
-                  const char *module,
-                  const char *file,
-                  int line,
-                  const char *fmt, ...)
-    __attribute__((format(printf, 5, 6)));
+void bf_log_write(bf_log_level_t level, const char *module, const char *file, int line,
+                  const char *fmt, ...) __attribute__((format(printf, 5, 6)));
 
 /**
  * @brief Va-list variant of core log writer.
  */
-void bf_log_write_va(bf_log_level_t level,
-                     const char *module,
-                     const char *file,
-                     int line,
-                     const char *fmt,
-                     va_list args);
+void bf_log_write_va(bf_log_level_t level, const char *module, const char *file, int line,
+                     const char *fmt, va_list args);
 
 /**
  * @brief Converts log level enum to string representation.
@@ -115,23 +107,17 @@ bf_log_level_t bf_log_level_parse(const char *str);
 /* Convenience Logging Macros                                                 */
 /* ========================================================================== */
 
-#define BF_LOG_T(mod, ...) \
-    bf_log_write(BF_LOG_TRACE, (mod), __FILE__, __LINE__, __VA_ARGS__)
+#define BF_LOG_T(mod, ...) bf_log_write(BF_LOG_TRACE, (mod), __FILE__, __LINE__, __VA_ARGS__)
 
-#define BF_LOG_D(mod, ...) \
-    bf_log_write(BF_LOG_DEBUG, (mod), __FILE__, __LINE__, __VA_ARGS__)
+#define BF_LOG_D(mod, ...) bf_log_write(BF_LOG_DEBUG, (mod), __FILE__, __LINE__, __VA_ARGS__)
 
-#define BF_LOG_I(mod, ...) \
-    bf_log_write(BF_LOG_INFO, (mod), __FILE__, __LINE__, __VA_ARGS__)
+#define BF_LOG_I(mod, ...) bf_log_write(BF_LOG_INFO, (mod), __FILE__, __LINE__, __VA_ARGS__)
 
-#define BF_LOG_W(mod, ...) \
-    bf_log_write(BF_LOG_WARN, (mod), __FILE__, __LINE__, __VA_ARGS__)
+#define BF_LOG_W(mod, ...) bf_log_write(BF_LOG_WARN, (mod), __FILE__, __LINE__, __VA_ARGS__)
 
-#define BF_LOG_E(mod, ...) \
-    bf_log_write(BF_LOG_ERROR, (mod), __FILE__, __LINE__, __VA_ARGS__)
+#define BF_LOG_E(mod, ...) bf_log_write(BF_LOG_ERROR, (mod), __FILE__, __LINE__, __VA_ARGS__)
 
-#define BF_LOG_F(mod, ...) \
-    bf_log_write(BF_LOG_FATAL, (mod), __FILE__, __LINE__, __VA_ARGS__)
+#define BF_LOG_F(mod, ...) bf_log_write(BF_LOG_FATAL, (mod), __FILE__, __LINE__, __VA_ARGS__)
 
 #ifdef __cplusplus
 }

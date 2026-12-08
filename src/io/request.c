@@ -7,13 +7,8 @@
 
 #include "blockforge/request.h"
 
-bf_status_t bf_request_init(bf_request_t *req,
-                            bf_op_type_t op,
-                            uint64_t lba,
-                            uint32_t num_blocks,
-                            void *buf,
-                            bf_request_cb cb,
-                            void *user_data)
+bf_status_t bf_request_init(bf_request_t *req, bf_op_type_t op, uint64_t lba, uint32_t num_blocks,
+                            void *buf, bf_request_cb cb, void *user_data)
 {
     if (req == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -28,17 +23,17 @@ bf_status_t bf_request_init(bf_request_t *req,
     }
 
     memset(req, 0, sizeof(*req));
-    req->id               = 0ULL;
-    req->op               = op;
-    req->state            = BF_REQ_STATE_INIT;
-    req->lba              = lba;
-    req->num_blocks       = num_blocks;
-    req->buf              = buf;
-    req->status           = BF_STATUS_OK;
-    req->submit_time_ns   = 0ULL;
+    req->id = 0ULL;
+    req->op = op;
+    req->state = BF_REQ_STATE_INIT;
+    req->lba = lba;
+    req->num_blocks = num_blocks;
+    req->buf = buf;
+    req->status = BF_STATUS_OK;
+    req->submit_time_ns = 0ULL;
     req->complete_time_ns = 0ULL;
-    req->callback         = cb;
-    req->user_data        = user_data;
+    req->callback = cb;
+    req->user_data = user_data;
 
     return BF_STATUS_OK;
 }
@@ -49,10 +44,10 @@ void bf_request_reset(bf_request_t *req)
         return;
     }
 
-    req->id               = 0ULL;
-    req->state            = BF_REQ_STATE_INIT;
-    req->status           = BF_STATUS_OK;
-    req->submit_time_ns   = 0ULL;
+    req->id = 0ULL;
+    req->state = BF_REQ_STATE_INIT;
+    req->status = BF_STATUS_OK;
+    req->submit_time_ns = 0ULL;
     req->complete_time_ns = 0ULL;
 }
 

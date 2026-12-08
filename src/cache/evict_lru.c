@@ -10,7 +10,7 @@
 typedef struct bf_lru_context {
     bf_page_t head; /**< Sentinel head (most recently used) */
     bf_page_t tail; /**< Sentinel tail (least recently used) */
-    uint32_t  count;
+    uint32_t count;
 } bf_lru_context_t;
 
 static void lru_insert_head(bf_lru_context_t *lru, bf_page_t *page)
@@ -86,12 +86,12 @@ static void lru_destroy(bf_eviction_policy_t *p)
 }
 
 static const bf_eviction_ops_t s_lru_ops = {
-    .name          = "LRU",
-    .insert        = lru_insert,
-    .touch         = lru_touch,
-    .remove        = lru_remove,
+    .name = "LRU",
+    .insert = lru_insert,
+    .touch = lru_touch,
+    .remove = lru_remove,
     .select_victim = lru_select_victim,
-    .destroy       = lru_destroy,
+    .destroy = lru_destroy,
 };
 
 bf_status_t bf_evict_lru_create(uint32_t capacity, bf_eviction_policy_t **out_policy)
@@ -113,7 +113,7 @@ bf_status_t bf_evict_lru_create(uint32_t capacity, bf_eviction_policy_t **out_po
     lru->head.lru_prev = NULL;
     lru->tail.lru_prev = &lru->head;
     lru->tail.lru_next = NULL;
-    lru->count         = 0U;
+    lru->count = 0U;
 
     bf_eviction_policy_t *p = (bf_eviction_policy_t *)calloc(1U, sizeof(bf_eviction_policy_t));
     if (p == NULL) {
@@ -121,7 +121,7 @@ bf_status_t bf_evict_lru_create(uint32_t capacity, bf_eviction_policy_t **out_po
         return BF_ERR_NO_MEM;
     }
 
-    p->ops  = &s_lru_ops;
+    p->ops = &s_lru_ops;
     p->priv = lru;
 
     *out_policy = p;

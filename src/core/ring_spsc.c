@@ -10,19 +10,19 @@
 #include <string.h>
 
 struct bf_spsc_ring {
-    void                **buffer;
-    uint32_t              capacity;
-    uint32_t              mask;
+    void **buffer;
+    uint32_t capacity;
+    uint32_t mask;
 
     /* Producer state - isolated on a 64-byte cache line */
     BF_CACHE_ALIGNED
-    atomic_uint_fast32_t  tail;
-    uint32_t              cached_head;
+    atomic_uint_fast32_t tail;
+    uint32_t cached_head;
 
     /* Consumer state - isolated on a 64-byte cache line */
     BF_CACHE_ALIGNED
-    atomic_uint_fast32_t  head;
-    uint32_t              cached_tail;
+    atomic_uint_fast32_t head;
+    uint32_t cached_tail;
 };
 
 bf_status_t bf_spsc_create(uint32_t capacity, bf_spsc_ring_t **out_ring)
@@ -120,8 +120,10 @@ uint32_t bf_spsc_size(const bf_spsc_ring_t *ring)
         return 0U;
     }
 
-    uint32_t tail = (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&ring->tail, memory_order_acquire);
-    uint32_t head = (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&ring->head, memory_order_acquire);
+    uint32_t tail =
+        (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&ring->tail, memory_order_acquire);
+    uint32_t head =
+        (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&ring->head, memory_order_acquire);
 
     return (tail >= head) ? (tail - head) : 0U;
 }

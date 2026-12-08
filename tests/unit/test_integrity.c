@@ -15,9 +15,9 @@
 #include "blockforge/wal.h"
 #include "test_framework.h"
 
-#define TEST_DATA_IMG  "test_intg_data.img"
-#define TEST_META_IMG  "test_intg_meta.img"
-#define TEST_WAL_IMG   "test_intg_journal.wal"
+#define TEST_DATA_IMG "test_intg_data.img"
+#define TEST_META_IMG "test_intg_meta.img"
+#define TEST_WAL_IMG  "test_intg_journal.wal"
 
 static void cleanup_files(void)
 {
@@ -53,7 +53,8 @@ static void test_integrity_device_read_write(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
+    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
     ASSERT_OK(bf_integrity_device_create(raw_dev, TEST_META_IMG, &intg_dev));
@@ -90,7 +91,8 @@ static void test_bit_rot_detection(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
+    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
     ASSERT_OK(bf_integrity_device_create(raw_dev, TEST_META_IMG, &intg_dev));
@@ -131,7 +133,8 @@ static void test_misdirected_write_detection(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
+    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
     ASSERT_OK(bf_integrity_device_create(raw_dev, TEST_META_IMG, &intg_dev));
@@ -192,7 +195,8 @@ static void test_wal_self_healing(void)
 
     /* 2. Open integrity device and write block */
     bf_block_device_t *raw_dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
+    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 64ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
     ASSERT_OK(bf_integrity_device_create(raw_dev, TEST_META_IMG, &intg_dev));
@@ -243,7 +247,8 @@ static void test_multi_block_integrity(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
+    ASSERT_OK(bf_file_device_open(TEST_DATA_IMG, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *intg_dev = NULL;
     ASSERT_OK(bf_integrity_device_create(raw_dev, TEST_META_IMG, &intg_dev));

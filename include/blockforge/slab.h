@@ -30,10 +30,10 @@ typedef void (*bf_obj_dtor_fn)(void *obj, void *user_data);
  * @brief Real-time slab cache statistics.
  */
 typedef struct bf_slab_stats {
-    size_t   total_slabs;     /**< Total active slab pages currently allocated */
-    size_t   total_objects;   /**< Total object capacity across all slabs */
-    size_t   active_objects;  /**< Number of currently checked-out objects */
-    size_t   peak_objects;    /**< Maximum concurrently allocated objects */
+    size_t total_slabs;       /**< Total active slab pages currently allocated */
+    size_t total_objects;     /**< Total object capacity across all slabs */
+    size_t active_objects;    /**< Number of currently checked-out objects */
+    size_t peak_objects;      /**< Maximum concurrently allocated objects */
     uint64_t total_alloc_ops; /**< Cumulative allocation requests */
     uint64_t total_free_ops;  /**< Cumulative deallocation requests */
 } bf_slab_stats_t;
@@ -62,14 +62,9 @@ typedef struct bf_slab_cache bf_slab_cache_t;
  * @return BF_STATUS_OK on success, or appropriate error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_slab_cache_create(const char *name,
-                                 size_t obj_size,
-                                 size_t alignment,
-                                 size_t objs_per_slab,
-                                 bf_obj_ctor_fn ctor,
-                                 bf_obj_dtor_fn dtor,
-                                 void *user_data,
-                                 bf_slab_cache_t **out_cache);
+bf_status_t bf_slab_cache_create(const char *name, size_t obj_size, size_t alignment,
+                                 size_t objs_per_slab, bf_obj_ctor_fn ctor, bf_obj_dtor_fn dtor,
+                                 void *user_data, bf_slab_cache_t **out_cache);
 
 /**
  * @brief Allocates a fixed-size object from the slab cache in O(1) time.
@@ -104,8 +99,7 @@ bf_status_t bf_slab_free(bf_slab_cache_t *cache, void *obj);
  * @param[out] out_stats Pointer to structure to populate with metrics.
  * @return BF_STATUS_OK on success, BF_ERR_INVALID_ARG if arguments are NULL.
  */
-bf_status_t bf_slab_cache_get_stats(const bf_slab_cache_t *cache,
-                                    bf_slab_stats_t *out_stats);
+bf_status_t bf_slab_cache_get_stats(const bf_slab_cache_t *cache, bf_slab_stats_t *out_stats);
 
 /**
  * @brief Returns the number of currently active (allocated) objects.

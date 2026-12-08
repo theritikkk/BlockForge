@@ -10,23 +10,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-void bf_argparse_init(bf_argparser_t *parser,
-                      const char *prog_name,
-                      const char *description,
+void bf_argparse_init(bf_argparser_t *parser, const char *prog_name, const char *description,
                       const char *version)
 {
-    if (parser == NULL) return;
+    if (parser == NULL)
+        return;
     memset(parser, 0, sizeof(*parser));
     parser->prog_name = prog_name ? prog_name : "blockforge";
     parser->description = description ? description : "";
     parser->version = version ? version : "1.0.0";
 }
 
-bf_status_t bf_argparse_add_flag(bf_argparser_t *parser,
-                                 char short_opt,
-                                 const char *long_opt,
-                                 const char *help,
-                                 bool *target)
+bf_status_t bf_argparse_add_flag(bf_argparser_t *parser, char short_opt, const char *long_opt,
+                                 const char *help, bool *target)
 {
     if (parser == NULL || target == NULL || parser->num_options >= BF_ARGPARSE_MAX_OPTS) {
         return BF_ERR_INVALID_ARG;
@@ -44,12 +40,8 @@ bf_status_t bf_argparse_add_flag(bf_argparser_t *parser,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_argparse_add_string(bf_argparser_t *parser,
-                                   char short_opt,
-                                   const char *long_opt,
-                                   const char *help,
-                                   const char **target,
-                                   bool required)
+bf_status_t bf_argparse_add_string(bf_argparser_t *parser, char short_opt, const char *long_opt,
+                                   const char *help, const char **target, bool required)
 {
     if (parser == NULL || target == NULL || parser->num_options >= BF_ARGPARSE_MAX_OPTS) {
         return BF_ERR_INVALID_ARG;
@@ -66,12 +58,8 @@ bf_status_t bf_argparse_add_string(bf_argparser_t *parser,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_argparse_add_int(bf_argparser_t *parser,
-                                char short_opt,
-                                const char *long_opt,
-                                const char *help,
-                                int64_t *target,
-                                bool required)
+bf_status_t bf_argparse_add_int(bf_argparser_t *parser, char short_opt, const char *long_opt,
+                                const char *help, int64_t *target, bool required)
 {
     if (parser == NULL || target == NULL || parser->num_options >= BF_ARGPARSE_MAX_OPTS) {
         return BF_ERR_INVALID_ARG;
@@ -88,12 +76,8 @@ bf_status_t bf_argparse_add_int(bf_argparser_t *parser,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_argparse_add_double(bf_argparser_t *parser,
-                                   char short_opt,
-                                   const char *long_opt,
-                                   const char *help,
-                                   double *target,
-                                   bool required)
+bf_status_t bf_argparse_add_double(bf_argparser_t *parser, char short_opt, const char *long_opt,
+                                   const char *help, double *target, bool required)
 {
     if (parser == NULL || target == NULL || parser->num_options >= BF_ARGPARSE_MAX_OPTS) {
         return BF_ERR_INVALID_ARG;
@@ -110,9 +94,7 @@ bf_status_t bf_argparse_add_double(bf_argparser_t *parser,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_argparse_add_subcommand(bf_argparser_t *parser,
-                                       const char *name,
-                                       const char *help,
+bf_status_t bf_argparse_add_subcommand(bf_argparser_t *parser, const char *name, const char *help,
                                        bf_subcommand_fn_t handler)
 {
     if (parser == NULL || name == NULL || parser->num_subcommands >= BF_ARGPARSE_MAX_SUBS) {
@@ -188,9 +170,7 @@ static bf_status_t assign_opt_val(bf_arg_opt_t *opt, const char *val_str)
     return BF_ERR_INVALID_ARG;
 }
 
-bf_status_t bf_argparse_parse(bf_argparser_t *parser,
-                              int argc,
-                              char **argv,
+bf_status_t bf_argparse_parse(bf_argparser_t *parser, int argc, char **argv,
                               int *out_subcommand_idx)
 {
     if (parser == NULL || argc < 1 || argv == NULL) {
@@ -261,7 +241,8 @@ bf_status_t bf_argparse_parse(bf_argparser_t *parser,
                     return BF_ERR_INVALID_ARG;
                 }
                 bf_status_t st = assign_opt_val(opt, val);
-                if (st != BF_STATUS_OK) return st;
+                if (st != BF_STATUS_OK)
+                    return st;
             }
             continue;
         }
@@ -290,7 +271,8 @@ bf_status_t bf_argparse_parse(bf_argparser_t *parser,
                         return BF_ERR_INVALID_ARG;
                     }
                     bf_status_t st = assign_opt_val(opt, val);
-                    if (st != BF_STATUS_OK) return st;
+                    if (st != BF_STATUS_OK)
+                        return st;
                     break;
                 }
             }
@@ -312,7 +294,8 @@ bf_status_t bf_argparse_parse(bf_argparser_t *parser,
 
 void bf_argparse_print_help(const bf_argparser_t *parser, FILE *stream)
 {
-    if (parser == NULL || stream == NULL) return;
+    if (parser == NULL || stream == NULL)
+        return;
 
     fprintf(stream, "Usage: %s [OPTIONS]", parser->prog_name);
     if (parser->num_subcommands > 0) {
@@ -343,10 +326,18 @@ void bf_argparse_print_help(const bf_argparser_t *parser, FILE *stream)
 
         const char *type_hint = "";
         switch (opt->type) {
-        case BF_OPT_STRING: type_hint = " <string>"; break;
-        case BF_OPT_INT:    type_hint = " <int>"; break;
-        case BF_OPT_DOUBLE: type_hint = " <num>"; break;
-        case BF_OPT_FLAG:   type_hint = ""; break;
+        case BF_OPT_STRING:
+            type_hint = " <string>";
+            break;
+        case BF_OPT_INT:
+            type_hint = " <int>";
+            break;
+        case BF_OPT_DOUBLE:
+            type_hint = " <num>";
+            break;
+        case BF_OPT_FLAG:
+            type_hint = "";
+            break;
         }
 
         char full_opt[80];
@@ -357,7 +348,8 @@ void bf_argparse_print_help(const bf_argparser_t *parser, FILE *stream)
     if (parser->num_subcommands > 0) {
         fprintf(stream, "\nSubcommands:\n");
         for (size_t s = 0; s < parser->num_subcommands; ++s) {
-            fprintf(stream, "  %-12s %s\n", parser->subcommands[s].name, parser->subcommands[s].help);
+            fprintf(stream, "  %-12s %s\n", parser->subcommands[s].name,
+                    parser->subcommands[s].help);
         }
     }
     fprintf(stream, "\n");
@@ -365,6 +357,7 @@ void bf_argparse_print_help(const bf_argparser_t *parser, FILE *stream)
 
 void bf_argparse_print_version(const bf_argparser_t *parser, FILE *stream)
 {
-    if (parser == NULL || stream == NULL) return;
+    if (parser == NULL || stream == NULL)
+        return;
     fprintf(stream, "%s version %s\n", parser->prog_name, parser->version);
 }

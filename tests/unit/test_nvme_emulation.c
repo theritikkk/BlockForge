@@ -121,7 +121,8 @@ static void test_emu_smart_log_telemetry(void)
     ASSERT_EQ(bf_nvme_emu_get_smart_log(ctrl, &log), BF_STATUS_OK);
     ASSERT_EQ(log.percent_used, 45U);
     ASSERT_EQ(log.avail_spare, 80U);
-    ASSERT_EQ((log.critical_warning & BF_NVME_SMART_CRIT_TEMP_ALERT), BF_NVME_SMART_CRIT_TEMP_ALERT);
+    ASSERT_EQ((log.critical_warning & BF_NVME_SMART_CRIT_TEMP_ALERT),
+              BF_NVME_SMART_CRIT_TEMP_ALERT);
 
     bf_nvme_emu_ctrl_destroy(ctrl);
 }
@@ -139,8 +140,9 @@ static void test_emu_zns_zone_state_machine(void)
     size_t count = 0;
 
     /* 1. Zone 0 starts EMPTY */
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0,
-                                       BF_NVME_ZONE_REPORT_ALL, descs, 4, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_REPORT_ALL, descs, 4,
+                                       &count),
+              BF_STATUS_OK);
     ASSERT_TRUE(count > 0);
     ASSERT_EQ(descs[0].zs, (uint8_t)BF_ZONE_STATE_EMPTY);
     ASSERT_EQ(descs[0].wp, 0ULL);
@@ -151,24 +153,27 @@ static void test_emu_zns_zone_state_machine(void)
     memset(buf, 0xEE, sizeof(buf));
     ASSERT_EQ(bf_nvme_emu_write(ctrl, BF_NVME_NSID_ZNS, 0, 1, buf), BF_STATUS_OK);
 
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0,
-                                       BF_NVME_ZONE_REPORT_ALL, descs, 1, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_REPORT_ALL, descs, 1,
+                                       &count),
+              BF_STATUS_OK);
     ASSERT_EQ(descs[0].zs, (uint8_t)BF_ZONE_STATE_IMP_OPEN);
     ASSERT_EQ(descs[0].wp, 1ULL);
 
     /* 3. Close Zone 0 */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0,
-                                         BF_NVME_ZONE_ACTION_CLOSE), BF_STATUS_OK);
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0,
-                                       BF_NVME_ZONE_REPORT_ALL, descs, 1, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_ACTION_CLOSE),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_REPORT_ALL, descs, 1,
+                                       &count),
+              BF_STATUS_OK);
     ASSERT_EQ(descs[0].zs, (uint8_t)BF_ZONE_STATE_CLOSED);
     ASSERT_EQ(descs[0].wp, 1ULL); /* WP preserved */
 
     /* 4. Finish Zone 0 -> Transitions to FULL */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0,
-                                         BF_NVME_ZONE_ACTION_FINISH), BF_STATUS_OK);
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0,
-                                       BF_NVME_ZONE_REPORT_ALL, descs, 1, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_ACTION_FINISH),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_REPORT_ALL, descs, 1,
+                                       &count),
+              BF_STATUS_OK);
     ASSERT_EQ(descs[0].zs, (uint8_t)BF_ZONE_STATE_FULL);
     ASSERT_EQ(descs[0].wp, 2048ULL);
 
@@ -176,10 +181,11 @@ static void test_emu_zns_zone_state_machine(void)
     ASSERT_EQ(bf_nvme_emu_write(ctrl, BF_NVME_NSID_ZNS, 0, 1, buf), BF_ERR_IO);
 
     /* 6. Reset Zone 0 -> Returns to EMPTY and WP = 0 */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0,
-                                         BF_NVME_ZONE_ACTION_RESET), BF_STATUS_OK);
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0,
-                                       BF_NVME_ZONE_REPORT_ALL, descs, 1, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_ACTION_RESET),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_REPORT_ALL, descs, 1,
+                                       &count),
+              BF_STATUS_OK);
     ASSERT_EQ(descs[0].zs, (uint8_t)BF_ZONE_STATE_EMPTY);
     ASSERT_EQ(descs[0].wp, 0ULL);
 
@@ -213,8 +219,9 @@ static void test_emu_zns_sequential_write_enforcement(void)
     /* Verify WP is now 3 */
     bf_nvme_zns_desc_t desc;
     size_t count = 0;
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0,
-                                       BF_NVME_ZONE_REPORT_ALL, &desc, 1, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 0, BF_NVME_ZONE_REPORT_ALL, &desc, 1,
+                                       &count),
+              BF_STATUS_OK);
     ASSERT_EQ(desc.wp, 3ULL);
 
     bf_nvme_emu_ctrl_destroy(ctrl);
@@ -230,34 +237,35 @@ static void test_emu_zns_zone_mgmt_send(void)
     ASSERT_EQ(bf_nvme_emu_ctrl_create(&ctrl), BF_STATUS_OK);
 
     /* Explicitly open Zone 1 (ZSLBA = 2048) */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 2048,
-                                         BF_NVME_ZONE_ACTION_OPEN), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 2048, BF_NVME_ZONE_ACTION_OPEN),
+              BF_STATUS_OK);
 
     bf_nvme_zns_desc_t desc;
     size_t count = 0;
-    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 2048,
-                                       BF_NVME_ZONE_REPORT_ALL, &desc, 1, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_report_zones(ctrl, BF_NVME_NSID_ZNS, 2048, BF_NVME_ZONE_REPORT_ALL, &desc,
+                                       1, &count),
+              BF_STATUS_OK);
     ASSERT_EQ(desc.zs, (uint8_t)BF_ZONE_STATE_EXP_OPEN);
 
     /* Open zones 2, 3, 4 (reaches max_open = 4) */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 4096,
-                                         BF_NVME_ZONE_ACTION_OPEN), BF_STATUS_OK);
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 6144,
-                                         BF_NVME_ZONE_ACTION_OPEN), BF_STATUS_OK);
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 8192,
-                                         BF_NVME_ZONE_ACTION_OPEN), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 4096, BF_NVME_ZONE_ACTION_OPEN),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 6144, BF_NVME_ZONE_ACTION_OPEN),
+              BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 8192, BF_NVME_ZONE_ACTION_OPEN),
+              BF_STATUS_OK);
 
     /* Attempting to open 5th zone must fail due to max_open_zones = 4 */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 10240,
-                                         BF_NVME_ZONE_ACTION_OPEN), BF_ERR_IO);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 10240, BF_NVME_ZONE_ACTION_OPEN),
+              BF_ERR_IO);
 
     /* Close Zone 1 to free an open resource */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 2048,
-                                         BF_NVME_ZONE_ACTION_CLOSE), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 2048, BF_NVME_ZONE_ACTION_CLOSE),
+              BF_STATUS_OK);
 
     /* Now opening 5th zone succeeds */
-    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 10240,
-                                         BF_NVME_ZONE_ACTION_OPEN), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_emu_zone_mgmt_send(ctrl, BF_NVME_NSID_ZNS, 10240, BF_NVME_ZONE_ACTION_OPEN),
+              BF_STATUS_OK);
 
     bf_nvme_emu_ctrl_destroy(ctrl);
 }
@@ -268,9 +276,9 @@ static void test_emu_zns_zone_mgmt_send(void)
 
 typedef struct thread_arg {
     bf_nvme_emu_ctrl_t *ctrl;
-    uint32_t            nsid;
-    uint64_t            base_lba;
-    uint32_t            ops;
+    uint32_t nsid;
+    uint64_t base_lba;
+    uint32_t ops;
 } thread_arg_t;
 
 static void *worker_thread(void *arg)
@@ -302,12 +310,12 @@ static void test_emu_multithreaded_concurrency(void)
     thread_arg_t args[4];
 
     /* 2 threads on Conventional NSID 1 */
-    args[0] = (thread_arg_t){ .ctrl = ctrl, .nsid = BF_NVME_NSID_CONV, .base_lba = 0, .ops = 100 };
-    args[1] = (thread_arg_t){ .ctrl = ctrl, .nsid = BF_NVME_NSID_CONV, .base_lba = 1000, .ops = 100 };
+    args[0] = (thread_arg_t){.ctrl = ctrl, .nsid = BF_NVME_NSID_CONV, .base_lba = 0, .ops = 100};
+    args[1] = (thread_arg_t){.ctrl = ctrl, .nsid = BF_NVME_NSID_CONV, .base_lba = 1000, .ops = 100};
 
     /* 2 threads on ZNS NSID 2 (Zone 0 starting at 0, Zone 1 starting at 2048) */
-    args[2] = (thread_arg_t){ .ctrl = ctrl, .nsid = BF_NVME_NSID_ZNS, .base_lba = 0, .ops = 100 };
-    args[3] = (thread_arg_t){ .ctrl = ctrl, .nsid = BF_NVME_NSID_ZNS, .base_lba = 2048, .ops = 100 };
+    args[2] = (thread_arg_t){.ctrl = ctrl, .nsid = BF_NVME_NSID_ZNS, .base_lba = 0, .ops = 100};
+    args[3] = (thread_arg_t){.ctrl = ctrl, .nsid = BF_NVME_NSID_ZNS, .base_lba = 2048, .ops = 100};
 
     for (int i = 0; i < 4; ++i) {
         ASSERT_EQ(pthread_create(&threads[i], NULL, worker_thread, &args[i]), 0);

@@ -17,30 +17,30 @@
 /* ========================================================================== */
 
 typedef struct bf_nvme_io_queue {
-    bool           active;
-    uint16_t       qid;
-    uint16_t       depth;
-    uint16_t       sq_tail;
-    uint16_t       sq_head;
-    uint16_t       cq_head;
-    uint16_t       cq_tail;
-    uint8_t        ctrl_phase;      /**< Phase tag written by controller (1 initially) */
-    uint8_t        host_phase;      /**< Expected phase tag polled by host (1 initially) */
+    bool active;
+    uint16_t qid;
+    uint16_t depth;
+    uint16_t sq_tail;
+    uint16_t sq_head;
+    uint16_t cq_head;
+    uint16_t cq_tail;
+    uint8_t ctrl_phase; /**< Phase tag written by controller (1 initially) */
+    uint8_t host_phase; /**< Expected phase tag polled by host (1 initially) */
     bf_nvme_sqe_t *sqes;
     bf_nvme_cqe_t *cqes;
-    uint64_t       sq_doorbells;
-    uint64_t       cq_doorbells;
+    uint64_t sq_doorbells;
+    uint64_t cq_doorbells;
 } bf_nvme_io_queue_t;
 
 struct bf_nvme_ctrl {
-    bf_nvme_bar_t      bar;
-    bf_nvme_id_ctrl_t  id_ctrl;
-    bf_nvme_id_ns_t    id_ns;
+    bf_nvme_bar_t bar;
+    bf_nvme_id_ctrl_t id_ctrl;
+    bf_nvme_id_ns_t id_ns;
     bf_nvme_io_queue_t queues[BF_NVME_MAX_QUEUES];
-    pthread_mutex_t    lock;
-    uint64_t           total_sq_dbs;
-    uint64_t           total_cq_dbs;
-    uint64_t           total_batched_ios;
+    pthread_mutex_t lock;
+    uint64_t total_sq_dbs;
+    uint64_t total_cq_dbs;
+    uint64_t total_batched_ios;
 };
 
 /* ========================================================================== */
@@ -82,46 +82,47 @@ bf_status_t bf_nvme_ctrl_create(bf_nvme_ctrl_t **out_ctrl)
     }
 
     /* 1. Setup PCIe BAR0 Registers */
-    ctrl->bar.cap = (64ULL << 0) |       /* MQES: 64 entries (0-based: 63+1) */
-                    (1ULL << 16) |       /* CQS: Contiguous Queues Required */
-                    (0ULL << 24) |       /* TO: 500ms Ready timeout */
-                    (0ULL << 32) |       /* MPSMIN: 4 KiB host page size */
-                    (0ULL << 48);        /* CSS: NVM command set supported */
-    ctrl->bar.vs  = 0x00020000U;         /* Version 2.0.0 */
-    ctrl->bar.cc  = (1U << 0) |          /* EN: Controller Enable */
-                    (0U << 4) |          /* CSS: NVM command set */
-                    (0U << 7);           /* MPS: 4 KiB memory page size */
-    ctrl->bar.csts = (1U << 0);          /* RDY: Controller Ready */
-    ctrl->bar.aqa  = (31U << 16) | 31U;  /* ACQS: 32 entries, ASQS: 32 entries */
-    ctrl->bar.asq  = 0x00001000ULL;      /* Simulated Admin SQ base physical address */
-    ctrl->bar.acq  = 0x00002000ULL;      /* Simulated Admin CQ base physical address */
+    ctrl->bar.cap = (64ULL << 0) |     /* MQES: 64 entries (0-based: 63+1) */
+                    (1ULL << 16) |     /* CQS: Contiguous Queues Required */
+                    (0ULL << 24) |     /* TO: 500ms Ready timeout */
+                    (0ULL << 32) |     /* MPSMIN: 4 KiB host page size */
+                    (0ULL << 48);      /* CSS: NVM command set supported */
+    ctrl->bar.vs = 0x00020000U;        /* Version 2.0.0 */
+    ctrl->bar.cc = (1U << 0) |         /* EN: Controller Enable */
+                   (0U << 4) |         /* CSS: NVM command set */
+                   (0U << 7);          /* MPS: 4 KiB memory page size */
+    ctrl->bar.csts = (1U << 0);        /* RDY: Controller Ready */
+    ctrl->bar.aqa = (31U << 16) | 31U; /* ACQS: 32 entries, ASQS: 32 entries */
+    ctrl->bar.asq = 0x00001000ULL;     /* Simulated Admin SQ base physical address */
+    ctrl->bar.acq = 0x00002000ULL;     /* Simulated Admin CQ base physical address */
 
     /* 2. Setup Identify Controller Structure */
-    ctrl->id_ctrl.vid = 0x1B36U;         /* Red Hat / QEMU PCI Vendor */
+    ctrl->id_ctrl.vid = 0x1B36U; /* Red Hat / QEMU PCI Vendor */
     ctrl->id_ctrl.ssvid = 0x1B36U;
     nvme_ascii_field(ctrl->id_ctrl.sn, sizeof(ctrl->id_ctrl.sn), "BF-NVME-20260908");
-    nvme_ascii_field(ctrl->id_ctrl.mn, sizeof(ctrl->id_ctrl.mn), "BlockForge NVMe 2.0 High-Perf SSD");
+    nvme_ascii_field(ctrl->id_ctrl.mn, sizeof(ctrl->id_ctrl.mn),
+                     "BlockForge NVMe 2.0 High-Perf SSD");
     nvme_ascii_field(ctrl->id_ctrl.fr, sizeof(ctrl->id_ctrl.fr), "BF200");
-    ctrl->id_ctrl.rab   = 6U;            /* Arbitration Burst 64 */
-    ctrl->id_ctrl.mdts  = 5U;            /* 2^5 * 4096 = 128 KiB Max Data Transfer */
-    ctrl->id_ctrl.cntlid= 1U;
-    ctrl->id_ctrl.ver   = 0x00020000U;   /* 2.0 */
-    ctrl->id_ctrl.sqes  = (6U << 4) | 6U;/* Max 64B, Min 64B */
-    ctrl->id_ctrl.cqes  = (4U << 4) | 4U;/* Max 16B, Min 16B */
-    ctrl->id_ctrl.maxcmd= 1024U;
-    ctrl->id_ctrl.nn    = 1U;            /* 1 Namespace */
-    ctrl->id_ctrl.oncs  = 0x0007U;       /* Compare, Write Uncorrectable, DSM/TRIM */
-    ctrl->id_ctrl.vwc   = 1U;            /* Volatile write cache present */
-    ctrl->id_ctrl.awun  = 7U;            /* 8 blocks atomic write */
+    ctrl->id_ctrl.rab = 6U;  /* Arbitration Burst 64 */
+    ctrl->id_ctrl.mdts = 5U; /* 2^5 * 4096 = 128 KiB Max Data Transfer */
+    ctrl->id_ctrl.cntlid = 1U;
+    ctrl->id_ctrl.ver = 0x00020000U;     /* 2.0 */
+    ctrl->id_ctrl.sqes = (6U << 4) | 6U; /* Max 64B, Min 64B */
+    ctrl->id_ctrl.cqes = (4U << 4) | 4U; /* Max 16B, Min 16B */
+    ctrl->id_ctrl.maxcmd = 1024U;
+    ctrl->id_ctrl.nn = 1U;        /* 1 Namespace */
+    ctrl->id_ctrl.oncs = 0x0007U; /* Compare, Write Uncorrectable, DSM/TRIM */
+    ctrl->id_ctrl.vwc = 1U;       /* Volatile write cache present */
+    ctrl->id_ctrl.awun = 7U;      /* 8 blocks atomic write */
 
     /* 3. Setup Identify Namespace Structure */
-    ctrl->id_ns.nsze    = 131072ULL;     /* 64 MiB in 512B sectors */
-    ctrl->id_ns.ncap    = 131072ULL;
-    ctrl->id_ns.nuse    = 131072ULL;
-    ctrl->id_ns.nlbaf   = 1U;            /* 2 formats available (0, 1) */
-    ctrl->id_ns.flbas   = 0U;            /* Format 0 selected */
-    ctrl->id_ns.lbaf[0].ds = 9U;         /* 2^9 = 512 bytes */
-    ctrl->id_ns.lbaf[1].ds = 12U;        /* 2^12 = 4096 bytes */
+    ctrl->id_ns.nsze = 131072ULL; /* 64 MiB in 512B sectors */
+    ctrl->id_ns.ncap = 131072ULL;
+    ctrl->id_ns.nuse = 131072ULL;
+    ctrl->id_ns.nlbaf = 1U;       /* 2 formats available (0, 1) */
+    ctrl->id_ns.flbas = 0U;       /* Format 0 selected */
+    ctrl->id_ns.lbaf[0].ds = 9U;  /* 2^9 = 512 bytes */
+    ctrl->id_ns.lbaf[1].ds = 12U; /* 2^12 = 4096 bytes */
 
     *out_ctrl = ctrl;
     return BF_STATUS_OK;
@@ -171,7 +172,8 @@ bf_status_t bf_nvme_ctrl_exec_identify_ctrl(bf_nvme_ctrl_t *ctrl, bf_nvme_id_ctr
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_ctrl_exec_identify_ns(bf_nvme_ctrl_t *ctrl, uint32_t nsid, bf_nvme_id_ns_t *out_id)
+bf_status_t bf_nvme_ctrl_exec_identify_ns(bf_nvme_ctrl_t *ctrl, uint32_t nsid,
+                                          bf_nvme_id_ns_t *out_id)
 {
     if (ctrl == NULL || out_id == NULL || nsid != 1U) {
         return BF_ERR_INVALID_ARG;
@@ -286,10 +288,9 @@ bf_status_t bf_nvme_ctrl_ring_cq_doorbell(bf_nvme_ctrl_t *ctrl, uint16_t qid, ui
 /* DMA Mapping: Physical Region Page (PRP) & Scatter-Gather Lists (SGL)      */
 /* ========================================================================== */
 
-bf_status_t bf_nvme_build_prp(uint64_t base_paddr, size_t total_bytes,
-                             uint64_t *out_prp1, uint64_t *out_prp2,
-                             uint64_t *prp_list_buf, size_t prp_list_cap,
-                             size_t *out_prp_count)
+bf_status_t bf_nvme_build_prp(uint64_t base_paddr, size_t total_bytes, uint64_t *out_prp1,
+                              uint64_t *out_prp2, uint64_t *prp_list_buf, size_t prp_list_cap,
+                              size_t *out_prp_count)
 {
     uint64_t offset;
     size_t first_page_avail;
@@ -339,11 +340,11 @@ bf_status_t bf_nvme_build_prp(uint64_t base_paddr, size_t total_bytes,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_nvme_build_sgl(const uint64_t *paddrs, const size_t *lengths,
-                             size_t num_segs, bf_nvme_sgl_desc_t *out_sgl,
-                             size_t sgl_cap)
+bf_status_t bf_nvme_build_sgl(const uint64_t *paddrs, const size_t *lengths, size_t num_segs,
+                              bf_nvme_sgl_desc_t *out_sgl, size_t sgl_cap)
 {
-    if (paddrs == NULL || lengths == NULL || out_sgl == NULL || num_segs == 0U || num_segs > sgl_cap) {
+    if (paddrs == NULL || lengths == NULL || out_sgl == NULL || num_segs == 0U ||
+        num_segs > sgl_cap) {
         return BF_ERR_INVALID_ARG;
     }
 
@@ -363,8 +364,7 @@ bf_status_t bf_nvme_build_sgl(const uint64_t *paddrs, const size_t *lengths,
 /* Command Submission & Phase-Tag Completion Polling                          */
 /* ========================================================================== */
 
-bf_status_t bf_nvme_ctrl_submit_io(bf_nvme_ctrl_t *ctrl, uint16_t qid,
-                                   const bf_nvme_sqe_t *sqe)
+bf_status_t bf_nvme_ctrl_submit_io(bf_nvme_ctrl_t *ctrl, uint16_t qid, const bf_nvme_sqe_t *sqe)
 {
     bf_nvme_io_queue_t *q;
     bf_nvme_cqe_t cqe;
@@ -449,18 +449,19 @@ bool bf_nvme_ctrl_poll_cq(bf_nvme_ctrl_t *ctrl, uint16_t qid, bf_nvme_cqe_t *out
     return false;
 }
 
-void bf_nvme_ctrl_get_doorbell_stats(const bf_nvme_ctrl_t *ctrl,
-                                     uint64_t *out_sq_dbs,
-                                     uint64_t *out_cq_dbs,
-                                     uint64_t *out_batched_ios)
+void bf_nvme_ctrl_get_doorbell_stats(const bf_nvme_ctrl_t *ctrl, uint64_t *out_sq_dbs,
+                                     uint64_t *out_cq_dbs, uint64_t *out_batched_ios)
 {
     if (ctrl == NULL) {
         return;
     }
 
     (void)pthread_mutex_lock((pthread_mutex_t *)&ctrl->lock);
-    if (out_sq_dbs != NULL) *out_sq_dbs = ctrl->total_sq_dbs;
-    if (out_cq_dbs != NULL) *out_cq_dbs = ctrl->total_cq_dbs;
-    if (out_batched_ios != NULL) *out_batched_ios = ctrl->total_batched_ios;
+    if (out_sq_dbs != NULL)
+        *out_sq_dbs = ctrl->total_sq_dbs;
+    if (out_cq_dbs != NULL)
+        *out_cq_dbs = ctrl->total_cq_dbs;
+    if (out_batched_ios != NULL)
+        *out_batched_ios = ctrl->total_batched_ios;
     (void)pthread_mutex_unlock((pthread_mutex_t *)&ctrl->lock);
 }

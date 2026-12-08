@@ -31,12 +31,12 @@
 /* Test 1: MPMC Lock-Free Ring Buffer Concurrency Race Test                   */
 /* ========================================================================== */
 
-#define MPMC_STRESS_OPS 10000
+#define MPMC_STRESS_OPS  10000
 #define MPMC_NUM_THREADS 4
 
 typedef struct mpmc_test_ctx {
     bf_mpmc_ring_t *ring;
-    uint32_t        ops_per_thread;
+    uint32_t ops_per_thread;
     _Atomic uint32_t items_produced;
     _Atomic uint32_t items_consumed;
 } mpmc_test_ctx_t;
@@ -109,9 +109,9 @@ static void test_stress_mpmc_ring_race(void)
 
 typedef struct cache_stress_ctx {
     bf_page_cache_t *cache;
-    pthread_mutex_t  lock;
-    _Atomic bool     running;
-    uint32_t         ops;
+    pthread_mutex_t lock;
+    _Atomic bool running;
+    uint32_t ops;
 } cache_stress_ctx_t;
 
 static void *cache_worker(void *arg)
@@ -148,7 +148,9 @@ static void test_stress_page_cache_eviction_storm(void)
     (void)unlink(cache_img);
 
     bf_block_device_t *dev = NULL;
-    ASSERT_EQ(bf_file_device_open(cache_img, 16 * 1024 * 1024ULL, 4096, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev), BF_STATUS_OK);
+    ASSERT_EQ(bf_file_device_open(cache_img, 16 * 1024 * 1024ULL, 4096,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev),
+              BF_STATUS_OK);
 
     bf_page_cache_t *cache = NULL;
     /* Tiny cache (8 pages = 32 KiB) to induce continuous eviction storm */
@@ -192,7 +194,7 @@ static void test_stress_page_cache_eviction_storm(void)
 
 typedef struct wal_stress_ctx {
     bf_wal_t *wal;
-    uint32_t  ops;
+    uint32_t ops;
 } wal_stress_ctx_t;
 
 static void *wal_worker(void *arg)
@@ -254,7 +256,7 @@ static void test_stress_wal_concurrent_appends(void)
 
 typedef struct nvme_stress_ctx {
     bf_nvme_emu_ctrl_t *ctrl;
-    uint32_t            ops;
+    uint32_t ops;
 } nvme_stress_ctx_t;
 
 static void *nvme_worker(void *arg)
@@ -309,7 +311,7 @@ static void test_stress_nvme_multithreaded_io(void)
 
 typedef struct bdev_stress_ctx {
     bf_virtual_bdev_t *bdev;
-    uint32_t           ops;
+    uint32_t ops;
 } bdev_stress_ctx_t;
 
 static void *bdev_worker(void *arg)
@@ -357,7 +359,7 @@ static void test_stress_virtual_bdev_concurrent_io(void)
 
 typedef struct mem_stress_ctx {
     bf_buffer_pool_t *pool;
-    uint32_t          ops;
+    uint32_t ops;
 } mem_stress_ctx_t;
 
 static void *mem_worker(void *arg)

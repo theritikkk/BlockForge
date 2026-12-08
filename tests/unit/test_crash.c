@@ -15,8 +15,8 @@
 #include "blockforge/wal.h"
 #include "test_framework.h"
 
-#define TEST_CRASH_DEV  "test_crash_dev.img"
-#define TEST_CRASH_WAL  "test_crash_log.wal"
+#define TEST_CRASH_DEV "test_crash_dev.img"
+#define TEST_CRASH_WAL "test_crash_log.wal"
 
 static void cleanup_files(void)
 {
@@ -30,7 +30,8 @@ static void test_fault_device_modes(void)
     cleanup_files();
 
     bf_block_device_t *raw_dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 64ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
+    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 64ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &raw_dev));
 
     bf_block_device_t *fault_dev = NULL;
     ASSERT_OK(bf_fault_device_create(raw_dev, &fault_dev));
@@ -122,7 +123,8 @@ static void test_crash_mid_transaction_rollback(void)
     cleanup_files();
 
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     /* Zero backing device */
     void *zero_buf = NULL;
@@ -204,7 +206,8 @@ static void test_crash_mid_commit_atomicity(void)
     cleanup_files();
 
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_wal_t *wal = NULL;
     ASSERT_OK(bf_wal_open(TEST_CRASH_WAL, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));
@@ -249,7 +252,8 @@ static void test_crash_torn_write_recovery(void)
     cleanup_files();
 
     bf_block_device_t *dev = NULL;
-    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 128ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+    ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 128ULL * 1024ULL, 4096U,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     bf_wal_t *wal = NULL;
     ASSERT_OK(bf_wal_open(TEST_CRASH_WAL, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));
@@ -343,7 +347,8 @@ static void test_automated_crash_fuzzing(void)
         cleanup_files();
 
         bf_block_device_t *dev = NULL;
-        ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 256ULL * 1024ULL, 4096U, BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
+        ASSERT_OK(bf_file_device_open(TEST_CRASH_DEV, 256ULL * 1024ULL, 4096U,
+                                      BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
         bf_wal_t *wal = NULL;
         ASSERT_OK(bf_wal_open(TEST_CRASH_WAL, BF_WAL_F_CREATE | BF_WAL_F_TRUNC, &wal));

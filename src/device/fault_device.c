@@ -11,12 +11,13 @@
 
 typedef struct bf_fault_context {
     bf_block_device_t *underlying;
-    bf_fault_config_t  config;
-    bf_fault_stats_t   stats;
-    pthread_mutex_t    lock;
+    bf_fault_config_t config;
+    bf_fault_stats_t stats;
+    pthread_mutex_t lock;
 } bf_fault_context_t;
 
-static bf_status_t fault_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf)
+static bf_status_t fault_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                     void *buf)
 {
     bf_fault_context_t *ctx = (bf_fault_context_t *)dev->backend_priv;
 
@@ -28,7 +29,8 @@ static bf_status_t fault_read_blocks(bf_block_device_t *dev, uint64_t lba, uint3
     return bf_dev_read_blocks(underlying, lba, num_blocks, buf);
 }
 
-static bf_status_t fault_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+static bf_status_t fault_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                      const void *buf)
 {
     bf_fault_context_t *ctx = (bf_fault_context_t *)dev->backend_priv;
 
@@ -189,11 +191,11 @@ static void fault_destroy(bf_block_device_t *dev)
 }
 
 static const bf_block_device_ops_t s_fault_ops = {
-    .read_blocks  = fault_read_blocks,
+    .read_blocks = fault_read_blocks,
     .write_blocks = fault_write_blocks,
-    .flush        = fault_flush,
-    .close        = fault_close,
-    .destroy      = fault_destroy,
+    .flush = fault_flush,
+    .close = fault_close,
+    .destroy = fault_destroy,
 };
 
 bf_status_t bf_fault_device_create(bf_block_device_t *underlying, bf_block_device_t **out_dev)

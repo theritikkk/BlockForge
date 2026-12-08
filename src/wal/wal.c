@@ -17,15 +17,15 @@
 #include <unistd.h>
 
 struct bf_wal {
-    char             path[256];
-    int              fd;
-    uint32_t         flags;
-    bf_wal_header_t  header;
-    uint64_t         append_offset;
-    uint64_t         last_lsn;
-    uint64_t         next_tx_id;
-    pthread_mutex_t  lock;
-    bf_wal_stats_t   stats;
+    char path[256];
+    int fd;
+    uint32_t flags;
+    bf_wal_header_t header;
+    uint64_t append_offset;
+    uint64_t last_lsn;
+    uint64_t next_tx_id;
+    pthread_mutex_t lock;
+    bf_wal_stats_t stats;
 };
 
 static inline uint64_t get_monotonic_ns(void)
@@ -81,14 +81,9 @@ static bf_status_t wal_write_header_locked(bf_wal_t *wal)
     return BF_STATUS_OK;
 }
 
-static bf_status_t wal_append_record_locked(bf_wal_t *wal,
-                                            uint32_t type,
-                                            uint64_t tx_id,
-                                            uint64_t lba,
-                                            uint32_t block_count,
-                                            const void *payload,
-                                            uint32_t payload_len,
-                                            uint64_t *out_lsn)
+static bf_status_t wal_append_record_locked(bf_wal_t *wal, uint32_t type, uint64_t tx_id,
+                                            uint64_t lba, uint32_t block_count, const void *payload,
+                                            uint32_t payload_len, uint64_t *out_lsn)
 {
     uint64_t lsn = ++wal->last_lsn;
 
@@ -278,14 +273,8 @@ bf_status_t bf_wal_begin_tx(bf_wal_t *wal, uint64_t *out_tx_id, uint64_t *out_ls
     uint64_t tx_id = wal->next_tx_id++;
     *out_tx_id = tx_id;
 
-    bf_status_t st = wal_append_record_locked(wal,
-                                              BF_WAL_REC_TX_BEGIN,
-                                              tx_id,
-                                              0ULL,
-                                              0U,
-                                              NULL,
-                                              0U,
-                                              out_lsn);
+    bf_status_t st =
+        wal_append_record_locked(wal, BF_WAL_REC_TX_BEGIN, tx_id, 0ULL, 0U, NULL, 0U, out_lsn);
 
     if (st == BF_STATUS_OK) {
         wal->stats.tx_begun++;
@@ -295,12 +284,8 @@ bf_status_t bf_wal_begin_tx(bf_wal_t *wal, uint64_t *out_tx_id, uint64_t *out_ls
     return st;
 }
 
-bf_status_t bf_wal_log_write(bf_wal_t *wal,
-                             uint64_t tx_id,
-                             uint64_t lba,
-                             uint32_t block_count,
-                             const void *buf,
-                             uint64_t *out_lsn)
+bf_status_t bf_wal_log_write(bf_wal_t *wal, uint64_t tx_id, uint64_t lba, uint32_t block_count,
+                             const void *buf, uint64_t *out_lsn)
 {
     if (wal == NULL || buf == NULL || block_count == 0) {
         return BF_ERR_INVALID_ARG;
@@ -310,14 +295,8 @@ bf_status_t bf_wal_log_write(bf_wal_t *wal,
 
     pthread_mutex_lock(&wal->lock);
 
-    bf_status_t st = wal_append_record_locked(wal,
-                                              BF_WAL_REC_DATA_WRITE,
-                                              tx_id,
-                                              lba,
-                                              block_count,
-                                              buf,
-                                              payload_len,
-                                              out_lsn);
+    bf_status_t st = wal_append_record_locked(wal, BF_WAL_REC_DATA_WRITE, tx_id, lba, block_count,
+                                              buf, payload_len, out_lsn);
 
     pthread_mutex_unlock(&wal->lock);
     return st;
@@ -331,14 +310,8 @@ bf_status_t bf_wal_commit_tx(bf_wal_t *wal, uint64_t tx_id, bool sync_to_disk, u
 
     pthread_mutex_lock(&wal->lock);
 
-    bf_status_t st = wal_append_record_locked(wal,
-                                              BF_WAL_REC_TX_COMMIT,
-                                              tx_id,
-                                              0ULL,
-                                              0U,
-                                              NULL,
-                                              0U,
-                                              out_lsn);
+    bf_status_t st =
+        wal_append_record_locked(wal, BF_WAL_REC_TX_COMMIT, tx_id, 0ULL, 0U, NULL, 0U, out_lsn);
 
     if (st == BF_STATUS_OK) {
         wal->stats.tx_committed++;
@@ -365,14 +338,8 @@ bf_status_t bf_wal_abort_tx(bf_wal_t *wal, uint64_t tx_id, uint64_t *out_lsn)
 
     pthread_mutex_lock(&wal->lock);
 
-    bf_status_t st = wal_append_record_locked(wal,
-                                              BF_WAL_REC_TX_ABORT,
-                                              tx_id,
-                                              0ULL,
-                                              0U,
-                                              NULL,
-                                              0U,
-                                              out_lsn);
+    bf_status_t st =
+        wal_append_record_locked(wal, BF_WAL_REC_TX_ABORT, tx_id, 0ULL, 0U, NULL, 0U, out_lsn);
 
     if (st == BF_STATUS_OK) {
         wal->stats.tx_aborted++;
@@ -403,9 +370,7 @@ bf_status_t bf_wal_sync(bf_wal_t *wal)
     return (ret == 0) ? BF_STATUS_OK : BF_ERR_IO;
 }
 
-bf_status_t bf_wal_checkpoint(bf_wal_t *wal,
-                              bf_block_device_t *dev,
-                              bf_page_cache_t *cache,
+bf_status_t bf_wal_checkpoint(bf_wal_t *wal, bf_block_device_t *dev, bf_page_cache_t *cache,
                               uint64_t *out_checkpoint_lsn)
 {
     if (wal == NULL) {
@@ -434,13 +399,7 @@ bf_status_t bf_wal_checkpoint(bf_wal_t *wal,
     uint64_t checkpoint_lsn = 0ULL;
     off_t ckpt_record_offset = (off_t)wal->append_offset;
 
-    bf_status_t st = wal_append_record_locked(wal,
-                                              BF_WAL_REC_CHECKPOINT,
-                                              0ULL,
-                                              0ULL,
-                                              0U,
-                                              NULL,
-                                              0U,
+    bf_status_t st = wal_append_record_locked(wal, BF_WAL_REC_CHECKPOINT, 0ULL, 0ULL, 0U, NULL, 0U,
                                               &checkpoint_lsn);
     if (st != BF_STATUS_OK) {
         pthread_mutex_unlock(&wal->lock);
@@ -471,18 +430,18 @@ bf_status_t bf_wal_checkpoint(bf_wal_t *wal,
 /* ========================================================================== */
 
 typedef struct pending_write {
-    uint64_t              tx_id;
-    uint64_t              lba;
-    uint32_t              block_count;
-    uint32_t              payload_len;
-    uint8_t              *payload;
+    uint64_t tx_id;
+    uint64_t lba;
+    uint32_t block_count;
+    uint32_t payload_len;
+    uint8_t *payload;
     struct pending_write *next;
 } pending_write_t;
 
 typedef struct active_tx {
-    uint64_t          tx_id;
-    bool              committed;
-    bool              aborted;
+    uint64_t tx_id;
+    bool committed;
+    bool aborted;
     struct active_tx *next;
 } active_tx_t;
 
@@ -521,8 +480,7 @@ static void free_recovery_resources(active_tx_t *tx_list, pending_write_t *write
     }
 }
 
-bf_status_t bf_wal_recover(const char *wal_path,
-                           bf_block_device_t *target_dev,
+bf_status_t bf_wal_recover(const char *wal_path, bf_block_device_t *target_dev,
                            bf_wal_recovery_stats_t *out_stats)
 {
     if (wal_path == NULL) {
@@ -593,7 +551,8 @@ bf_status_t bf_wal_recover(const char *wal_path,
             }
 
             ssize_t pr = pread(fd, payload, rec.payload_len, offset + (off_t)sizeof(rec));
-            if (pr != (ssize_t)rec.payload_len || bf_crc32(payload, rec.payload_len) != rec.payload_crc32) {
+            if (pr != (ssize_t)rec.payload_len ||
+                bf_crc32(payload, rec.payload_len) != rec.payload_crc32) {
                 /* Payload corrupted or truncated (torn write) */
                 free(payload);
                 stats.torn_writes_detected++;
@@ -676,7 +635,8 @@ bf_status_t bf_wal_recover(const char *wal_path,
         active_tx_t *tx = find_or_create_tx(&tx_list, w->tx_id);
         if (tx != NULL && tx->committed && !tx->aborted) {
             if (target_dev != NULL) {
-                bf_status_t wst = bf_dev_write_blocks(target_dev, w->lba, w->block_count, w->payload);
+                bf_status_t wst =
+                    bf_dev_write_blocks(target_dev, w->lba, w->block_count, w->payload);
                 if (wst != BF_STATUS_OK) {
                     status = wst;
                     break;

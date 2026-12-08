@@ -24,9 +24,9 @@ static void test_nvme_bar0_and_capabilities(void)
     ASSERT_EQ(bf_nvme_ctrl_read_bar(ctrl, &bar), BF_STATUS_OK);
 
     /* Verify Controller Capabilities */
-    ASSERT_EQ((uint32_t)(bar.cap & 0xFFFFU), 64U);   /* MQES: 64 entries */
-    ASSERT_EQ((uint32_t)((bar.cap >> 16U) & 1U), 1U); /* CQS: Contiguous required */
-    ASSERT_EQ((uint32_t)((bar.cap >> 32U) & 0xFU), 0U);/* MPSMIN: 4KB page size */
+    ASSERT_EQ((uint32_t)(bar.cap & 0xFFFFU), 64U);      /* MQES: 64 entries */
+    ASSERT_EQ((uint32_t)((bar.cap >> 16U) & 1U), 1U);   /* CQS: Contiguous required */
+    ASSERT_EQ((uint32_t)((bar.cap >> 32U) & 0xFU), 0U); /* MPSMIN: 4KB page size */
 
     /* Verify Version 2.0 */
     ASSERT_EQ(bar.vs, 0x00020000U);
@@ -56,15 +56,15 @@ static void test_nvme_admin_identify(void)
     ASSERT_TRUE(strnlen(id_c.sn, sizeof(id_c.sn)) > 0U);
     ASSERT_EQ(id_c.mdts, 5U);
     ASSERT_EQ(id_c.nn, 1U);
-    ASSERT_EQ((id_c.sqes & 0xFU), 6U);   /* 2^6 = 64 bytes */
-    ASSERT_EQ((id_c.cqes & 0xFU), 4U);   /* 2^4 = 16 bytes */
+    ASSERT_EQ((id_c.sqes & 0xFU), 6U); /* 2^6 = 64 bytes */
+    ASSERT_EQ((id_c.cqes & 0xFU), 4U); /* 2^4 = 16 bytes */
 
     bf_nvme_id_ns_t id_ns;
     ASSERT_EQ(bf_nvme_ctrl_exec_identify_ns(ctrl, 1U, &id_ns), BF_STATUS_OK);
     ASSERT_EQ(id_ns.nsze, 131072ULL);
     ASSERT_EQ(id_ns.ncap, 131072ULL);
-    ASSERT_EQ(id_ns.lbaf[0].ds, 9U);     /* 512 bytes */
-    ASSERT_EQ(id_ns.lbaf[1].ds, 12U);    /* 4096 bytes */
+    ASSERT_EQ(id_ns.lbaf[0].ds, 9U);  /* 512 bytes */
+    ASSERT_EQ(id_ns.lbaf[1].ds, 12U); /* 4096 bytes */
 
     /* Non-existent namespace */
     ASSERT_EQ(bf_nvme_ctrl_exec_identify_ns(ctrl, 2U, &id_ns), BF_ERR_INVALID_ARG);
@@ -100,19 +100,22 @@ static void test_nvme_prp_translation_and_chains(void)
     size_t count = 0U;
 
     /* 1. Single Page (<= 4 KiB) */
-    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 2048U, &prp1, &prp2, prp_list, 64U, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 2048U, &prp1, &prp2, prp_list, 64U, &count),
+              BF_STATUS_OK);
     ASSERT_EQ(prp1, 0x10000000ULL);
     ASSERT_EQ(prp2, 0ULL);
     ASSERT_EQ(count, 1U);
 
     /* 2. Dual Page (<= 8 KiB) */
-    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 8192U, &prp1, &prp2, prp_list, 64U, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 8192U, &prp1, &prp2, prp_list, 64U, &count),
+              BF_STATUS_OK);
     ASSERT_EQ(prp1, 0x10000000ULL);
     ASSERT_EQ(prp2, 0x10001000ULL);
     ASSERT_EQ(count, 2U);
 
     /* 3. Multi-Page Chained List (> 8 KiB, e.g. 64 KiB = 16 pages) */
-    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 65536U, &prp1, &prp2, prp_list, 64U, &count), BF_STATUS_OK);
+    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 65536U, &prp1, &prp2, prp_list, 64U, &count),
+              BF_STATUS_OK);
     ASSERT_EQ(prp1, 0x10000000ULL);
     ASSERT_TRUE(prp2 != 0ULL);
     ASSERT_EQ(count, 16U);
@@ -123,8 +126,10 @@ static void test_nvme_prp_translation_and_chains(void)
     }
 
     /* Invalid arguments */
-    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 0U, &prp1, &prp2, prp_list, 64U, &count), BF_ERR_INVALID_ARG);
-    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 65536U, &prp1, &prp2, NULL, 64U, &count), BF_ERR_INVALID_ARG);
+    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 0U, &prp1, &prp2, prp_list, 64U, &count),
+              BF_ERR_INVALID_ARG);
+    ASSERT_EQ(bf_nvme_build_prp(0x10000000ULL, 65536U, &prp1, &prp2, NULL, 64U, &count),
+              BF_ERR_INVALID_ARG);
 }
 
 static void test_nvme_sgl_descriptor_chains(void)

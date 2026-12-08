@@ -25,11 +25,8 @@ static void test_device_lifecycle(void)
     const uint64_t size_bytes = 64ULL * 1024ULL; /* 64 KiB = 16 blocks */
     const uint32_t block_size = 4096U;
 
-    bf_status_t st = bf_file_device_open(TEST_IMG_PATH,
-                                         size_bytes,
-                                         block_size,
-                                         BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                         &dev);
+    bf_status_t st = bf_file_device_open(TEST_IMG_PATH, size_bytes, block_size,
+                                         BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev);
     ASSERT_OK(st);
     ASSERT_NOT_NULL(dev);
 
@@ -53,11 +50,8 @@ static void test_read_write_persistence(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     void *wbuf = NULL;
     void *rbuf = NULL;
@@ -115,11 +109,8 @@ static void test_multi_block_io(void)
     const uint32_t num_blocks = 4U;
     const size_t total_io_bytes = (size_t)num_blocks * block_size;
 
-    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     void *wbuf = NULL;
     void *rbuf = NULL;
@@ -154,11 +145,8 @@ static void test_boundary_and_overflow(void)
     const uint64_t size_bytes = 64ULL * 1024ULL; /* 16 blocks */
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     void *buf = NULL;
     ASSERT_EQ(posix_memalign(&buf, block_size, block_size), 0);
@@ -193,11 +181,8 @@ static void test_alignment_enforcement(void)
     const uint64_t size_bytes = 64ULL * 1024ULL;
     const uint32_t block_size = 4096U;
 
-    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
 
     /* Allocate buffer with extra byte to create misaligned pointer */
     uint8_t *raw_buf = (uint8_t *)malloc(block_size * 2U);
@@ -227,21 +212,14 @@ static void test_readonly_mode(void)
     const uint32_t block_size = 4096U;
 
     /* Create device first */
-    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH,
-                                  size_bytes,
-                                  block_size,
-                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH, size_bytes, block_size,
+                                  BF_DEV_F_CREATE | BF_DEV_F_TRUNC, &dev));
     ASSERT_OK(bf_dev_close(dev));
     bf_dev_destroy(dev);
     dev = NULL;
 
     /* Reopen as READONLY */
-    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH,
-                                  0ULL,
-                                  block_size,
-                                  BF_DEV_F_READONLY,
-                                  &dev));
+    ASSERT_OK(bf_file_device_open(TEST_IMG_PATH, 0ULL, block_size, BF_DEV_F_READONLY, &dev));
 
     void *buf = NULL;
     ASSERT_EQ(posix_memalign(&buf, block_size, block_size), 0);
@@ -272,13 +250,16 @@ static void test_invalid_parameters(void)
     ASSERT_EQ(bf_dev_close(NULL), BF_ERR_INVALID_ARG);
 
     /* Invalid block size (not power of two) */
-    ASSERT_EQ(bf_file_device_open(TEST_IMG_PATH, 65536ULL, 3000U, BF_DEV_F_CREATE, &dev), BF_ERR_INVALID_ARG);
+    ASSERT_EQ(bf_file_device_open(TEST_IMG_PATH, 65536ULL, 3000U, BF_DEV_F_CREATE, &dev),
+              BF_ERR_INVALID_ARG);
 
     /* Block size < 512 */
-    ASSERT_EQ(bf_file_device_open(TEST_IMG_PATH, 65536ULL, 256U, BF_DEV_F_CREATE, &dev), BF_ERR_INVALID_ARG);
+    ASSERT_EQ(bf_file_device_open(TEST_IMG_PATH, 65536ULL, 256U, BF_DEV_F_CREATE, &dev),
+              BF_ERR_INVALID_ARG);
 
     /* Non-existent file without create flag */
-    ASSERT_EQ(bf_file_device_open("non_existent_file.img", 0ULL, 4096U, 0U, &dev), BF_ERR_NOT_FOUND);
+    ASSERT_EQ(bf_file_device_open("non_existent_file.img", 0ULL, 4096U, 0U, &dev),
+              BF_ERR_NOT_FOUND);
 
     free(buf);
 }

@@ -12,10 +12,10 @@
 typedef struct bf_sched_deadline {
     bf_request_queue_t *read_q;
     bf_request_queue_t *write_q;
-    uint64_t            read_expire_ns;
-    uint64_t            write_expire_ns;
-    uint32_t            write_starve_limit;
-    uint32_t            reads_dispatched_streak;
+    uint64_t read_expire_ns;
+    uint64_t write_expire_ns;
+    uint32_t write_starve_limit;
+    uint32_t reads_dispatched_streak;
 } bf_sched_deadline_t;
 
 static inline uint64_t get_monotonic_ns(void)
@@ -61,10 +61,10 @@ static bf_status_t deadline_next(bf_scheduler_t *sched, bf_request_t **out_req)
     }
 
     bool read_expired = (front_read != NULL) && (front_read->submit_time_ns > 0ULL) &&
-        (now_ns >= front_read->submit_time_ns + dl->read_expire_ns);
+                        (now_ns >= front_read->submit_time_ns + dl->read_expire_ns);
 
     bool write_expired = (front_write != NULL) && (front_write->submit_time_ns > 0ULL) &&
-        (now_ns >= front_write->submit_time_ns + dl->write_expire_ns);
+                         (now_ns >= front_write->submit_time_ns + dl->write_expire_ns);
 
     /* 1. Expired read takes highest priority */
     if (read_expired) {
@@ -131,18 +131,16 @@ static void deadline_destroy(bf_scheduler_t *sched)
 }
 
 static const bf_scheduler_ops_t s_deadline_ops = {
-    .name     = "Deadline",
-    .insert   = deadline_insert,
-    .next     = deadline_next,
+    .name = "Deadline",
+    .insert = deadline_insert,
+    .next = deadline_next,
     .has_work = deadline_has_work,
-    .size     = deadline_size,
-    .destroy  = deadline_destroy,
+    .size = deadline_size,
+    .destroy = deadline_destroy,
 };
 
-bf_status_t bf_sched_deadline_create(uint32_t capacity,
-                                     uint64_t read_expire_ns,
-                                     uint64_t write_expire_ns,
-                                     uint32_t write_starve_limit,
+bf_status_t bf_sched_deadline_create(uint32_t capacity, uint64_t read_expire_ns,
+                                     uint64_t write_expire_ns, uint32_t write_starve_limit,
                                      bf_scheduler_t **out_sched)
 {
     if (out_sched == NULL) {
@@ -175,9 +173,10 @@ bf_status_t bf_sched_deadline_create(uint32_t capacity,
         return st;
     }
 
-    dl->read_expire_ns          = (read_expire_ns > 0ULL) ? read_expire_ns : 50000000ULL;   /* 50ms default */
-    dl->write_expire_ns         = (write_expire_ns > 0ULL) ? write_expire_ns : 500000000ULL; /* 500ms default */
-    dl->write_starve_limit      = (write_starve_limit > 0U) ? write_starve_limit : 4U;
+    dl->read_expire_ns = (read_expire_ns > 0ULL) ? read_expire_ns : 50000000ULL; /* 50ms default */
+    dl->write_expire_ns =
+        (write_expire_ns > 0ULL) ? write_expire_ns : 500000000ULL; /* 500ms default */
+    dl->write_starve_limit = (write_starve_limit > 0U) ? write_starve_limit : 4U;
     dl->reads_dispatched_streak = 0U;
 
     bf_scheduler_t *sched = (bf_scheduler_t *)calloc(1U, sizeof(bf_scheduler_t));
@@ -188,7 +187,7 @@ bf_status_t bf_sched_deadline_create(uint32_t capacity,
         return BF_ERR_NO_MEM;
     }
 
-    sched->ops  = &s_deadline_ops;
+    sched->ops = &s_deadline_ops;
     sched->priv = dl;
 
     *out_sched = sched;

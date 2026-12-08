@@ -20,8 +20,8 @@
 #include <sys/ioctl.h>
 #include <sys/syscall.h>
 
-static inline int sys_perf_event_open(struct perf_event_attr *hw_event, pid_t pid,
-                                      int cpu, int group_fd, unsigned long flags)
+static inline int sys_perf_event_open(struct perf_event_attr *hw_event, pid_t pid, int cpu,
+                                      int group_fd, unsigned long flags)
 {
     return (int)syscall(__NR_perf_event_open, hw_event, pid, cpu, group_fd, flags);
 }
@@ -63,20 +63,20 @@ static uint64_t read_perf_counter(int fd)
 struct bf_perf_profiler {
     struct timespec start_time;
     struct timespec stop_time;
-    struct rusage   start_rusage;
-    struct rusage   stop_rusage;
-    bool            is_running;
-    bool            has_report;
+    struct rusage start_rusage;
+    struct rusage stop_rusage;
+    bool is_running;
+    bool has_report;
     bf_perf_report_t report;
 
 #if defined(__linux__)
-    int             fd_cycles;
-    int             fd_instructions;
-    int             fd_cache_refs;
-    int             fd_cache_misses;
-    int             fd_branches;
-    int             fd_branch_misses;
-    bool            pmu_supported;
+    int fd_cycles;
+    int fd_instructions;
+    int fd_cache_refs;
+    int fd_cache_misses;
+    int fd_branches;
+    int fd_branch_misses;
+    bool pmu_supported;
 #endif
 };
 
@@ -251,12 +251,12 @@ void bf_perf_profiler_stop(bf_perf_profiler_t *prof)
         prof->report.ipc = (cycles > 0ULL) ? ((double)instructions / (double)cycles) : 0.0;
         prof->report.cache_references = cache_refs;
         prof->report.cache_misses = cache_misses;
-        prof->report.cache_miss_pct = (cache_refs > 0ULL) ?
-            (((double)cache_misses * 100.0) / (double)cache_refs) : 0.0;
+        prof->report.cache_miss_pct =
+            (cache_refs > 0ULL) ? (((double)cache_misses * 100.0) / (double)cache_refs) : 0.0;
         prof->report.branch_instructions = branches;
         prof->report.branch_misses = branch_misses;
-        prof->report.branch_miss_pct = (branches > 0ULL) ?
-            (((double)branch_misses * 100.0) / (double)branches) : 0.0;
+        prof->report.branch_miss_pct =
+            (branches > 0ULL) ? (((double)branch_misses * 100.0) / (double)branches) : 0.0;
     } else {
         prof->report.has_hardware_counters = false;
     }
@@ -306,11 +306,11 @@ void bf_perf_profiler_print_report(const char *title, const bf_perf_report_t *re
         printf("  Instructions Retired      : %14" PRIu64 "\n", report->instructions);
         printf("  Instructions Per Cycle    : %14.2f IPC\n", report->ipc);
         printf("  Cache References          : %14" PRIu64 "\n", report->cache_references);
-        printf("  Cache Misses              : %14" PRIu64 " (%6.2f %%)\n",
-               report->cache_misses, report->cache_miss_pct);
+        printf("  Cache Misses              : %14" PRIu64 " (%6.2f %%)\n", report->cache_misses,
+               report->cache_miss_pct);
         printf("  Branch Instructions       : %14" PRIu64 "\n", report->branch_instructions);
-        printf("  Branch Mispredictions     : %14" PRIu64 " (%6.2f %%)\n",
-               report->branch_misses, report->branch_miss_pct);
+        printf("  Branch Mispredictions     : %14" PRIu64 " (%6.2f %%)\n", report->branch_misses,
+               report->branch_miss_pct);
     } else {
         printf("  Hardware PMU Counters     : Not available on this platform/environment\n");
     }

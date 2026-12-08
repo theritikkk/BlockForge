@@ -15,14 +15,14 @@
 #include <unistd.h>
 
 typedef struct bf_integrity_context {
-    bf_block_device_t    *data_dev;
-    char                  meta_path[256];
-    int                   meta_fd;
-    uint64_t              current_generation;
-    bf_heal_fn            healer;
-    void                 *healer_ctx;
-    bf_integrity_stats_t  stats;
-    pthread_mutex_t       lock;
+    bf_block_device_t *data_dev;
+    char meta_path[256];
+    int meta_fd;
+    uint64_t current_generation;
+    bf_heal_fn healer;
+    void *healer_ctx;
+    bf_integrity_stats_t stats;
+    pthread_mutex_t lock;
 } bf_integrity_context_t;
 
 static inline uint64_t get_monotonic_ns(void)
@@ -41,7 +41,8 @@ uint32_t bf_integrity_compute_tag_crc(const bf_integrity_tag_t *tag)
     return bf_crc32(&temp, sizeof(temp));
 }
 
-static bf_status_t integrity_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, void *buf)
+static bf_status_t integrity_read_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                         void *buf)
 {
     bf_integrity_context_t *ctx = (bf_integrity_context_t *)dev->backend_priv;
 
@@ -100,7 +101,7 @@ static bf_status_t integrity_read_blocks(bf_block_device_t *dev, uint64_t lba, u
         ctx->stats.checksum_passes++;
         continue;
 
-attempt_heal:
+    attempt_heal:
         if (ctx->healer != NULL) {
             bf_heal_fn healer = ctx->healer;
             void *healer_ctx = ctx->healer_ctx;
@@ -113,7 +114,6 @@ attempt_heal:
                 heal_st = bf_dev_write_blocks(ctx->data_dev, curr_lba, 1U, curr_block);
             }
             if (heal_st == BF_STATUS_OK) {
-
                 /* Update metadata tag */
                 bf_integrity_tag_t new_tag;
                 memset(&new_tag, 0, sizeof(new_tag));
@@ -154,7 +154,8 @@ attempt_heal:
     return BF_STATUS_OK;
 }
 
-static bf_status_t integrity_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks, const void *buf)
+static bf_status_t integrity_write_blocks(bf_block_device_t *dev, uint64_t lba, uint32_t num_blocks,
+                                          const void *buf)
 {
     bf_integrity_context_t *ctx = (bf_integrity_context_t *)dev->backend_priv;
 
@@ -257,15 +258,14 @@ static void integrity_destroy(bf_block_device_t *dev)
 }
 
 static const bf_block_device_ops_t s_integrity_ops = {
-    .read_blocks  = integrity_read_blocks,
+    .read_blocks = integrity_read_blocks,
     .write_blocks = integrity_write_blocks,
-    .flush        = integrity_flush,
-    .close        = integrity_close,
-    .destroy      = integrity_destroy,
+    .flush = integrity_flush,
+    .close = integrity_close,
+    .destroy = integrity_destroy,
 };
 
-bf_status_t bf_integrity_device_create(bf_block_device_t *data_dev,
-                                       const char *meta_path,
+bf_status_t bf_integrity_device_create(bf_block_device_t *data_dev, const char *meta_path,
                                        bf_block_device_t **out_dev)
 {
     if (data_dev == NULL || meta_path == NULL || out_dev == NULL) {
@@ -279,7 +279,8 @@ bf_status_t bf_integrity_device_create(bf_block_device_t *data_dev,
         return BF_ERR_IO;
     }
 
-    bf_integrity_context_t *ctx = (bf_integrity_context_t *)calloc(1, sizeof(bf_integrity_context_t));
+    bf_integrity_context_t *ctx =
+        (bf_integrity_context_t *)calloc(1, sizeof(bf_integrity_context_t));
     if (ctx == NULL) {
         (void)close(meta_fd);
         return BF_ERR_NO_MEM;
@@ -310,8 +311,7 @@ bf_status_t bf_integrity_device_create(bf_block_device_t *data_dev,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_integrity_device_set_healer(bf_block_device_t *dev,
-                                           bf_heal_fn heal_fn,
+bf_status_t bf_integrity_device_set_healer(bf_block_device_t *dev, bf_heal_fn heal_fn,
                                            void *user_ctx)
 {
     if (dev == NULL) {
@@ -342,8 +342,7 @@ bf_status_t bf_integrity_device_get_stats(const bf_block_device_t *dev,
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_integrity_device_unwrap(bf_block_device_t *dev,
-                                       bf_block_device_t **out_underlying)
+bf_status_t bf_integrity_device_unwrap(bf_block_device_t *dev, bf_block_device_t **out_underlying)
 {
     if (dev == NULL || out_underlying == NULL) {
         return BF_ERR_INVALID_ARG;

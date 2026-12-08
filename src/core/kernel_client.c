@@ -25,24 +25,24 @@
 
 typedef struct bf_emu_state {
     pthread_mutex_t lock;
-    bool            initialized;
-    uint32_t        state;
-    uint32_t        active_clients;
-    uint64_t        total_commands;
-    uint64_t        total_bytes;
+    bool initialized;
+    uint32_t state;
+    uint32_t active_clients;
+    uint64_t total_commands;
+    uint64_t total_bytes;
     struct timespec load_time;
-    uint32_t        debug_level;
+    uint32_t debug_level;
 } bf_emu_state_t;
 
 static bf_emu_state_t g_emu = {
-    .lock           = PTHREAD_MUTEX_INITIALIZER,
-    .initialized    = false,
-    .state          = BF_DRIVER_STATE_UNINIT,
+    .lock = PTHREAD_MUTEX_INITIALIZER,
+    .initialized = false,
+    .state = BF_DRIVER_STATE_UNINIT,
     .active_clients = 0U,
     .total_commands = 0ULL,
-    .total_bytes    = 0ULL,
-    .load_time      = {0, 0},
-    .debug_level    = 0U,
+    .total_bytes = 0ULL,
+    .load_time = {0, 0},
+    .debug_level = 0U,
 };
 
 static void bf_emu_ensure_init(void)
@@ -63,7 +63,7 @@ static void bf_emu_ensure_init(void)
 /* ========================================================================== */
 
 struct bf_kernel_client {
-    int  fd;
+    int fd;
     bool is_live;
 };
 
@@ -154,8 +154,7 @@ bf_status_t bf_kernel_client_get_version(bf_kernel_client_t *client, bf_ioctl_ve
     out_ver->minor = BF_KMOD_VERSION_MINOR;
     out_ver->patch = BF_KMOD_VERSION_PATCH;
     out_ver->abi_revision = BF_KMOD_ABI_REVISION;
-    out_ver->capabilities = BF_CAP_DIRECT_IO | BF_CAP_BLK_MQ |
-                            BF_CAP_NVME_PRP | BF_CAP_RING_BUFFER;
+    out_ver->capabilities = BF_CAP_DIRECT_IO | BF_CAP_BLK_MQ | BF_CAP_NVME_PRP | BF_CAP_RING_BUFFER;
     (void)strncpy(out_ver->driver_name, BF_CHRDEV_NAME, sizeof(out_ver->driver_name) - 1U);
 
     return BF_STATUS_OK;
@@ -253,13 +252,13 @@ bf_status_t bf_kernel_client_submit_cmd(bf_kernel_client_t *client, bf_ioctl_cmd
 
     /* Validate opcode */
     switch (cmd->cmd_type) {
-        case BF_CMD_TYPE_PING:
-        case BF_CMD_TYPE_SYNC:
-        case BF_CMD_TYPE_BARRIER:
-        case BF_CMD_TYPE_ECHO:
-            break;
-        default:
-            return BF_ERR_INVALID_ARG;
+    case BF_CMD_TYPE_PING:
+    case BF_CMD_TYPE_SYNC:
+    case BF_CMD_TYPE_BARRIER:
+    case BF_CMD_TYPE_ECHO:
+        break;
+    default:
+        return BF_ERR_INVALID_ARG;
     }
 
     (void)pthread_mutex_lock(&g_emu.lock);
@@ -277,7 +276,8 @@ bf_status_t bf_kernel_client_submit_cmd(bf_kernel_client_t *client, bf_ioctl_cmd
     return BF_STATUS_OK;
 }
 
-bf_status_t bf_kernel_client_register_ring(bf_kernel_client_t *client, const bf_ioctl_ring_cfg_t *cfg)
+bf_status_t bf_kernel_client_register_ring(bf_kernel_client_t *client,
+                                           const bf_ioctl_ring_cfg_t *cfg)
 {
     if (client == NULL || cfg == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -318,8 +318,8 @@ bf_status_t bf_kernel_client_read_sysfs(bf_kernel_client_t *client, const char *
         int sfd;
         ssize_t bytes_read;
 
-        (void)snprintf(path, sizeof(path), "%s/%s/%s",
-                       BF_SYSFS_CLASS_PATH, BF_CHRDEV_NAME, attr_name);
+        (void)snprintf(path, sizeof(path), "%s/%s/%s", BF_SYSFS_CLASS_PATH, BF_CHRDEV_NAME,
+                       attr_name);
 
         sfd = open(path, O_RDONLY);
         if (sfd < 0) {
@@ -340,12 +340,12 @@ bf_status_t bf_kernel_client_read_sysfs(bf_kernel_client_t *client, const char *
     (void)pthread_mutex_lock(&g_emu.lock);
 
     if (strcmp(attr_name, "version") == 0) {
-        (void)snprintf(buf, buf_len, "%u.%u.%u (ABI rev %u)\n",
-                       BF_KMOD_VERSION_MAJOR, BF_KMOD_VERSION_MINOR,
-                       BF_KMOD_VERSION_PATCH, BF_KMOD_ABI_REVISION);
+        (void)snprintf(buf, buf_len, "%u.%u.%u (ABI rev %u)\n", BF_KMOD_VERSION_MAJOR,
+                       BF_KMOD_VERSION_MINOR, BF_KMOD_VERSION_PATCH, BF_KMOD_ABI_REVISION);
     } else if (strcmp(attr_name, "status") == 0) {
-        const char *st_str = (g_emu.state == BF_DRIVER_STATE_ACTIVE) ? "active" :
-                             (g_emu.state == BF_DRIVER_STATE_IDLE)   ? "idle" : "uninitialized";
+        const char *st_str = (g_emu.state == BF_DRIVER_STATE_ACTIVE) ? "active"
+                             : (g_emu.state == BF_DRIVER_STATE_IDLE) ? "idle"
+                                                                     : "uninitialized";
         (void)snprintf(buf, buf_len, "%s\n", st_str);
     } else if (strcmp(attr_name, "commands_total") == 0) {
         (void)snprintf(buf, buf_len, "%llu\n", (unsigned long long)g_emu.total_commands);
@@ -373,8 +373,8 @@ bf_status_t bf_kernel_client_write_sysfs(bf_kernel_client_t *client, const char 
         size_t len;
         ssize_t bytes_written;
 
-        (void)snprintf(path, sizeof(path), "%s/%s/%s",
-                       BF_SYSFS_CLASS_PATH, BF_CHRDEV_NAME, attr_name);
+        (void)snprintf(path, sizeof(path), "%s/%s/%s", BF_SYSFS_CLASS_PATH, BF_CHRDEV_NAME,
+                       attr_name);
 
         sfd = open(path, O_WRONLY);
         if (sfd < 0) {

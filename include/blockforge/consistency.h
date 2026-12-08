@@ -15,7 +15,7 @@ extern "C" {
 #endif
 
 typedef struct bf_fsck_wal_report {
-    bool     header_valid;
+    bool header_valid;
     uint64_t records_total;
     uint64_t records_valid;
     uint64_t records_corrupted;
@@ -25,16 +25,16 @@ typedef struct bf_fsck_wal_report {
     uint64_t tx_incomplete;
     uint64_t last_lsn;
     uint64_t checkpoint_lsn;
-    bool     is_clean;              /**< True if header is valid, 0 corruptions, 0 torn writes */
-    bool     recovery_needed;       /**< True if unapplied committed writes or active transactions exist */
+    bool is_clean;        /**< True if header is valid, 0 corruptions, 0 torn writes */
+    bool recovery_needed; /**< True if unapplied committed writes or active transactions exist */
 } bf_fsck_wal_report_t;
 
 typedef struct bf_fsck_device_report {
     uint64_t blocks_checked;
     uint64_t blocks_consistent;
-    uint64_t uncommitted_leaks;       /**< Count of uncommitted/aborted blocks found written on device */
+    uint64_t uncommitted_leaks; /**< Count of uncommitted/aborted blocks found written on device */
     uint64_t missing_committed_writes; /**< Count of committed writes missing on device */
-    bool     is_consistent;           /**< True if zero uncommitted leaks and zero missing writes */
+    bool is_consistent; /**< True if zero uncommitted leaks and zero missing writes */
 } bf_fsck_device_report_t;
 
 /**
@@ -60,8 +60,7 @@ bf_status_t bf_fsck_wal(const char *wal_path, bf_fsck_wal_report_t *out_report);
  * @return BF_STATUS_OK on success, or error code.
  */
 BF_WARN_UNUSED
-bf_status_t bf_fsck_device(bf_block_device_t *dev,
-                           const char *wal_path,
+bf_status_t bf_fsck_device(bf_block_device_t *dev, const char *wal_path,
                            bf_fsck_device_report_t *out_report);
 
 /**

@@ -22,7 +22,8 @@
 
 void bf_fuzz_mutator_init(bf_fuzz_mutator_t *mut, uint64_t seed)
 {
-    if (mut == NULL) return;
+    if (mut == NULL)
+        return;
     mut->state = (seed == 0) ? 0x853C49E6748FEA9BULL : seed;
     mut->total_mutations = 0;
 }
@@ -39,7 +40,8 @@ uint64_t bf_fuzz_rand64(bf_fuzz_mutator_t *mut)
 
 void bf_fuzz_mutate_buffer(bf_fuzz_mutator_t *mut, uint8_t *buf, size_t len)
 {
-    if (mut == NULL || buf == NULL || len == 0) return;
+    if (mut == NULL || buf == NULL || len == 0)
+        return;
 
     mut->total_mutations++;
     uint64_t r = bf_fuzz_rand64(mut);
@@ -58,7 +60,7 @@ void bf_fuzz_mutate_buffer(bf_fuzz_mutator_t *mut, uint8_t *buf, size_t len)
         break;
     }
     case BF_FUZZ_MUT_BYTE_BOUNDARY: {
-        static const uint8_t boundaries[] = { 0x00, 0xFF, 0x7F, 0x80, 0x01, 0xFE };
+        static const uint8_t boundaries[] = {0x00, 0xFF, 0x7F, 0x80, 0x01, 0xFE};
         size_t idx = (size_t)(bf_fuzz_rand64(mut) % len);
         size_t b_idx = (size_t)(bf_fuzz_rand64(mut) % (sizeof(boundaries) / sizeof(boundaries[0])));
         buf[idx] = boundaries[b_idx];
@@ -66,13 +68,12 @@ void bf_fuzz_mutate_buffer(bf_fuzz_mutator_t *mut, uint8_t *buf, size_t len)
     }
     case BF_FUZZ_MUT_INT_BOUNDARY: {
         if (len >= sizeof(uint32_t)) {
-            static const uint32_t int_boundaries[] = {
-                0x00000000U, 0x00000001U, 0xFFFFFFFFU,
-                0x7FFFFFFFU, 0x80000000U, 0x0000FFFFU
-            };
+            static const uint32_t int_boundaries[] = {0x00000000U, 0x00000001U, 0xFFFFFFFFU,
+                                                      0x7FFFFFFFU, 0x80000000U, 0x0000FFFFU};
             size_t max_off = len - sizeof(uint32_t);
             size_t off = (size_t)(bf_fuzz_rand64(mut) % (max_off + 1));
-            size_t b_idx = (size_t)(bf_fuzz_rand64(mut) % (sizeof(int_boundaries) / sizeof(int_boundaries[0])));
+            size_t b_idx = (size_t)(bf_fuzz_rand64(mut) %
+                                    (sizeof(int_boundaries) / sizeof(int_boundaries[0])));
             uint32_t val = int_boundaries[b_idx];
             memcpy(buf + off, &val, sizeof(val));
         }
@@ -101,12 +102,11 @@ void bf_fuzz_mutate_buffer(bf_fuzz_mutator_t *mut, uint8_t *buf, size_t len)
 /* Fuzz Target: WAL Record Parsing                                            */
 /* ========================================================================== */
 
-void bf_fuzz_gen_wal_record(bf_fuzz_mutator_t *mut,
-                            uint8_t *out_buf,
-                            size_t buf_cap,
+void bf_fuzz_gen_wal_record(bf_fuzz_mutator_t *mut, uint8_t *out_buf, size_t buf_cap,
                             size_t *out_len)
 {
-    if (mut == NULL || out_buf == NULL || out_len == NULL || buf_cap < sizeof(bf_wal_record_header_t)) {
+    if (mut == NULL || out_buf == NULL || out_len == NULL ||
+        buf_cap < sizeof(bf_wal_record_header_t)) {
         return;
     }
 
@@ -127,7 +127,8 @@ void bf_fuzz_gen_wal_record(bf_fuzz_mutator_t *mut,
     hdr.header_crc32 = bf_crc32c((const uint8_t *)&hdr, sizeof(hdr));
 
     size_t total_size = sizeof(hdr) + hdr.payload_len;
-    if (total_size > buf_cap) total_size = buf_cap;
+    if (total_size > buf_cap)
+        total_size = buf_cap;
 
     memcpy(out_buf, &hdr, sizeof(hdr));
     if (total_size > sizeof(hdr)) {
@@ -143,8 +144,7 @@ void bf_fuzz_gen_wal_record(bf_fuzz_mutator_t *mut,
     *out_len = total_size;
 }
 
-bf_status_t bf_fuzz_run_wal_target(bf_fuzz_mutator_t *mut,
-                                   uint64_t iterations,
+bf_status_t bf_fuzz_run_wal_target(bf_fuzz_mutator_t *mut, uint64_t iterations,
                                    bf_fuzz_stats_t *out_stats)
 {
     if (mut == NULL || out_stats == NULL || iterations == 0) {
@@ -203,7 +203,8 @@ bf_status_t bf_fuzz_run_wal_target(bf_fuzz_mutator_t *mut,
 
 void bf_fuzz_gen_nvme_sqe(bf_fuzz_mutator_t *mut, bf_nvme_sqe_t *out_sqe)
 {
-    if (mut == NULL || out_sqe == NULL) return;
+    if (mut == NULL || out_sqe == NULL)
+        return;
 
     memset(out_sqe, 0, sizeof(*out_sqe));
     out_sqe->opcode = (uint8_t)(bf_fuzz_rand64(mut) & 0xFFU);
@@ -220,8 +221,7 @@ void bf_fuzz_gen_nvme_sqe(bf_fuzz_mutator_t *mut, bf_nvme_sqe_t *out_sqe)
     }
 }
 
-bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut,
-                                    uint64_t iterations,
+bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut, uint64_t iterations,
                                     bf_fuzz_stats_t *out_stats)
 {
     if (mut == NULL || out_stats == NULL || iterations == 0) {
@@ -279,8 +279,7 @@ bf_status_t bf_fuzz_run_nvme_target(bf_fuzz_mutator_t *mut,
 /* Fuzz Target: CLI Argument Parser                                           */
 /* ========================================================================== */
 
-bf_status_t bf_fuzz_run_argparse_target(bf_fuzz_mutator_t *mut,
-                                        uint64_t iterations,
+bf_status_t bf_fuzz_run_argparse_target(bf_fuzz_mutator_t *mut, uint64_t iterations,
                                         bf_fuzz_stats_t *out_stats)
 {
     if (mut == NULL || out_stats == NULL || iterations == 0) {
@@ -300,12 +299,33 @@ bf_status_t bf_fuzz_run_argparse_target(bf_fuzz_mutator_t *mut,
         (void)close(null_fd);
     }
 
-    static const char *fuzz_tokens[] = {
-        "--config", "-c", "test.conf", "--workers", "-w", "4", "invalid_num",
-        "--json", "-j", "--verbose", "-v", "--help", "-h", "--version", "-V",
-        "--", "-", "", "random_arg", "--long-unknown-option", "99999999999999999999",
-        "-12345", "0", "1.2345", "--sub", "server", "bench"
-    };
+    static const char *fuzz_tokens[] = {"--config",
+                                        "-c",
+                                        "test.conf",
+                                        "--workers",
+                                        "-w",
+                                        "4",
+                                        "invalid_num",
+                                        "--json",
+                                        "-j",
+                                        "--verbose",
+                                        "-v",
+                                        "--help",
+                                        "-h",
+                                        "--version",
+                                        "-V",
+                                        "--",
+                                        "-",
+                                        "",
+                                        "random_arg",
+                                        "--long-unknown-option",
+                                        "99999999999999999999",
+                                        "-12345",
+                                        "0",
+                                        "1.2345",
+                                        "--sub",
+                                        "server",
+                                        "bench"};
     size_t num_tokens = sizeof(fuzz_tokens) / sizeof(fuzz_tokens[0]);
 
     for (uint64_t i = 0; i < iterations; ++i) {

@@ -14,23 +14,23 @@
 
 typedef struct bf_thread_task {
     bf_task_fn fn;
-    void      *arg;
+    void *arg;
 } bf_thread_task_t;
 
 struct bf_thread_pool {
-    pthread_t           *threads;
-    uint32_t             num_threads;
+    pthread_t *threads;
+    uint32_t num_threads;
 
-    bf_mpmc_ring_t      *task_queue;
-    bf_slab_cache_t     *task_cache;
+    bf_mpmc_ring_t *task_queue;
+    bf_slab_cache_t *task_cache;
 
-    pthread_mutex_t      sleep_lock;
-    pthread_cond_t       sleep_cond;
+    pthread_mutex_t sleep_lock;
+    pthread_cond_t sleep_cond;
 
-    pthread_mutex_t      idle_lock;
-    pthread_cond_t       idle_cond;
+    pthread_mutex_t idle_lock;
+    pthread_cond_t idle_cond;
 
-    atomic_bool          stop_requested;
+    atomic_bool stop_requested;
     atomic_uint_fast32_t active_workers;
     atomic_uint_fast64_t completed_tasks;
 };
@@ -87,8 +87,7 @@ static void *worker_thread_main(void *arg)
     return NULL;
 }
 
-bf_status_t bf_thread_pool_create(uint32_t num_threads,
-                                  uint32_t queue_capacity,
+bf_status_t bf_thread_pool_create(uint32_t num_threads, uint32_t queue_capacity,
                                   bf_thread_pool_t **out_pool)
 {
     if (out_pool == NULL || num_threads == 0 || queue_capacity < 2U) {
@@ -110,14 +109,8 @@ bf_status_t bf_thread_pool_create(uint32_t num_threads,
     }
 
     /* Create slab cache for task descriptors to eliminate heap allocations */
-    st = bf_slab_cache_create("task_cache",
-                              sizeof(bf_thread_task_t),
-                              (size_t)BF_CACHE_LINE_SIZE,
-                              64,
-                              NULL,
-                              NULL,
-                              NULL,
-                              &pool->task_cache);
+    st = bf_slab_cache_create("task_cache", sizeof(bf_thread_task_t), (size_t)BF_CACHE_LINE_SIZE,
+                              64, NULL, NULL, NULL, &pool->task_cache);
     if (st != BF_STATUS_OK) {
         bf_mpmc_destroy(pool->task_queue);
         free(pool);
@@ -224,7 +217,8 @@ uint32_t bf_thread_pool_active_workers(const bf_thread_pool_t *pool)
     if (pool == NULL) {
         return 0U;
     }
-    return (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&pool->active_workers, memory_order_relaxed);
+    return (uint32_t)atomic_load_explicit((atomic_uint_fast32_t *)&pool->active_workers,
+                                          memory_order_relaxed);
 }
 
 uint64_t bf_thread_pool_completed_tasks(const bf_thread_pool_t *pool)
@@ -232,7 +226,8 @@ uint64_t bf_thread_pool_completed_tasks(const bf_thread_pool_t *pool)
     if (pool == NULL) {
         return 0ULL;
     }
-    return (uint64_t)atomic_load_explicit((atomic_uint_fast64_t *)&pool->completed_tasks, memory_order_relaxed);
+    return (uint64_t)atomic_load_explicit((atomic_uint_fast64_t *)&pool->completed_tasks,
+                                          memory_order_relaxed);
 }
 
 uint32_t bf_thread_pool_queued_tasks(const bf_thread_pool_t *pool)

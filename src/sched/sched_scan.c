@@ -7,17 +7,14 @@
 
 #include "blockforge/scheduler.h"
 
-typedef enum bf_scan_direction {
-    BF_SCAN_DIR_UP   = 1,
-    BF_SCAN_DIR_DOWN = 2
-} bf_scan_direction_t;
+typedef enum bf_scan_direction { BF_SCAN_DIR_UP = 1, BF_SCAN_DIR_DOWN = 2 } bf_scan_direction_t;
 
 typedef struct bf_sched_scan {
-    bf_request_t       **reqs;
-    uint32_t             capacity;
-    uint32_t             count;
-    uint64_t             current_lba;
-    bf_scan_direction_t  direction;
+    bf_request_t **reqs;
+    uint32_t capacity;
+    uint32_t count;
+    uint64_t current_lba;
+    bf_scan_direction_t direction;
 } bf_sched_scan_t;
 
 static bf_status_t scan_insert(bf_scheduler_t *sched, bf_request_t *req)
@@ -146,12 +143,12 @@ static void scan_destroy(bf_scheduler_t *sched)
 }
 
 static const bf_scheduler_ops_t s_scan_ops = {
-    .name     = "SCAN",
-    .insert   = scan_insert,
-    .next     = scan_next,
+    .name = "SCAN",
+    .insert = scan_insert,
+    .next = scan_next,
     .has_work = scan_has_work,
-    .size     = scan_size,
-    .destroy  = scan_destroy,
+    .size = scan_size,
+    .destroy = scan_destroy,
 };
 
 bf_status_t bf_sched_scan_create(uint32_t capacity, bf_scheduler_t **out_sched)
@@ -173,10 +170,10 @@ bf_status_t bf_sched_scan_create(uint32_t capacity, bf_scheduler_t **out_sched)
         return BF_ERR_NO_MEM;
     }
 
-    scan->capacity    = capacity;
-    scan->count       = 0U;
+    scan->capacity = capacity;
+    scan->count = 0U;
     scan->current_lba = 0ULL;
-    scan->direction   = BF_SCAN_DIR_UP;
+    scan->direction = BF_SCAN_DIR_UP;
 
     bf_scheduler_t *sched = (bf_scheduler_t *)calloc(1U, sizeof(bf_scheduler_t));
     if (sched == NULL) {
@@ -185,7 +182,7 @@ bf_status_t bf_sched_scan_create(uint32_t capacity, bf_scheduler_t **out_sched)
         return BF_ERR_NO_MEM;
     }
 
-    sched->ops  = &s_scan_ops;
+    sched->ops = &s_scan_ops;
     sched->priv = scan;
 
     *out_sched = sched;

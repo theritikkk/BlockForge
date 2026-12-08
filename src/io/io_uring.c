@@ -110,8 +110,8 @@ bf_status_t bf_io_uring_create(const bf_async_config_t *config, bf_io_uring_engi
     engine->ring_fd = (int)fd_ret;
 
     /* Calculate mmap sizes for SQ and CQ rings */
-    size_t s_ring_sz = (size_t)engine->params.sq_off.array +
-                       (size_t)engine->params.sq_entries * sizeof(uint32_t);
+    size_t s_ring_sz =
+        (size_t)engine->params.sq_off.array + (size_t)engine->params.sq_entries * sizeof(uint32_t);
     size_t c_ring_sz = (size_t)engine->params.cq_off.cqes +
                        (size_t)engine->params.cq_entries * sizeof(struct io_uring_cqe);
 
@@ -124,9 +124,8 @@ bf_status_t bf_io_uring_create(const bf_async_config_t *config, bf_io_uring_engi
     }
 
     engine->sq_ring_sz = s_ring_sz;
-    engine->sq_ring_ptr = mmap(NULL, s_ring_sz, PROT_READ | PROT_WRITE,
-                               MAP_SHARED | MAP_POPULATE, engine->ring_fd,
-                               (off_t)IORING_OFF_SQ_RING);
+    engine->sq_ring_ptr = mmap(NULL, s_ring_sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE,
+                               engine->ring_fd, (off_t)IORING_OFF_SQ_RING);
     if (engine->sq_ring_ptr == MAP_FAILED) {
         bf_io_uring_destroy(engine);
         return BF_ERR_IO;
@@ -137,9 +136,9 @@ bf_status_t bf_io_uring_create(const bf_async_config_t *config, bf_io_uring_engi
         engine->cq_ring_sz = s_ring_sz;
     } else {
         engine->cq_ring_sz = c_ring_sz;
-        engine->cq_ring_ptr = mmap(NULL, c_ring_sz, PROT_READ | PROT_WRITE,
-                                   MAP_SHARED | MAP_POPULATE, engine->ring_fd,
-                                   (off_t)IORING_OFF_CQ_RING);
+        engine->cq_ring_ptr =
+            mmap(NULL, c_ring_sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE,
+                 engine->ring_fd, (off_t)IORING_OFF_CQ_RING);
         if (engine->cq_ring_ptr == MAP_FAILED) {
             bf_io_uring_destroy(engine);
             return BF_ERR_IO;
@@ -148,9 +147,8 @@ bf_status_t bf_io_uring_create(const bf_async_config_t *config, bf_io_uring_engi
 
     /* Map SQEs array */
     engine->sqes_sz = (size_t)engine->params.sq_entries * sizeof(struct io_uring_sqe);
-    void *sqes_ptr = mmap(NULL, engine->sqes_sz, PROT_READ | PROT_WRITE,
-                          MAP_SHARED | MAP_POPULATE, engine->ring_fd,
-                          (off_t)IORING_OFF_SQES);
+    void *sqes_ptr = mmap(NULL, engine->sqes_sz, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_POPULATE,
+                          engine->ring_fd, (off_t)IORING_OFF_SQES);
     if (sqes_ptr == MAP_FAILED) {
         bf_io_uring_destroy(engine);
         return BF_ERR_IO;
@@ -208,7 +206,8 @@ bf_async_sqe_t *bf_io_uring_get_sqe(bf_io_uring_engine_t *engine)
     return sqe;
 }
 
-bf_status_t bf_io_uring_submit(bf_io_uring_engine_t *engine, uint32_t wait_nr, uint32_t *out_submitted)
+bf_status_t bf_io_uring_submit(bf_io_uring_engine_t *engine, uint32_t wait_nr,
+                               uint32_t *out_submitted)
 {
     if (engine == NULL) {
         return BF_ERR_INVALID_ARG;
@@ -309,7 +308,8 @@ bf_status_t bf_io_uring_wait_cqe(bf_io_uring_engine_t *engine, bf_async_cqe_t *o
             return BF_STATUS_OK;
         }
 
-        long ret = syscall(__NR_io_uring_enter, engine->ring_fd, 0U, 1U, IORING_ENTER_GETEVENTS, NULL);
+        long ret =
+            syscall(__NR_io_uring_enter, engine->ring_fd, 0U, 1U, IORING_ENTER_GETEVENTS, NULL);
         if (ret < 0) {
             if (errno == EINTR) {
                 continue;
@@ -319,8 +319,7 @@ bf_status_t bf_io_uring_wait_cqe(bf_io_uring_engine_t *engine, bf_async_cqe_t *o
     }
 }
 
-bf_status_t bf_io_uring_wait_cqe_timeout(bf_io_uring_engine_t *engine,
-                                         bf_async_cqe_t *out_cqe,
+bf_status_t bf_io_uring_wait_cqe_timeout(bf_io_uring_engine_t *engine, bf_async_cqe_t *out_cqe,
                                          uint32_t timeout_ms)
 {
     if (engine == NULL || out_cqe == NULL) {
@@ -438,7 +437,8 @@ bf_async_sqe_t *bf_io_uring_get_sqe(bf_io_uring_engine_t *engine)
     return NULL;
 }
 
-bf_status_t bf_io_uring_submit(bf_io_uring_engine_t *engine, uint32_t wait_nr, uint32_t *out_submitted)
+bf_status_t bf_io_uring_submit(bf_io_uring_engine_t *engine, uint32_t wait_nr,
+                               uint32_t *out_submitted)
 {
     (void)engine;
     (void)wait_nr;
@@ -462,8 +462,7 @@ bf_status_t bf_io_uring_wait_cqe(bf_io_uring_engine_t *engine, bf_async_cqe_t *o
     return BF_ERR_NOT_FOUND;
 }
 
-bf_status_t bf_io_uring_wait_cqe_timeout(bf_io_uring_engine_t *engine,
-                                         bf_async_cqe_t *out_cqe,
+bf_status_t bf_io_uring_wait_cqe_timeout(bf_io_uring_engine_t *engine, bf_async_cqe_t *out_cqe,
                                          uint32_t timeout_ms)
 {
     (void)engine;

@@ -13,19 +13,19 @@ extern "C" {
 #endif
 
 typedef struct bf_latency_stats {
-    uint64_t count;           /**< Total number of I/O operations recorded */
-    uint64_t total_bytes;     /**< Total bytes transferred */
-    uint64_t elapsed_ns;      /**< Total duration of measurement window */
-    uint64_t min_ns;          /**< Minimum observed latency */
-    uint64_t max_ns;          /**< Maximum observed latency */
-    double   mean_ns;         /**< Arithmetic mean latency */
-    uint64_t p50_ns;          /**< 50th percentile (median) */
-    uint64_t p90_ns;          /**< 90th percentile */
-    uint64_t p95_ns;          /**< 95th percentile */
-    uint64_t p99_ns;          /**< 99th percentile */
-    uint64_t p999_ns;         /**< 99.9th percentile */
-    double   iops;            /**< Input/Output Operations Per Second */
-    double   throughput_mb_s; /**< Throughput in Megabytes per second (base 10^6 or 2^20) */
+    uint64_t count;         /**< Total number of I/O operations recorded */
+    uint64_t total_bytes;   /**< Total bytes transferred */
+    uint64_t elapsed_ns;    /**< Total duration of measurement window */
+    uint64_t min_ns;        /**< Minimum observed latency */
+    uint64_t max_ns;        /**< Maximum observed latency */
+    double mean_ns;         /**< Arithmetic mean latency */
+    uint64_t p50_ns;        /**< 50th percentile (median) */
+    uint64_t p90_ns;        /**< 90th percentile */
+    uint64_t p95_ns;        /**< 95th percentile */
+    uint64_t p99_ns;        /**< 99th percentile */
+    uint64_t p999_ns;       /**< 99.9th percentile */
+    double iops;            /**< Input/Output Operations Per Second */
+    double throughput_mb_s; /**< Throughput in Megabytes per second (base 10^6 or 2^20) */
 } bf_latency_stats_t;
 
 typedef struct bf_stats_collector bf_stats_collector_t;
@@ -41,7 +41,8 @@ bf_status_t bf_stats_collector_create(uint32_t max_samples, bf_stats_collector_t
 /**
  * @brief Records a completed I/O request latency sample.
  */
-void bf_stats_collector_record(bf_stats_collector_t *collector, uint64_t latency_ns, uint64_t bytes);
+void bf_stats_collector_record(bf_stats_collector_t *collector, uint64_t latency_ns,
+                               uint64_t bytes);
 
 /**
  * @brief Calculates latency percentiles and throughput statistics.
@@ -49,8 +50,7 @@ void bf_stats_collector_record(bf_stats_collector_t *collector, uint64_t latency
  * @param elapsed_ns Total elapsed real time in nanoseconds for IOPS calculation.
  * @param out_stats Output structure receiving computed metrics.
  */
-void bf_stats_collector_compute(const bf_stats_collector_t *collector,
-                                uint64_t elapsed_ns,
+void bf_stats_collector_compute(const bf_stats_collector_t *collector, uint64_t elapsed_ns,
                                 bf_latency_stats_t *out_stats);
 
 /**
